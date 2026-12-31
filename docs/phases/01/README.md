@@ -29,7 +29,7 @@ People, notices, files and the history of changes are the platform's. **Teams ar
 |---|---|
 | `ticket_number` | automatic, six digits and no letters, because people say it on the telephone; it is the title's companion on every screen |
 | `subject`, `description` | required. For a ticket from the public form the subject is the first 30 characters of the question |
-| `contact`, `customer` | required when the team logs a ticket; one from the form may have none yet. The company follows from the contact. When both are there, the server refuses a company that is not the contact's |
+| `contact`, `customer` | the contact is required, unless the ticket carries what a sender of the form typed. The company never is: a person may have none. It follows from the contact. When both are there, the server refuses a company that is not the contact's |
 | `ticket_type`, `priority` | type is optional; priority is low, normal, high or urgent, and starts as normal |
 | `status` | open, waiting for the customer, solved, closed. Starts as open |
 | `source` | telephone, WeChat, mail, visit, web form. Required; starts as telephone; the form sets its own. *Mail* only notes the way, nothing is sent |
@@ -57,7 +57,7 @@ Nothing closes by itself.
 
 | Status now | Buttons on the ticket |
 |---|---|
-| open or waiting, nobody has it | claim; log a message of the customer; add a note; link a contact; close |
+| open or waiting, nobody has it | claim; give to somebody (team lead); log a message of the customer; add a note; link a contact; close |
 | open or waiting, somebody has it | log an answer; log a message of the customer; add a note; mark as solved; put back; give to somebody; link a contact; close |
 | solved | log an answer; log a message of the customer; add a note; open again; link a contact; close |
 | closed | create a follow-up ticket; open again (team lead) |
@@ -87,16 +87,11 @@ The platform's standard list, record page and form, everywhere. ⛔ No page of o
 | Menu | List views | On the record |
 |---|---|---|
 | Tickets | mine, to claim, all unsolved, waiting for the customer, solved, closed | details; tabs for replies, internal notes, files and history; three buttons in view and the others under *More* |
-| Ask the knowledge base | the platform's AI page; not there without AI | |
 | Articles | published, drafts, all; filter by category | text, where it holds, files |
 | Companies, contacts | all | their contacts and tickets |
 | Settings | ticket types, article categories, ready answers | standard form |
 
-- [The list, as an agent](list.png) · [A ticket, with the platform's *Ask AI* open](ticket-ai.png) · [Logging an answer](log-answer.png)
-- [The list, as a team lead](list-lead.png) · [A closed ticket](closed.png) · [After sending the form](form-sent.png) · [On a phone](phone.png)
-
-The pictures show what is where, with invented people and companies. Colours, spacing and small parts are the platform's, and where a picture and the platform's
-standard page differ, the standard page holds.
+The pictures are screenshots of the platform's own pages, drawn from a trial of these definitions. They are added before the product owner is asked.
 
 A company's other tickets are on the page of the company, and a person's on the page of the contact. They are no children of the ticket, so the
 standard page of the ticket does not list them.
@@ -139,12 +134,11 @@ standard page of the ticket does not list them.
 ## AI over the articles
 
 - **What it can find:** published articles, with category, product, version and audience. Drafts and withdrawn ones are not in it.
-- **From a ticket:** the platform's *Ask AI* at the top of the page. ⛔ No AI button of our own: the platform has one entry. The app gives it
-  subject, question, type, company and replies. Notes and what the sender of the form typed about themselves are left out.
-- **Without a ticket:** *Ask the knowledge base* in the menu.
-- **How it answers:** the conclusion, then the articles it rests on. One for the team only is marked as such. When nothing fits, it says so and does not
-  answer from general knowledge.
-- **What it never does:** change a ticket, answer a customer, or write a draft of an answer (not in phase 1).
+- **Where it is asked:** the platform's own *Ask AI*, which is on every page. ⛔ No button, menu item or page of our own for it. The app only declares what it can
+  find and what it is told about a ticket.
+- **What it is told about a ticket:** subject, question, type, company and replies. Notes and what the sender of the form typed about themselves are left out.
+- **How it answers** is the platform's: from the articles it found, which it names.
+- **What it cannot do:** change a ticket or answer a customer. No button of the app is opened to AI in phase 1.
 - **Who sees what:** the platform checks every hit against the rights of the person who asks. When an agent asks on, the AI reads with that
   agent's rights and can reach a note. The manual says so.
 - **Without AI chat,** as on the community edition, the entries are not there. The ordinary search finds articles by the words in them; search by meaning
@@ -161,7 +155,8 @@ otherwise says so before it goes on.
 2. **The lock** (ran)**:** `closedStates` on `hd_ticket`. `hd_reply.ticket` and `hd_note.ticket` are `master_detail`, or the lock does not reach them. The
    options of `status` are written in the field. Files are not locked by it.
 3. **A button runs with system rights, so the lock does not stop it** (ran: one wrote an answer onto a closed ticket)**.** What an answer or a message does to the ticket is in one
-   hook on the insert of `hd_reply`: it refuses a closed ticket, and sets the status and the first answer time. So the portal and mail get the same
+   hook on the insert of `hd_reply`: it refuses a closed ticket, and sets the status and the first answer time. It is declared `runAs: 'system'`, or the platform
+   drops its write to these read-only fields when the writer is not the system. So the portal and mail get the same
    rules later. Every button checks the status, and who presses it, by itself.
 4. **`status` and the times are `readonly: true`** (ran)**.** The platform drops such a value from a direct write without an error, so a test asserts that the
    value did not change. **`stageField: false`** on `hd_ticket` and `hd_article`: without the key the page takes a field named `status` as the stage and
