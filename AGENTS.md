@@ -25,7 +25,8 @@ session's word that they agreed.
   released yet is `pm:on-hold`, as pm-dispatch has it. The place in the code or in a test that waits for it is marked with a comment
   `PLATFORM-GAP objectstack-ai/objectstack#<number>`, so that it is found when the fix comes. What the platform gets is for every app, never for this
   one alone. A page of the portal is metadata too: ⛔ no fixed page, no web server and no front end of our own.
-- **Runs on the community edition.** Enterprise features may add to it, ⛔ never be required by it.
+- **Runs on the community edition.** Enterprise features may add to it, ⛔ never be required by it. AI is such an addition: without AI chat the app
+  is still complete, and every ticket can be logged, answered and closed.
 
 Read the `objectstack-project` skill (`.claude/skills/objectstack-project/SKILL.md`) before deciding where a change belongs, writing a test,
 opening a PR or bumping `@objectstack/*`. Its last section names the skill for each kind of metadata.
@@ -52,9 +53,9 @@ under a commercial licence. So everything in it has to be our own:
    export is not loaded, and `pnpm lint` refuses it.
 3. **An internal note is an object of its own, for which customers have no permission.** ⛔ Never a mark on a reply that only a page looks at.
    The same holds for whatever else only the team may know: the server keeps it from customers, and a hidden field or button is no protection.
-4. **A customer sees the tickets of their own company, and those they sent themselves.** Every card that adds an object, a field, a button, a
-   notice or a page says what a customer may see and do there, and tests it with two customer companies: in a list, in search, by address and
-   over the API.
+4. **A customer sees the tickets they sent themselves.** An administrator can allow one contact to see all tickets of their company. Every card that
+   adds an object, a field, a button, a notice or a page says what a customer may see and do there, and tests it with two customer companies: in a
+   list, in search, in an answer by AI, by address and over the API.
 5. **An action runs with more rights than the person who presses it.** So each names who may run it, and checks by itself what it is given.
    ⛔ A button made for the team is not left open to customers.
 6. **Predicates are CEL and total**: `record.<field>`, never a bare name, with `has(record.<field>)` where the field can be absent.
