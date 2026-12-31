@@ -27,7 +27,7 @@ People, notices, files and the history of changes are the platform's. **Teams ar
 
 | Field | Rule |
 |---|---|
-| `ticket_number` | automatic, six digits and no letters, because people say it on the telephone; it is the title's companion on every screen |
+| `ticket_number` | automatic, six digits and no letters, because people say it on the telephone; a page shows it before the subject (`display_title`, a formula, is the name field) |
 | `subject`, `description` | required. For a ticket from the public form the subject is the first 30 characters of the question |
 | `contact`, `customer` | the contact is required, unless the ticket carries what a sender of the form typed. The company never is: a person may have none. It follows from the contact. When both are there, the server refuses a company that is not the contact's |
 | `ticket_type`, `priority` | type is optional; priority is low, normal, high or urgent, and starts as normal |
@@ -57,12 +57,13 @@ Nothing closes by itself.
 
 | Status now | Buttons on the ticket |
 |---|---|
-| open or waiting, nobody has it | claim; give to somebody (team lead); log a message of the customer; add a note; link a contact; close |
-| open or waiting, somebody has it | log an answer; log a message of the customer; add a note; mark as solved; put back; give to somebody; link a contact; close |
+| open or waiting, nobody has it | claim; change the owner (team lead); log a message of the customer; add a note; link a contact; close |
+| open or waiting, somebody has it | log an answer; log a message of the customer; add a note; mark as solved; put back; change the owner (team lead); link a contact; close |
 | solved | log an answer; log a message of the customer; add a note; open again; link a contact; close |
 | closed | create a follow-up ticket; open again (team lead) |
 
-The server refuses every other combination, whatever a page shows.
+The server refuses every other combination, whatever a page shows. The platform's own *Edit*, *Duplicate*, *Share*, *Import* and *Add view* stay as they are.
+A copy of a ticket starts as a new one: open, with a number of its own and no times.
 
 ## Who may do what
 
@@ -86,12 +87,30 @@ The platform's standard list, record page and form, everywhere. ⛔ No page of o
 
 | Menu | List views | On the record |
 |---|---|---|
-| Tickets | mine, to claim, all unsolved, waiting for the customer, solved, closed | details; tabs for replies, internal notes, files and history; three buttons in view and the others under *More* |
+| Tickets | mine, to claim, all unsolved, waiting for the customer, solved, closed | details on the left; tabs for replies, internal notes, files and history; three buttons in view and the others under *More* |
 | Articles | published, drafts, all; filter by category | text, where it holds, files |
 | Companies, contacts | all | their contacts and tickets |
 | Settings | ticket types, article categories, ready answers | standard form |
 
-The pictures are screenshots of the platform's own pages, drawn from a trial of these definitions. They are added before the product owner is asked.
+The pictures are screenshots of the platform's own pages, taken from a trial of these definitions on 19.1.0. The names in them are invented.
+
+| | |
+|---|---|
+| ![The list of all unsolved tickets](01-list.png) The tickets | ![A ticket that waits for the customer](02-ticket.png) A ticket |
+| ![The menu More on a ticket](03-more.png) *More*, as an agent | ![A ticket from the form that nobody has](04-claim.png) From the form, to claim |
+| ![The dialog Log an answer](05-answer.png) *Log an answer* | ![A closed ticket, as a team lead](06-closed.png) Closed, as a team lead |
+| ![Two tickets chosen in the list](07-several.png) Several at once, as a team lead | ![The dialog Close asks for the reason](08-close.png) *Close* asks for the reason |
+| ![The list of published articles](09-articles.png) The articles | ![An article](10-article.png) An article |
+| ![The public form](11-form.png) The public form | ![What the sender sees](12-form-sent.png) After sending |
+| ![A new ticket](14-new.png) A new ticket | ![A ticket on a phone](13-phone.png) On a phone |
+
+Where the trial differs from the design, the design holds:
+
+- **A new ticket** asks first for contact and question, then for the rest. What a sender of the public form typed is not on it. The contact is required; the trial does not ask for it yet.
+- **On a ticket nobody has,** *Claim* is the first button. In the trial *Add a note* came first.
+- **On a ticket the list hides the source,** and the columns fit a screen of 1280 without scrolling. In the replies the text comes first and is shown in more than one line where the platform can.
+- **Articles have no comments** (point 8 below); the trial still shows their icon.
+- ***Ask AI* is not in the pictures,** because the edition of the trial has no AI chat. It is the platform's button at the top of its pages.
 
 A company's other tickets are on the page of the company, and a person's on the page of the contact. They are no children of the ticket, so the
 standard page of the ticket does not list them.
@@ -106,7 +125,7 @@ standard page of the ticket does not list them.
 | Add a note | agent, lead | the status stays |
 | Mark as solved | agent, lead | only when somebody has the ticket |
 | Put back into the queue | the owner, lead | nobody has it, and it can be claimed again |
-| Give to somebody | lead | another person or queue |
+| Change the owner | lead | the platform's own, on a ticket and on several in the list. ⛔ No button of our own beside it |
 | Open again | agent and lead when solved, lead only when closed | |
 | Close | agent as duplicate or invalid; lead for any reason | asks for the reason, and for the ticket it repeats when that is *duplicate*. In the list several are closed at once, never as duplicate |
 | Create a follow-up ticket | agent, lead; only on a closed ticket | takes over contact, company and the old ticket |
@@ -150,7 +169,8 @@ standard page of the ticket does not list them.
 Points marked *ran* were tried in small apps on 19.1.0 with SQLite; the others were read in the platform's documentation or code. A card that finds it
 otherwise says so before it goes on.
 
-1. **Rights on the ticket** (ran)**:** `sharingModel: 'public_read_write'` and object permissions by position; only the lead's set has `allowTransfer`.
+1. **Rights on the ticket** (ran)**:** `sharingModel: 'public_read_write'` and object permissions by position; only the lead's set has `allowTransfer`, which
+   brings the platform's *Change the owner*. It is offered on a closed ticket too: a test asserts that the lock refuses it. Whether it offers a queue was not tried.
    ⛔ No sharing rule that gives edit rights and no `modifyAllRecords` for the team: people outside the queue could then claim.
 2. **The lock** (ran)**:** `closedStates` on `hd_ticket`. `hd_reply.ticket` and `hd_note.ticket` are `master_detail`, or the lock does not reach them. The
    options of `status` are written in the field. Files are not locked by it.
@@ -167,7 +187,7 @@ otherwise says so before it goes on.
    lead. Both objects are `controlled_by_parent`. A hook cannot tell who is an administrator.
 7. **"Agents edit only drafts" is a row policy too:** `hd_article.status` and `published_at` are `readonly: true` and written by *Publish* and *Withdraw*. The
    agent's set has a policy on update of `hd_article` that checks for a draft; under `public_read_write` it has to be a `check`, a `using` does not narrow.
-8. **The comments of the platform are off** on `hd_ticket`, `hd_reply` and `hd_note` (`enable: { feeds: false }`; ran: with them on, somebody without any right on
+8. **The comments of the platform are off** on `hd_ticket`, `hd_reply`, `hd_note` and `hd_article` (`enable: { feeds: false }`; ran: with them on, somebody without any right on
    notes read them, also on a closed ticket). The history of changes shows old and new values; phase 2 tests what a customer finds there.
 9. **The default queue names positions,** the only member a package can declare (ran).
 10. **The default permission set gives no right on any `hd_` object.** Otherwise an account without a position finds something.
