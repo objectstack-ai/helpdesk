@@ -1,0 +1,80 @@
+# Older pnpm needs this key. The project is one package, not a monorepo; changesets finds it by this line.
+packages: ["."]
+
+# Build-script approvals for pnpm 10.0–10.25, which do not read allowBuilds.
+onlyBuiltDependencies:
+  - better-sqlite3
+  - esbuild
+
+# The same approvals for pnpm 10.26 and later; pnpm 11 reads only this key.
+allowBuilds:
+  better-sqlite3: true
+  esbuild: true
+
+minimumReleaseAgeExclude:
+  - '@objectstack/account@19.1.0'
+  - '@objectstack/cli@19.1.0'
+  - '@objectstack/client@19.1.0'
+  - '@objectstack/cloud-connection@19.1.0'
+  - '@objectstack/connector-imap@19.1.0'
+  - '@objectstack/console@19.1.0'
+  - '@objectstack/core@19.1.0'
+  - '@objectstack/driver-memory@19.1.0'
+  - '@objectstack/driver-mongodb@19.1.0'
+  - '@objectstack/driver-sql@19.1.0'
+  - '@objectstack/driver-sqlite-wasm@19.1.0'
+  - '@objectstack/embedder-openai@19.1.0'
+  - '@objectstack/formula@19.1.0'
+  - '@objectstack/knowledge-pgvector@19.1.0'
+  - '@objectstack/knowledge-turso@19.1.0'
+  - '@objectstack/lint@19.1.0'
+  - '@objectstack/mcp@19.1.0'
+  - '@objectstack/metadata-core@19.1.0'
+  - '@objectstack/metadata-fs@19.1.0'
+  - '@objectstack/metadata-protocol@19.1.0'
+  - '@objectstack/metadata@19.1.0'
+  - '@objectstack/objectql@19.1.0'
+  - '@objectstack/observability@19.1.0'
+  - '@objectstack/platform-objects@19.1.0'
+  - '@objectstack/plugin-approvals@19.1.0'
+  - '@objectstack/plugin-audit@19.1.0'
+  - '@objectstack/plugin-auth@19.1.0'
+  - '@objectstack/plugin-email@19.1.0'
+  - '@objectstack/plugin-hono-server@19.1.0'
+  - '@objectstack/plugin-pinyin-search@19.1.0'
+  - '@objectstack/plugin-security@19.1.0'
+  - '@objectstack/plugin-sharing@19.1.0'
+  - '@objectstack/plugin-webhooks@19.1.0'
+  - '@objectstack/rest@19.1.0'
+  - '@objectstack/runtime@19.1.0'
+  - '@objectstack/sdui-parser@19.1.0'
+  - '@objectstack/service-analytics@19.1.0'
+  - '@objectstack/service-automation@19.1.0'
+  - '@objectstack/service-cache@19.1.0'
+  - '@objectstack/service-cluster@19.1.0'
+  - '@objectstack/service-datasource@19.1.0'
+  - '@objectstack/service-i18n@19.1.0'
+  - '@objectstack/service-job@19.1.0'
+  - '@objectstack/service-knowledge@19.1.0'
+  - '@objectstack/service-mailbox@19.1.0'
+  - '@objectstack/service-messaging@19.1.0'
+  - '@objectstack/service-package@19.1.0'
+  - '@objectstack/service-print@19.1.0'
+  - '@objectstack/service-push@19.1.0'
+  - '@objectstack/service-queue@19.1.0'
+  - '@objectstack/service-realtime@19.1.0'
+  - '@objectstack/service-record-context@19.1.0'
+  - '@objectstack/service-segmenter@19.1.0'
+  - '@objectstack/service-settings@19.1.0'
+  - '@objectstack/service-sms@19.1.0'
+  - '@objectstack/service-storage@19.1.0'
+  - '@objectstack/setup@19.1.0'
+  - '@objectstack/skills@19.1.0'
+  - '@objectstack/spec@19.1.0'
+  - '@objectstack/trigger-api@19.1.0'
+  - '@objectstack/trigger-record-change@19.1.0'
+  - '@objectstack/trigger-schedule@19.1.0'
+  - '@objectstack/types@19.1.0'
+  - '@objectstack/verify@19.1.0'
+  - '@objectstack/workbench@19.1.0'
+  - create-objectstack@19.1.0

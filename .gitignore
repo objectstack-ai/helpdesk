@@ -1,0 +1,11 @@
+node_modules
+dist
+.objectstack/
+*.log
+.DS_Store
+.env
+.env.*
+# What the platform generates of the objects: `pnpm types`.
+/src/types/objectstack.d.ts
+test-results/
+playwright-report/
