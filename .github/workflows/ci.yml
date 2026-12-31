@@ -101,3 +101,11 @@ jobs:
             exit 1
           fi
           echo "This PR adds $added changeset(s)."
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # Fails when a changeset cannot be read or names a package that is not here.
+      - run: pnpm changeset status --since=HEAD^1

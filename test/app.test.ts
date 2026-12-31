@@ -3,8 +3,8 @@ import { bootStack, type VerifyStack } from '@objectstack/verify';
 import config from '../objectstack.config';
 import pkg from '../package.json';
 
-// Boots this app on the real engine, in this process, with an in-memory database. Nothing is mocked. The README of
-// `@objectstack/verify` documents the handle that business tests are written with.
+// Boots what the build wrote (`pnpm test` builds first) on the real engine, in this process, with an in-memory database. Nothing
+// is mocked. The README of `@objectstack/verify` documents the handle that business tests are written with.
 describe('the app boots and is served to a signed-in user', () => {
   let stack: VerifyStack;
   let admin: string;
@@ -17,7 +17,7 @@ describe('the app boots and is served to a signed-in user', () => {
   };
 
   beforeAll(async () => {
-    stack = await bootStack(config);
+    stack = await bootStack(config, { artifact: 'dist/objectstack.json' });
     admin = await stack.signIn();
   });
 

@@ -9,15 +9,22 @@ Project kind: product
 Helpdesk is a support app that a company installs and uses as it is: its customers ask, its support team answers. *Helpdesk* is a working
 name. What is built, in which order and what "done" means is [`docs/ROADMAP.md`](docs/ROADMAP.md).
 
+**The product owner** is the GitHub account `os-zhuang`. Approval is one of two things: a review that approves, or the merge, by `os-zhuang` on GitHub;
+or the owner's own words, quoted on the card or the pull request with their date. ⛔ No other comment, label or summary counts, and neither does a
+session's word that they agreed.
+
 ## Scope
 
 - **A metadata application.** What the app does is authored here as ObjectStack metadata. Platform capability is developed in
   [objectstack](https://github.com/objectstack-ai/objectstack).
 - **It stands alone.** It brings its own customers and contacts, and needs neither HotERP nor HotCRM nor any other app. ⛔ It reads and writes no
-  object of another app.
+  object of an app outside this repository. The customer portal will be a second app, in a package of its own in this repository, and the packages of
+  Helpdesk may share its objects.
 - **A platform defect or gap is never worked around.** File it at objectstack with the smallest metadata that shows it, one card for each gap.
-  Mark the card here `pm:blocked` with a `Blocked-by:` line, and resume when the fix is in the installed version. What the platform gets is
-  for every app, never for this one alone. A page of the portal is metadata too: ⛔ no fixed page, no web server and no front end of our own.
+  Mark the card here `pm:blocked` with a `Blocked-by:` line, and resume when the fix is in the installed version. A fix that is merged and not
+  released yet is `pm:on-hold`, as pm-dispatch has it. The place in the code or in a test that waits for it is marked with a comment
+  `PLATFORM-GAP objectstack-ai/objectstack#<number>`, so that it is found when the fix comes. What the platform gets is for every app, never for this
+  one alone. A page of the portal is metadata too: ⛔ no fixed page, no web server and no front end of our own.
 - **Runs on the community edition.** Enterprise features may add to it, ⛔ never be required by it.
 
 Read the `objectstack-project` skill (`.claude/skills/objectstack-project/SKILL.md`) before deciding where a change belongs, writing a test,
@@ -42,7 +49,7 @@ under a commercial licence. So everything in it has to be our own:
 
 1. **Names carry `support_`, written out**: `support_ticket`, in source, database, API and docs alike. Platform objects keep `sys_`.
 2. **Metadata reaches the stack through its barrel.** Each `src/<type>/index.ts` exports what its directory holds. A file its barrel does not
-   export is loaded and checked by nothing.
+   export is not loaded, and `pnpm lint` refuses it.
 3. **An internal note is an object of its own, for which customers have no permission.** ⛔ Never a mark on a reply that only a page looks at.
    The same holds for whatever else only the team may know: the server keeps it from customers, and a hidden field or button is no protection.
 4. **A customer sees the tickets of their own company, and those they sent themselves.** Every card that adds an object, a field, a button, a
@@ -51,8 +58,9 @@ under a commercial licence. So everything in it has to be our own:
 5. **An action runs with more rights than the person who presses it.** So each names who may run it, and checks by itself what it is given.
    ⛔ A button made for the team is not left open to customers.
 6. **Predicates are CEL and total**: `record.<field>`, never a bare name, with `has(record.<field>)` where the field can be absent.
-7. **Business logic is TypeScript functions in `src/logic/`.** A hook, an action or a job names one as its `handler`, and the build makes one
-   script of that function and everything it imports. The script runs in a sandbox, so a file there imports only other files there, constants
+7. **Business logic is TypeScript functions in `src/logic/`.** A hook, an action or a job names one as its `handler`, beside its
+   `capabilities` and `timeoutMs`, and the build makes one script of that function and everything it imports. ⛔ Never without `capabilities`, also
+   when it needs none (`[]`): the build then only warns, and the function is no script. The script runs in a sandbox, so a file there imports only other files there, constants
    and types. ⛔ No package and nothing of Node. `pnpm types` writes the types of our objects, and with them a wrong field name is a type error.
 8. **The default record page and form first.** An authored one states in the file which business need the default cannot meet.
 9. **Code never joins words.** A message is one declared sentence with parameters. A parameter is a code, a number, a date or a name, ⛔ never a
@@ -68,6 +76,8 @@ pnpm test:postgres   # the built app on PostgreSQL, and several people at once; 
 pnpm test:browser    # walks through screens, on the built app and PostgreSQL; CI runs it
 ```
 
+- **Tests run what the build wrote**, because only the build turns a `handler` into the script that runs: `bootStack(config, { artifact:
+  'dist/objectstack.json' })`. `pnpm test` builds first. Whoever starts vitest directly runs `pnpm build` before it, or tests the code of the last build.
 - Tests pin **this app's business facts** with `bootStack`: who may see and do what, what a status change does, which time runs until when.
   Expected answers come from the card or the design, ⛔ never from the program's own output.
 - Whether metadata is self-consistent is the platform's to check. ⛔ Do not write such a check here.
@@ -83,7 +93,7 @@ pnpm test:browser    # walks through screens, on the built app and PostgreSQL; C
 
 AI sessions develop this app card by card. A person decides what is built and what it looks like, and is asked for nothing else.
 
-1. **Design.** A stage, or a larger part of one, has a design in `docs/stages/<nn>/`: objects, states, a table of what each role may and may not
+1. **Design.** A phase, or a larger part of one, has a design in `docs/phases/<nn>/`: objects, states, a table of what each role may and may not
    see and do, the screens as pictures, and what is left out. A session that did not write it reads it critically first. **The product owner
    agrees to it**, on the pictures. ⛔ Until then its cards stay out of the queue, without the label `pm:queue`, and nobody writes their code.
 2. **Cards.** The agreed design is cut into cards that one session finishes in one PR. A card says who it helps, what is wanted, what to mind,
@@ -95,18 +105,21 @@ AI sessions develop this app card by card. A person decides what is built and wh
 5. **Findings go back to the queue.** What a session, a review or an acceptance finds and does not repair in the same PR becomes a card. ⛔ A fault
    that lets somebody see or do what they may not is never written in a public issue, PR or comment: it is reported through *Security* → *Report a
    vulnerability* of this repository, or of objectstack when the fault is there.
-6. **Acceptance** of a stage, by a session that built nothing in it: from a clean checkout, on PostgreSQL, as each role, on a computer and a
-   phone, in both languages. `docs/stages/<nn>/acceptance.md` says what was tried, with links to the output, and what was not verified.
+6. **Acceptance** of a phase, by a session that built nothing in it: from a clean checkout, on PostgreSQL, as each role, on a computer and a
+   phone, in both languages. `docs/phases/<nn>/acceptance.md` says what was tried, with links to the output, and what was not verified.
 7. **Release** when the acceptance lists nothing as failed.
 
-**What goes to the product owner:** designs, a change of scope, price or licence, deleting or renaming something that is released, and what is
-published. A question comes with the possible answers, one of them recommended. ⛔ Nothing else waits for them: no merge of an agreed card, no repair.
+**What goes to the product owner:** designs, a change of scope, price or licence, deleting or renaming something that is released, what is published,
+and the pull requests that *Changes and review* names for their approval: the rules, the licence, the checks, the settings of the agents, and code from
+outside. A question comes with the possible answers, one of them recommended. ⛔ Nothing else waits for them: no merge of an agreed card, no repair.
 
 **When to stop.** A card that needs a decision gets `needs-user-decision` with its question, and the seat goes on with the next one. A card whose PR
-fails its review twice for the same reason goes back to design. When `main` is red, nothing else is merged before its repair.
+fails its review twice for the same reason goes back to design, and gets `needs-user-decision` too. When `main` is red, nothing else is
+merged before its repair.
 
 Seats, claims, card states and labels follow objectstack `.claude/skills/pm-dispatch` as it stands. ⛔ Not restated here. The seat only
-dispatches, and writes no code. Where this file asks the owner less often, this file holds for this repository.
+dispatches, and writes no code. Where this file asks the owner less often, this file holds for this repository, but ⛔ never for
+what it names under *What goes to the product owner*.
 
 ## Changes and review
 
@@ -114,16 +127,19 @@ dispatches, and writes no code. Where this file asks the owner less often, this 
   the template.
 - **Every PR adds a changeset** (`pnpm changeset`), written for the customer's administrator. A PR that ships nothing to users adds an empty one
   (`pnpm changeset --empty`).
-- **A PR stays a draft until its review has passed on its last commit.** Then the seat marks it ready and arms auto-merge, squashed. A later commit
-  is read again, unless it only takes in `main` without a conflict in `src`. ⛔ Before such a push auto-merge is turned off and the PR is a draft
-  again.
+- **A PR stays a draft until its review has passed on its last commit.** Then the seat marks it ready and arms auto-merge, squashed, where the product
+  owner's approval is not needed or is there. A later commit is read again, unless it only takes in `main` and no conflict in `src/`, `test/` or
+  `.github/` was settled by hand. ⛔ Before such a push auto-merge is turned off and the PR is a draft again.
 - **The author does not review their own work.** A session started for this PR and this reading alone reviews it, without reading the author's
   conclusion first. It lists every assertion the PR removed or loosened, puts mistakes into the code on purpose and looks whether a test notices.
 - **A second reading, by another fresh session,** is needed for a PR that changes who can see or do what, deletes or renames an existing object or
   field, crosses a platform major version, or touches `AGENTS.md`, `CLAUDE.md`, `.claude/**` or `.github/**`. It asks above all: can a customer see
   or do anything here that is not theirs?
 - **A review names the full commit it read.** It is asked for once, on a commit whose required checks are green.
-- **A PR that changes the rules or the licence** (`AGENTS.md`, `CLAUDE.md`, `LICENSE*`, `CLA.md`) also needs the product owner's approval.
+- **The product owner's approval is needed too**, besides the readings, for a PR that changes `AGENTS.md`, `CLAUDE.md`, `LICENSE*`, `CLA.md`, `.github/**` or
+  `.claude/**`, and for every PR with code from outside. One exception: skills in `.claude/skills/` that are an exact copy of those of the installed version,
+  with their `skills-lock.json`. The PR says how that was compared. When its readings have passed the seat marks it
+  ready and asks the product owner. ⛔ Auto-merge is not armed before the approval is there.
 - **The required checks of `main`** are *Verify*, *On PostgreSQL*, *In a browser* and *Changeset*. ⛔ A job is not renamed without changing the rule
   of the branch with it.
 - **Two PRs that are green one by one can break `main` together.** When one was merged that touches the same files, the next takes in `main` and its

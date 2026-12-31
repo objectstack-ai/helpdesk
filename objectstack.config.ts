@@ -111,7 +111,8 @@ export default defineStack({
   // `defaultLocale` is the one a user who has not picked a language gets. Your
   // objects' own labels are written in English, the source language.
   // `zh-Hans` is the tag for Simplified Chinese; `zh-CN` is only read as an
-  // alias of it. To add or drop a language, see "Languages" in README.md.
+  // alias of it. To add a language: a file in
+  // `src/translations/`, its entry in the bundle there, and its tag here.
   i18n: {
     defaultLocale: 'en',
     supportedLocales: ['en', 'zh-Hans'],
