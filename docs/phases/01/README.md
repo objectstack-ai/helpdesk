@@ -32,7 +32,7 @@ People, notices, files and the history of changes are the platform's. **Teams ar
 | `contact`, `customer` | the contact is required, unless the ticket carries what a sender of the form typed. The company never is: a person may have none. It follows from the contact. When both are there, the server refuses a company that is not the contact's |
 | `ticket_type`, `priority` | type is optional; priority is low, normal, high or urgent, and starts as normal |
 | `status` | open, waiting for the customer, solved, closed. Starts as open |
-| `source` | telephone, WeChat, mail, visit, web form. Required; starts as telephone; the form sets its own. *Mail* only notes the way, nothing is sent |
+| `source` | telephone, chat, mail, visit, web form. Required; starts as telephone; the form sets its own. *Mail* only notes the way, nothing is sent |
 | owner and queue | the platform's. Every ticket carries the default queue, so that it can be put back. One an agent logs is theirs; one from the form waits to be claimed |
 | `first_replied_at`, `solved_at`, `closed_at`, `close_reason` | written by the app, never by hand. The first answer is the earliest time noted on an answer. Opening again clears the other two and the reason |
 | `duplicate_of` | the ticket this one repeats; required with the reason *duplicate* |
@@ -59,8 +59,8 @@ Nothing closes by itself.
 |---|---|
 | open or waiting, nobody has it | claim; change the owner (team lead); log a message of the customer; add a note; link a contact; close |
 | open or waiting, somebody has it | log an answer; log a message of the customer; add a note; mark as solved; put back; change the owner (team lead); link a contact; close |
-| solved | log an answer; log a message of the customer; add a note; open again; link a contact; close |
-| closed | create a follow-up ticket; open again (team lead) |
+| solved | log an answer; log a message of the customer; add a note; open again; change the owner (team lead); link a contact; close |
+| closed | create a follow-up ticket; open again (team lead). The platform offers a lead *Change the owner* too; the lock refuses it |
 
 The server refuses every other combination, whatever a page shows. The platform's own *Edit*, *Duplicate*, *Share*, *Import* and *Add view* stay as they are.
 A copy of a ticket starts as a new one: open, with a number of its own and no times.
@@ -87,7 +87,7 @@ The platform's standard list, record page and form, everywhere. ⛔ No page of o
 
 | Menu | List views | On the record |
 |---|---|---|
-| Tickets | mine, to claim, all unsolved, waiting for the customer, solved, closed | details on the left; tabs for replies, internal notes, files and history; three buttons in view and the others under *More* |
+| Tickets | mine, to claim, all unsolved, waiting for the customer, solved, closed | details on the left; tabs for replies, internal notes, files and history; up to three buttons of ours in view and the others under *More* |
 | Articles | published, drafts, all; filter by category | text, where it holds, files |
 | Companies, contacts | all | their contacts and tickets |
 | Settings | ticket types, article categories, ready answers | standard form |
@@ -108,7 +108,9 @@ Where the trial differs from the design, the design holds:
 
 - **A new ticket** asks first for contact and question, then for the rest. What a sender of the public form typed is not on it. The contact is required; the trial does not ask for it yet.
 - **On a ticket nobody has,** *Claim* is the first button. In the trial *Add a note* came first.
-- **On a ticket the list hides the source,** and the columns fit a screen of 1280 without scrolling. In the replies the text comes first and is shown in more than one line where the platform can.
+- **In the replies of a ticket** the text comes first, in more than one line where the platform can, and the columns fit a screen of 1280. In the trial the text is cut to one line and the way is cut off.
+- **On a published article** the trial still shows *Edit* to an agent. The server refuses to save (point 7 below).
+- **A way to talk is named *chat*,** without the name of a product, as `AGENTS.md` asks. The trial names one.
 - **Articles have no comments** (point 8 below); the trial still shows their icon.
 - ***Ask AI* is not in the pictures,** because the edition of the trial has no AI chat. It is the platform's button at the top of its pages.
 
@@ -127,7 +129,7 @@ standard page of the ticket does not list them.
 | Put back into the queue | the owner, lead | nobody has it, and it can be claimed again |
 | Change the owner | lead | the platform's own, on a ticket and on several in the list. ⛔ No button of our own beside it |
 | Open again | agent and lead when solved, lead only when closed | |
-| Close | agent as duplicate or invalid; lead for any reason | asks for the reason, and for the ticket it repeats when that is *duplicate*. In the list several are closed at once, never as duplicate |
+| Close | agent as duplicate or invalid; lead for any reason | asks for the reason, and for the ticket it repeats when that is *duplicate*. In the list several are closed at once by the same rule, never as duplicate |
 | Create a follow-up ticket | agent, lead; only on a closed ticket | takes over contact, company and the old ticket |
 | Link a contact | agent, lead; only while a ticket from the form has none | an existing contact, or a new one from what the sender typed |
 | Publish, withdraw an article | lead | |
@@ -160,7 +162,7 @@ standard page of the ticket does not list them.
 - **What it cannot do:** change a ticket or answer a customer. No button of the app is opened to AI in phase 1.
 - **Who sees what:** the platform checks every hit against the rights of the person who asks. When an agent asks on, the AI reads with that
   agent's rights and can reach a note. The manual says so.
-- **Without AI chat,** as on the community edition, the entries are not there. The ordinary search finds articles by the words in them; search by meaning
+- **Without AI chat,** as on the community edition, *Ask AI* is not there. The ordinary search finds articles by the words in them; search by meaning
   is then reached only by an AI tool of the company, over the platform's MCP server.
 - **Search by meaning needs a provider of embeddings,** which an administrator sets up; it works after a restart. Without one, nothing is indexed and nothing is sent anywhere.
 
