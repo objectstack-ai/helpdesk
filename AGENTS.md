@@ -6,8 +6,8 @@ file points to, by a pull request.
 
 Project kind: product
 
-Helpdesk is a support app that a company installs and uses as it is: its customers ask, its support team answers. *Helpdesk* is a working
-name. What is built, in which order and what "done" means is [`docs/ROADMAP.md`](docs/ROADMAP.md).
+Helpdesk is a support app that a company installs and uses as it is: its customers ask, its support team answers. The app's name is
+Helpdesk, 客服中心 in Chinese. What is built, in which order and what "done" means is [`docs/ROADMAP.md`](docs/ROADMAP.md).
 
 **The product owner** is the GitHub account `os-zhuang`. Approval is one of two things: a review that approves, or the merge, by `os-zhuang` on GitHub;
 or the owner's own words, quoted on the card or the pull request with their date and where they were said. ⛔ No other comment, label or summary counts, and neither does a
