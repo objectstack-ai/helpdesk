@@ -27,7 +27,7 @@ describe('the app boots and is served to a signed-in user', () => {
 
   it('serves one app of its own', async () => {
     const { items } = (await read('/meta/app')) as { items: { name: string; _packageId?: string }[] };
-    expect(items.filter((app) => app._packageId === config.manifest?.id).map(({ name }) => name)).toEqual(['support_app']);
+    expect(items.filter((app) => app._packageId === config.manifest?.id).map(({ name }) => name)).toEqual(['hd_app']);
   });
 
   it('has its name in English and in Simplified Chinese', async () => {

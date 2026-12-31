@@ -1,4 +1,4 @@
 - **A user can now:** <!-- one sentence, in the user's words -->
-- **What a customer sees of it:** <!-- and what the test with two customer companies showed; "nothing" where no object, field, button, notice or page changed -->
+- **What a customer sees of it:** <!-- and what the test showed: with an account outside the support team, a visitor where there is a public form, and from phase 2 two customer companies; "nothing" where no object, field, button, notice or page changed -->
 - **Checked by:** <!-- the path walked, as which user, on a computer and a phone; pnpm verify passes -->
 - **Docs:** <!-- the user docs this PR changed, in both languages, or why none changed -->

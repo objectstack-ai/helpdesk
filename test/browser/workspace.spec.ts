@@ -16,7 +16,7 @@ const LANGUAGES = [
 ];
 for (const { language, locale, heading, text } of LANGUAGES) {
   // The app itself opens its first page on a computer and its menu on a phone.
-  for (const [screen, use, path] of [['a computer', {}, ''], ['a phone', iPhone, 'page/support_home']] as const) {
+  for (const [screen, use, path] of [['a computer', {}, ''], ['a phone', iPhone, 'page/hd_home']] as const) {
     test.describe(`in ${language} on ${screen}`, () => {
       test.use({ ...use, locale });
 

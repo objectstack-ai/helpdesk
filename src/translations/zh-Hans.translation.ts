@@ -9,13 +9,13 @@ export const zhHans: TranslationData = {
     'app.objectstack.helpdesk': { name: '客服中心' },
   },
   apps: {
-    support_app: {
+    hd_app: {
       label: '客服中心',
       description: '客服团队的工单、客户和帮助文章',
       navigation: { nav_home: { label: '首页' } },
     },
   },
   pages: {
-    support_home: { label: '首页' },
+    hd_home: { label: '首页' },
   },
 };

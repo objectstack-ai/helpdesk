@@ -30,7 +30,7 @@ const exportsOf = <M extends object>(barrel: M): M[keyof M][] => Object.values(b
 export default defineStack({
   manifest: {
     id: 'app.objectstack.helpdesk',
-    namespace: 'support',
+    namespace: 'hd',
     version: '0.1.0',
     type: 'app',
     name: 'Helpdesk',

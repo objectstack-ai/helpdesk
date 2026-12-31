@@ -1,7 +1,7 @@
 import { expect, type Page } from '@playwright/test';
 import type { RunningApp, User } from '../kit/app';
 
-/** Signs a person in, in a browser of any language, and opens the app or a page of it, such as `support_ticket`. */
+/** Signs a person in, in a browser of any language, and opens the app or a page of it, such as `hd_ticket`. */
 export const openAs = async (page: Page, app: RunningApp, { email, password }: User, path = '') => {
   await page.goto(`${app.origin}/_console/`);
   await page.locator('input[type=email]').fill(email);

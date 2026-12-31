@@ -5,7 +5,7 @@ import { definePage } from '@objectstack/spec/ui';
  * them in its place.
  */
 export const SupportHome = definePage({
-  name: 'support_home',
+  name: 'hd_home',
   label: 'Home',
   type: 'app',
   icon: 'house',

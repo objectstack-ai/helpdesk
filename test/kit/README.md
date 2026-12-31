@@ -17,8 +17,8 @@ another one.
 
 ```ts
 const app = await startApp('objectstack.config.ts');       // build, start, register the administrator
-const [agent] = await app.users(1, 'support_…');            // signed-in people who hold this permission set
-const answer = await agent.call('GET', '/data/support_…'); // over HTTP, with this person's own session
+const [agent] = await app.users(1, 'hd_…');            // signed-in people who hold this permission set
+const answer = await agent.call('GET', '/data/hd_…'); // over HTTP, with this person's own session
 await app.stop();
 ```
 

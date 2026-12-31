@@ -10,7 +10,7 @@ Helpdesk is a support app that a company installs and uses as it is: its custome
 name. What is built, in which order and what "done" means is [`docs/ROADMAP.md`](docs/ROADMAP.md).
 
 **The product owner** is the GitHub account `os-zhuang`. Approval is one of two things: a review that approves, or the merge, by `os-zhuang` on GitHub;
-or the owner's own words, quoted on the card or the pull request with their date. ⛔ No other comment, label or summary counts, and neither does a
+or the owner's own words, quoted on the card or the pull request with their date and where they were said. ⛔ No other comment, label or summary counts, and neither does a
 session's word that they agreed.
 
 ## Scope
@@ -48,14 +48,15 @@ under a commercial licence. So everything in it has to be our own:
 
 ## Rules that hold everywhere
 
-1. **Names carry `support_`, written out**: `support_ticket`, in source, database, API and docs alike. Platform objects keep `sys_`.
+1. **Names carry `hd_`, and the rest is written out**: `hd_ticket`, `hd_ticket_type`, in source, database, API and docs alike. Platform objects keep `sys_`.
 2. **Metadata reaches the stack through its barrel.** Each `src/<type>/index.ts` exports what its directory holds. A file its barrel does not
    export is not loaded, and `pnpm lint` refuses it.
 3. **An internal note is an object of its own, for which customers have no permission.** ⛔ Never a mark on a reply that only a page looks at.
    The same holds for whatever else only the team may know: the server keeps it from customers, and a hidden field or button is no protection.
 4. **A customer sees the tickets they sent themselves.** An administrator can allow one contact to see all tickets of their company. Every card that
    adds an object, a field, a button, a notice or a page says what a customer may see and do there, and tests it with two customer companies: in a
-   list, in search, in an answer by AI, by address and over the API.
+   list, in search, in an answer by AI, by address and over the API. Until customers can sign in (phase 2), the test uses a signed-in account without
+   a position in the support team instead, and a visitor where there is a public form.
 5. **An action runs with more rights than the person who presses it.** So each names who may run it, and checks by itself what it is given.
    ⛔ A button made for the team is not left open to customers.
 6. **Predicates are CEL and total**: `record.<field>`, never a bare name, with `has(record.<field>)` where the field can be absent.
@@ -119,15 +120,15 @@ fails its review twice for the same reason goes back to design, and gets `needs-
 merged before its repair.
 
 Seats, claims, card states and labels follow objectstack `.claude/skills/pm-dispatch` as it stands. ⛔ Not restated here. The seat only
-dispatches, and writes no code. Where this file asks the owner less often, this file holds for this repository, but ⛔ never for
-what it names under *What goes to the product owner*.
+dispatches, and writes no code. Where the two differ on review, on when a pull request is ready, or on
+what the owner is asked, this file holds for this repository, but ⛔ never for less than it names under *What goes to the product owner*.
 
 ## Changes and review
 
 - **One card, one PR.** Up to five small repairs that change only tests, or only labels, messages and manual pages, may share one. The body follows
   the template.
 - **Every PR adds a changeset** (`pnpm changeset`), written for the customer's administrator. A PR that ships nothing to users adds an empty one
-  (`pnpm changeset --empty`).
+  (`pnpm changeset --empty`), and so does the release PR that `pnpm changeset version` makes.
 - **A PR stays a draft until its review has passed on its last commit.** Then the seat marks it ready and arms auto-merge, squashed, where the product
   owner's approval is not needed or is there. A later commit is read again, unless it only takes in `main` and no conflict in `src/`, `test/` or
   `.github/` was settled by hand. ⛔ Before such a push auto-merge is turned off and the PR is a draft again.

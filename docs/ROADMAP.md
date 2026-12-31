@@ -17,6 +17,9 @@ each ends in a version that can be used for real work.
 
 **In phase 1 no customer signs in, and the app sends no mail.** The team gives its answer by telephone or chat and records it on the ticket.
 
+**AI search** finds an article by its meaning. For that the administrator sets up a provider of embeddings. Without one the articles are found by the
+ordinary search, and on the community edition, which has no AI chat, no conclusion is written.
+
 In every phase: who may see what, use on a phone, demo data, and a manual in both languages.
 
 **Later:** AI that suggests type and priority.
