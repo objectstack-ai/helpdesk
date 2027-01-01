@@ -1,0 +1,8 @@
+.next/
+.source/
+.collected/
+node_modules/
+out/
+next-env.d.ts
+*.tsbuildinfo
+.wrangler/
