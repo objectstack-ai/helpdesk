@@ -24,9 +24,9 @@ pnpm dev
 
 Open <http://localhost:4022/_console/>. The terminal shows how to sign in. The screens are in English or Simplified Chinese, as your browser is.
 
-The development server has loaded three made-up companies with their contacts, three ticket types, and thirty tickets with answers
-and notes. `OS_SEED_LOCALE=zh-Hans pnpm dev` loads them in Chinese, on an empty database. Besides the administrator you can sign in as an agent, `maya.collins@example.com` or `ben.archer@example.com`, and as the
-team lead, `ruth.delaney@example.com`, with the password the terminal shows.
+The development server has loaded three made-up companies with their contacts, three ticket types, and thirty tickets with answers and notes.
+`OS_SEED_LOCALE=zh-Hans pnpm dev` loads them in Chinese, on an empty database. Besides the administrator you can sign in as an agent,
+`maya.collins@example.com` or `ben.archer@example.com`, and as the team lead, `ruth.delaney@example.com`, with the password the terminal shows.
 
 On a computer the manual is behind the question mark at the top right: *This app's docs*.
 

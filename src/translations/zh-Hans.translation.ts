@@ -14,7 +14,7 @@ export const zhHans: TranslationData = {
   },
   apps: {
     svc_app: {
-      label: 'HotService',
+      label: '客服中心',
       description: '客服团队的工单、客户和联系人',
       navigation: {
         nav_tickets: { label: '工单' },
@@ -218,6 +218,6 @@ export const zhHans: TranslationData = {
     },
   },
   books: {
-    svc_user_manual: { label: 'HotService 用户手册', description: '客服团队如何使用 HotService。', groups: { manual: { label: '用户手册' } } },
+    svc_user_manual: { label: '客服中心用户手册', description: '客服团队如何处理工单。', groups: { manual: { label: '用户手册' } } },
   },
 };

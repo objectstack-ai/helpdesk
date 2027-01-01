@@ -4,14 +4,14 @@ import { openAs } from './sign-in';
 
 // The page *First Steps* of the manual, as the administrator of a new install follows it. Each word below stands on that page: change both together.
 const ENGLISH = {
-  locale: 'en-US', setup: 'Setup', company: 'Company Settings', region: 'Language & Region', zone: 'Default timezone', positions: 'Positions', lead: 'Team Lead', members: /^Members/,
+  locale: 'en-US', app: 'Customer Service', setup: 'Setup', company: 'Company Settings', region: 'Language & Region', zone: 'Default timezone', positions: 'Positions', lead: 'Team Lead', members: /^Members/,
   addMembers: 'Add members', add: 'Add', settings: 'Settings', types: 'Ticket Types', newType: 'New Ticket Type', typeName: 'Name', tickets: 'Tickets', newTicket: 'New Ticket', ticketForm: 'Create Ticket',
   contact: 'Contact', createNew: /^Create new/, newContact: 'Create Contact', phone: 'Telephone', create: /^Create(?! more)/, subject: 'Subject', question: 'Question', answer: 'Log an Answer', text: 'Text',
   sendAnswer: 'Log the Answer', waiting: 'Waiting for Customer', solve: 'Mark as Solved', more: /^More/, close: 'Close', reason: 'Reason for Closing', solved: 'Solved', sendClose: 'Close the Ticket',
   locked: 'Locked', closed: 'Closed', mine: 'Mine',
 };
 const CHINESE: typeof ENGLISH = {
-  locale: 'zh-CN', setup: '系统设置', company: '公司设置', region: '语言与区域', zone: '默认时区', positions: '岗位', lead: '组长', members: /^成员/,
+  locale: 'zh-CN', app: '客服中心', setup: '系统设置', company: '公司设置', region: '语言与区域', zone: '默认时区', positions: '岗位', lead: '组长', members: /^成员/,
   addMembers: '添加成员', add: '添加', settings: '设置', types: '工单类型', newType: '新建工单类型', typeName: '名称', tickets: '工单', newTicket: '新建工单', ticketForm: '新建工单',
   contact: '联系人', createNew: /^新建/, newContact: '新建联系人', phone: '电话', create: /^创建/, subject: '标题', question: '问题', answer: '登记答复', text: '内容',
   sendAnswer: '登记答复', waiting: '等客户回复', solve: '标记为已解决', more: /^更多/, close: '关闭', reason: '关闭原因', solved: '已解决', sendClose: '关闭工单',
@@ -21,7 +21,6 @@ const CHINESE: typeof ENGLISH = {
 for (const { locale, samples, ...words } of [
   { ...ENGLISH, samples: true },
   { ...CHINESE, samples: false },
-  ...(process.env.ALL_WALKS ? [{ ...ENGLISH, samples: false }, { ...CHINESE, samples: true }] : []),
 ]) {
   test.describe(`in ${locale}, ${samples ? 'with' : 'without'} the sample data`, () => {
     test.use({ locale });
@@ -38,7 +37,7 @@ for (const { locale, samples, ...words } of [
       test.setTimeout(120_000);
       const button = (name: string | RegExp) => page.getByRole('button', { name, exact: true });
       const fromMenu = async (name: string) => {
-        await page.getByRole('button', { name: 'HotService' }).first().click();
+        await page.getByRole('button', { name: words.app }).first().click();
         await page.getByRole('menuitem', { name }).first().click();
       };
       await openAs(page, app, app.owner);

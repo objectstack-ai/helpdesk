@@ -41,6 +41,8 @@ Somebody in your company without one of the two positions finds no ticket, compa
 
 ## After you install it
 
+In the list of apps it is called **Customer Service**.
+
 1. Open **Setup** and set your time zone.
 2. Give yourself and your colleagues the position **Agent** or **Team Lead**. Without one of them nobody can answer, solve or close a
    ticket, not even you as the administrator.

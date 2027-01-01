@@ -9,7 +9,7 @@ afterAll(() => app?.stop());
 
 test('the built app starts on an empty database and serves its workspace', async () => {
   const { data } = await app.owner.call('GET', '/meta/app/svc_app');
-  expect((data.item ?? data).label).toBe('HotService');
+  expect((data.item ?? data).label).toBe('Customer Service');
 });
 
 test('the app starts without the sample data where it is told to: no companies, contacts, types, tickets, replies and notes, and nobody beside the first person', async () => {
