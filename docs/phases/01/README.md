@@ -1,7 +1,7 @@
 # Phase 1: tickets for the team, with AI search over the articles
 
 The team logs what customers ask by telephone and chat, answers, and finds the answer in its own articles. A public form can make a ticket too.
-No customer signs in, and the app sends and receives no mail. The product owner agreed to it on 2026-12-31;
+No customer signs in, and the app sends and receives no mail. The product owner agreed to it on 2027-01-01;
 the words are on #14.
 
 This is the source for the cards of the phase. Where a card and this page differ, the page holds, and the difference is a finding.
