@@ -58,10 +58,10 @@ tickets belong to you at first. An install on a server of your own always brings
 - **Its language** is chosen when you install. For Simplified Chinese, set that first as the **Default language** of your company, under **Setup** →
   **Company Settings** → **Language & Region**, and press **Save changes**. As long as nobody has saved one there, the one saved in your own preferences
   counts. In all other cases the data is in English, whatever the language of your browser.
-- **To remove it**, open **Setup** → **Browse Marketplace** and the page of this app, and choose **Purge sample data** under the three dots. What you and
-  your colleagues entered stays, also the samples it needs. Samples that you changed, solved or closed go, unless you gave them another subject, name
-  or text. Do not give an entry of your own the name of a sample: it may go with it. If you change the **Default language** after you removed the sample
-  data, the next version of the app brings it back in the new language. Remove it again then.
+- **To remove it**, open **Setup** → **Browse Marketplace** and the page of this app, and choose **Purge sample data** under the three dots. Do this
+  before your team starts its real work. What your team added stays. What you only changed in a sample can go with it: enter what you want to keep as a
+  record of your own, with a name that no sample has. If you changed the **Default language** since the install, a later version can bring removed
+  sample data back in the new language. Remove it again then.
 
 **Without sample data** every list is empty, and there are no ticket types yet.
 

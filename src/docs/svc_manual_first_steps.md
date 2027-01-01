@@ -48,9 +48,6 @@ Did you install the app with sample data? In **Setup**, under **Apps & AI**, ope
 data** under the three dots. If the app was installed from its file and is not in that list, no screen leads to this: its
 [page on GitHub](https://github.com/objectstack-ai/helpdesk#install-it) says how to do it.
 
-- What you and your colleagues entered stays, also the samples it needs. A follow-up of a sample ticket stays, and no longer names the ticket before it.
-- Samples that you changed, solved or closed go, with the files you added to them. One that has another subject, name or text now
-  stays.
-- Do not give an entry of your own the name of a sample. It may be taken for the sample and go with it.
-- If you change the **Default language** after you removed the sample data, the next version of the app brings it back in the new language. Remove it
-  again then.
+Do this before your team starts its real work. What your team added stays. What you only changed in a sample can go with it: enter what you want to keep
+as a record of your own, with a name that no sample has. If you changed the **Default language** since the install, a later version can bring removed
+sample data back in the new language. Remove it again then.

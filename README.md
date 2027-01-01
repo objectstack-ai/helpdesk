@@ -51,8 +51,9 @@ curl -X POST https://your-server.example.com/api/v1/marketplace/install-local/ap
   -H "Authorization: Bearer $TOKEN"
 ```
 
-What your team entered stays, also the samples it needs. Samples that you changed, solved or closed go, unless you gave them another subject, name or
-text. Do not give an entry of your own the name of a sample: it may go with it.
+Do this before your team starts its real work. What your team added stays. What you only changed in a sample can go with it: enter what you want to keep
+as a record of your own, with a name that no sample has. If you changed the **Default language** since the install, a later version can bring removed
+sample data back in the new language. Remove it again then.
 
 To uninstall the app, open **Setup** → **Installed Apps**. Every record stays in the database, the samples too: remove the sample data first.
 
