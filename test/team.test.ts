@@ -3,8 +3,10 @@ import { bootStack, type VerifyStack } from '@objectstack/verify';
 import config from '../objectstack.config';
 
 // The table *Who may do what* of docs/phases/01/README.md, as far as the app holds its objects, on the demo company. A card that adds an object adds
-// a row to OBJECTS, which also asks for it as somebody without a position. `search` finds a demo record, and `valid` is enough to create one.
+// a row to OBJECTS, which also asks for it as somebody without a position. `search` finds a demo record, and `valid` is enough to create one. More on a
+// ticket is in test/ticket.test.ts.
 const OBJECTS = {
+  hd_ticket: { agent: 'read, create, edit', lead: 'read, create, edit', search: 'Rankings', valid: { subject: 'Made in a test', description: 'Is it?', contact: '' } },
   hd_customer: { agent: 'read, create, edit', lead: 'read, create, edit', search: 'Birchwood', valid: { name: 'Made in a test' } },
   hd_contact: { agent: 'read, create, edit', lead: 'read, create, edit', search: 'Clara', valid: { name: 'Made in a test' } },
   hd_ticket_type: { agent: 'read', lead: 'read', search: 'Refund', valid: { name: 'Made in a test' } },
@@ -42,6 +44,7 @@ beforeAll(async () => {
   agent = await join('agent', 'hd_agent');
   lead = await join('lead', 'hd_team_lead');
   nobody = await join('nobody');
+  OBJECTS.hd_ticket.valid.contact = (await list(admin, 'hd_contact'))[0].id;
 });
 afterAll(() => stack?.stop());
 
@@ -69,6 +72,12 @@ describe.each(objects)('%s, for an account without a position', (object, { searc
     expect(await ask(nobody, 'DELETE', path)).toMatchObject(DENIED);
     expect(await ask(admin, 'GET', path)).toEqual(before);
   });
+});
+
+it('tickets are not counted for an account without a position, where an agent counts them', async () => {
+  const count = (who: string) => ask(who, 'POST', '/analytics/query', { cube: 'hd_ticket', measures: ['count'], dimensions: ['status'] });
+  expect((await count(agent)).status).toBe(200);
+  expect(await count(nobody)).toMatchObject(DENIED);
 });
 
 it('a contact does not show its company to an account without a position either', async () => {
