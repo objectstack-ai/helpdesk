@@ -91,7 +91,7 @@ export interface RunningApp {
   database: TestDatabase;
   /** The first person to register: the administrator. Sets a test up; the work under test is done by `users`. */
   owner: User;
-  /** Creates and signs in `count` people who hold one position, such as `hd_agent`, or none. */
+  /** Creates and signs in `count` people who hold one position, such as `svc_agent`, or none. */
   users(count: number, position?: string): Promise<User[]>;
   /**
    * Starts one more server on the same database, and answers its address: on the same build, as a customer does who runs several, or on that of another

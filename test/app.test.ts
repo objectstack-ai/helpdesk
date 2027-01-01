@@ -27,14 +27,14 @@ describe('the app boots and is served to a signed-in user', () => {
 
   it('serves one app of its own', async () => {
     const { items } = (await read('/meta/app')) as { items: { name: string; _packageId?: string }[] };
-    expect(items.filter((app) => app._packageId === config.manifest?.id).map(({ name }) => name)).toEqual(['hd_app']);
+    expect(items.filter((app) => app._packageId === config.manifest?.id).map(({ name }) => name)).toEqual(['svc_app']);
   });
 
   it('has its name in English and in Simplified Chinese', async () => {
     const id = config.manifest!.id;
-    expect(config.manifest?.name).toBe('Helpdesk');
+    expect(config.manifest?.name).toBe('HotService');
     const { translations } = await read('/i18n/translations/zh-Hans');
-    expect(translations.packages[id].name).toBe('客服中心');
+    expect(translations.packages[id].name).toBe('HotService');
   });
 });
 

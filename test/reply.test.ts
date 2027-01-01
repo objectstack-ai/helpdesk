@@ -23,19 +23,19 @@ const ask = async ({ token }: Person, method: string, path: string, body?: unkno
   return { status: response.status, code: error.declaredCode ?? error.code, data: json.data ?? json };
 };
 const list = async (who: Person, object: string, query = '') => (await ask(who, 'GET', `/data/${object}${query}`)).data.records as Record<string, any>[];
-const press = (who: Person, button: string, ticket: string, params: object = {}) => ask(who, 'POST', `/actions/hd_ticket/${button}/${ticket}`, { params });
-const read = async (id: string) => (await ask(admin, 'GET', `/data/hd_ticket/${id}`)).data.record as Record<string, any>;
-const replies = (ticket: string) => list(admin, 'hd_reply', `?ticket=${ticket}&sort=happened_at`);
-const notes = (ticket: string) => list(admin, 'hd_note', `?ticket=${ticket}`);
+const press = (who: Person, button: string, ticket: string, params: object = {}) => ask(who, 'POST', `/actions/svc_ticket/${button}/${ticket}`, { params });
+const read = async (id: string) => (await ask(admin, 'GET', `/data/svc_ticket/${id}`)).data.record as Record<string, any>;
+const replies = (ticket: string) => list(admin, 'svc_reply', `?ticket=${ticket}&sort=happened_at`);
+const notes = (ticket: string) => list(admin, 'svc_note', `?ticket=${ticket}`);
 
 const ANSWER = { body: 'Please try another socket.', channel: 'mail' };
 /** Each button with what its dialog sends. */
 const BUTTONS = {
-  hd_log_answer: ANSWER,
-  hd_log_message: { body: 'It is still silent.', channel: 'chat' },
-  hd_add_note: { body: 'Her headset is four years old.' },
-  hd_mark_solved: {},
-  hd_open_again: {},
+  svc_log_answer: ANSWER,
+  svc_log_message: { body: 'It is still silent.', channel: 'chat' },
+  svc_add_note: { body: 'Her headset is four years old.' },
+  svc_mark_solved: {},
+  svc_open_again: {},
 };
 type Button = keyof typeof BUTTONS;
 
@@ -43,15 +43,15 @@ type Button = keyof typeof BUTTONS;
 const theApp = async () => [await stack.kernel.getServiceAsync<any>('objectql'), { context: { isSystem: true, tenantId: (await stack.contextFor(admin.token)).tenantId } }] as const;
 const asApp = async (values: { id: string } & Record<string, unknown>) => {
   const [data, options] = await theApp();
-  await data.update('hd_ticket', values, options);
+  await data.update('svc_ticket', values, options);
 };
 const arrives = async (values: { ticket: string } & Record<string, unknown>) => {
   const [data, options] = await theApp();
-  return data.insert('hd_reply', { body: 'Without a button', channel: 'mail', ...values }, options);
+  return data.insert('svc_reply', { body: 'Without a button', channel: 'mail', ...values }, options);
 };
-const close = async (id: string) => expect((await press(lead, 'hd_close', id, { close_reason: 'solved' })).status).toBe(200);
+const close = async (id: string) => expect((await press(lead, 'svc_close', id, { close_reason: 'solved' })).status).toBe(200);
 const log = async (who: Person = agent) => {
-  const answer = await ask(who, 'POST', '/data/hd_ticket', { subject: 'No sound', description: 'The headset has no sound.', contact });
+  const answer = await ask(who, 'POST', '/data/svc_ticket', { subject: 'No sound', description: 'The headset has no sound.', contact });
   expect(answer.status, JSON.stringify(answer.data)).toBe(201);
   return answer.data.record.id as string;
 };
@@ -72,11 +72,11 @@ beforeAll(async () => {
     if (position) expect((await ask(admin, 'POST', '/data/sys_user_position', { user_id: joined.id, position })).status).toBe(201);
     return joined;
   };
-  agent = await join('agent', 'hd_agent');
-  colleague = await join('colleague', 'hd_agent');
-  lead = await join('lead', 'hd_team_lead');
+  agent = await join('agent', 'svc_agent');
+  colleague = await join('colleague', 'svc_agent');
+  lead = await join('lead', 'svc_team_lead');
   nobody = await join('nobody');
-  contact = (await list(admin, 'hd_contact'))[0].id;
+  contact = (await list(admin, 'svc_contact'))[0].id;
 });
 afterAll(() => stack?.stop());
 
@@ -87,14 +87,14 @@ const SOLVED = { status: 409, code: 'TICKET_SOLVED' };
 /** A lead alone opens a closed ticket. */
 const LEAD_OPENS = { status: 403, code: 'ONLY_LEAD_OPENS_CLOSED' };
 const TABLE: [status: string, has: 'owner' | 'nobody', Record<Button, string | object>][] = [
-  ['open', 'nobody', { hd_log_answer: NOBODY, hd_log_message: 'open', hd_add_note: 'open', hd_mark_solved: NOBODY, hd_open_again: NOT_SOLVED }],
-  ['open', 'owner', { hd_log_answer: 'waiting', hd_log_message: 'open', hd_add_note: 'open', hd_mark_solved: 'solved', hd_open_again: NOT_SOLVED }],
-  ['waiting', 'nobody', { hd_log_answer: NOBODY, hd_log_message: 'open', hd_add_note: 'waiting', hd_mark_solved: NOBODY, hd_open_again: NOT_SOLVED }],
-  ['waiting', 'owner', { hd_log_answer: 'waiting', hd_log_message: 'open', hd_add_note: 'waiting', hd_mark_solved: 'solved', hd_open_again: NOT_SOLVED }],
-  ['solved', 'nobody', { hd_log_answer: NOBODY, hd_log_message: 'open', hd_add_note: 'solved', hd_mark_solved: SOLVED, hd_open_again: 'open' }],
-  ['solved', 'owner', { hd_log_answer: 'waiting', hd_log_message: 'open', hd_add_note: 'solved', hd_mark_solved: SOLVED, hd_open_again: 'open' }],
-  ['closed', 'nobody', { hd_log_answer: CLOSED, hd_log_message: CLOSED, hd_add_note: CLOSED, hd_mark_solved: CLOSED, hd_open_again: LEAD_OPENS }],
-  ['closed', 'owner', { hd_log_answer: CLOSED, hd_log_message: CLOSED, hd_add_note: CLOSED, hd_mark_solved: CLOSED, hd_open_again: LEAD_OPENS }],
+  ['open', 'nobody', { svc_log_answer: NOBODY, svc_log_message: 'open', svc_add_note: 'open', svc_mark_solved: NOBODY, svc_open_again: NOT_SOLVED }],
+  ['open', 'owner', { svc_log_answer: 'waiting', svc_log_message: 'open', svc_add_note: 'open', svc_mark_solved: 'solved', svc_open_again: NOT_SOLVED }],
+  ['waiting', 'nobody', { svc_log_answer: NOBODY, svc_log_message: 'open', svc_add_note: 'waiting', svc_mark_solved: NOBODY, svc_open_again: NOT_SOLVED }],
+  ['waiting', 'owner', { svc_log_answer: 'waiting', svc_log_message: 'open', svc_add_note: 'waiting', svc_mark_solved: 'solved', svc_open_again: NOT_SOLVED }],
+  ['solved', 'nobody', { svc_log_answer: NOBODY, svc_log_message: 'open', svc_add_note: 'solved', svc_mark_solved: SOLVED, svc_open_again: 'open' }],
+  ['solved', 'owner', { svc_log_answer: 'waiting', svc_log_message: 'open', svc_add_note: 'solved', svc_mark_solved: SOLVED, svc_open_again: 'open' }],
+  ['closed', 'nobody', { svc_log_answer: CLOSED, svc_log_message: CLOSED, svc_add_note: CLOSED, svc_mark_solved: CLOSED, svc_open_again: LEAD_OPENS }],
+  ['closed', 'owner', { svc_log_answer: CLOSED, svc_log_message: CLOSED, svc_add_note: CLOSED, svc_mark_solved: CLOSED, svc_open_again: LEAD_OPENS }],
 ];
 
 describe.each([['an agent', () => colleague], ['a lead', () => lead]] as const)('%s, on a ticket of somebody else or of nobody', (_, who) => {
@@ -110,7 +110,7 @@ describe.each([['an agent', () => colleague], ['a lead', () => lead]] as const)(
         expect(answer.status, `${button} ${JSON.stringify(answer.data)}`).toBe(200);
         expect(after, button).toMatchObject({ status: expected, owner_id: has === 'owner' ? agent.id : null });
         expect(!!after.solved_at, button).toBe(expected === 'solved');
-        expect(written, button).toBe(button in { hd_mark_solved: 1, hd_open_again: 1 } ? 0 : 1);
+        expect(written, button).toBe(button in { svc_mark_solved: 1, svc_open_again: 1 } ? 0 : 1);
       } else {
         expect(answer, button).toMatchObject(expected);
         expect(after, button).toEqual(before);
@@ -124,7 +124,7 @@ it('no button works for an account without a position, nor for the administrator
   const [open, solved] = [await ticketThat('open', 'owner'), await ticketThat('solved', 'owner')];
   for (const who of [nobody, admin]) {
     for (const [button, params] of Object.entries(BUTTONS)) {
-      const id = button === 'hd_open_again' ? solved : open;
+      const id = button === 'svc_open_again' ? solved : open;
       expect(await press(who, button, id, params), button).toMatchObject(DENIED);
     }
   }
@@ -138,9 +138,9 @@ describe('an answer', () => {
     const id = await log();
     const from = Date.now();
     for (const more of [{ happened_at: '2020-01-01T00:00:00.000Z' }, { direction: 'customer' }, { ticket: await log() }]) {
-      expect((await press(colleague, 'hd_log_answer', id, { ...ANSWER, ...more })).status, JSON.stringify(more)).toBe(400);
+      expect((await press(colleague, 'svc_log_answer', id, { ...ANSWER, ...more })).status, JSON.stringify(more)).toBe(400);
     }
-    expect((await press(colleague, 'hd_log_answer', id, ANSWER)).status).toBe(200);
+    expect((await press(colleague, 'svc_log_answer', id, ANSWER)).status).toBe(200);
     const [reply] = await replies(id);
     expect(reply).toMatchObject({ ...ANSWER, direction: 'team', ticket: id, created_by: colleague.id, still_ours: false });
     expect(Date.parse(reply.happened_at)).toBeGreaterThanOrEqual(from - 1000);
@@ -151,7 +151,7 @@ describe('an answer', () => {
   it('leaves the ticket open with "still ours to do", also a solved one', async () => {
     for (const status of ['open', 'waiting', 'solved']) {
       const id = await ticketThat(status, 'owner');
-      expect((await press(agent, 'hd_log_answer', id, { ...ANSWER, still_ours: true })).status).toBe(200);
+      expect((await press(agent, 'svc_log_answer', id, { ...ANSWER, still_ours: true })).status).toBe(200);
       expect(await read(id), status).toMatchObject({ status: 'open', solved_at: null });
       expect(await replies(id), status).toMatchObject([{ still_ours: true }]);
     }
@@ -160,29 +160,29 @@ describe('an answer', () => {
   it('needs a text, and one of the four ways', async () => {
     const id = await log();
     for (const params of [{ ...ANSWER, body: '' }, { channel: 'mail' }, { body: 'Hello' }, { ...ANSWER, channel: 'letter' }]) {
-      expect((await press(agent, 'hd_log_answer', id, params)).status, JSON.stringify(params)).toBe(400);
+      expect((await press(agent, 'svc_log_answer', id, params)).status, JSON.stringify(params)).toBe(400);
     }
     expect(await replies(id)).toEqual([]);
     expect(await read(id)).toMatchObject({ status: 'open', first_replied_at: null });
-    for (const channel of ['telephone', 'chat', 'mail', 'visit']) expect((await press(agent, 'hd_log_answer', id, { ...ANSWER, channel })).status, channel).toBe(200);
+    for (const channel of ['telephone', 'chat', 'mail', 'visit']) expect((await press(agent, 'svc_log_answer', id, { ...ANSWER, channel })).status, channel).toBe(200);
   });
 });
 
 it('the first answer is the earliest one left, no message of the customer, and deleting or editing moves no status', async () => {
   const id = await log();
-  await press(agent, 'hd_log_message', id, BUTTONS.hd_log_message);
+  await press(agent, 'svc_log_message', id, BUTTONS.svc_log_message);
   expect((await read(id)).first_replied_at).toBeNull();
-  for (const body of ['First', 'Second']) await press(agent, 'hd_log_answer', id, { ...ANSWER, body });
-  await press(agent, 'hd_log_message', id, BUTTONS.hd_log_message); // open again
+  for (const body of ['First', 'Second']) await press(agent, 'svc_log_answer', id, { ...ANSWER, body });
+  await press(agent, 'svc_log_message', id, BUTTONS.svc_log_message); // open again
   const [, first, second] = await replies(id);
   expect([first.body, second.body]).toEqual(['First', 'Second']);
   expect(await read(id)).toMatchObject({ status: 'open', first_replied_at: first.happened_at });
 
-  expect((await ask(agent, 'PATCH', `/data/hd_reply/${first.id}`, { body: 'The very first', channel: 'visit' })).status).toBe(200);
+  expect((await ask(agent, 'PATCH', `/data/svc_reply/${first.id}`, { body: 'The very first', channel: 'visit' })).status).toBe(200);
   expect(await read(id)).toMatchObject({ status: 'open', first_replied_at: first.happened_at });
-  expect((await ask(agent, 'DELETE', `/data/hd_reply/${first.id}`)).status).toBe(200);
+  expect((await ask(agent, 'DELETE', `/data/svc_reply/${first.id}`)).status).toBe(200);
   expect(await read(id)).toMatchObject({ status: 'open', first_replied_at: second.happened_at });
-  expect((await ask(agent, 'DELETE', `/data/hd_reply/${second.id}`)).status).toBe(200);
+  expect((await ask(agent, 'DELETE', `/data/svc_reply/${second.id}`)).status).toBe(200);
   expect(await read(id)).toMatchObject({ status: 'open', first_replied_at: null });
 });
 
@@ -197,7 +197,7 @@ it('a reply that no button brings moves the ticket too, and a closed ticket refu
 
 it('an answer that arrives later and was given earlier is the first answer', async () => {
   const id = await log();
-  await press(agent, 'hd_log_answer', id, ANSWER);
+  await press(agent, 'svc_log_answer', id, ANSWER);
   const earlier = '2026-06-01T10:00:00.000Z';
   await arrives({ ticket: id, direction: 'team', happened_at: earlier });
   expect((await read(id)).first_replied_at).toBe(earlier);
@@ -207,12 +207,12 @@ it('an answer that arrives later and was given earlier is the first answer', asy
 
 it('an answer that the administrator restores is the first answer again, and moves no status', async () => {
   const id = await log();
-  for (const body of ['First', 'Second']) await press(agent, 'hd_log_answer', id, { ...ANSWER, body });
-  await press(agent, 'hd_log_message', id, BUTTONS.hd_log_message); // open again
+  for (const body of ['First', 'Second']) await press(agent, 'svc_log_answer', id, { ...ANSWER, body });
+  await press(agent, 'svc_log_message', id, BUTTONS.svc_log_message); // open again
   const [first, second] = await replies(id);
-  const { recycleBinEntryId } = (await ask(agent, 'DELETE', `/data/hd_reply/${first.id}`)).data;
+  const { recycleBinEntryId } = (await ask(agent, 'DELETE', `/data/svc_reply/${first.id}`)).data;
   expect((await read(id)).first_replied_at).toBe(second.happened_at);
-  const restore = (who: Person) => ask(who, 'POST', `/data/hd_reply/recycle-bin/${recycleBinEntryId}/restore`);
+  const restore = (who: Person) => ask(who, 'POST', `/data/svc_reply/recycle-bin/${recycleBinEntryId}/restore`);
   for (const who of [agent, lead, nobody]) expect((await restore(who)).status).toBe(403);
   expect((await restore(admin)).status).toBe(200);
   expect(await read(id)).toMatchObject({ status: 'open', first_replied_at: first.happened_at });
@@ -220,20 +220,20 @@ it('an answer that the administrator restores is the first answer again, and mov
 
 it('no button is open to AI, and one that names no ticket does nothing', async () => {
   for (const { name, ai } of config.actions!) expect(ai?.exposed ?? false, name).toBe(false);
-  const closing = { hd_close: { close_reason: 'invalid' }, hd_close_several: { close_reason: 'invalid' }, hd_create_follow_up: { subject: 'Again', description: 'It is back.' } };
+  const closing = { svc_close: { close_reason: 'invalid' }, svc_close_several: { close_reason: 'invalid' }, svc_create_follow_up: { subject: 'Again', description: 'It is back.' } };
   for (const [button, params] of Object.entries({ ...BUTTONS, ...closing })) {
-    expect((await ask(agent, 'POST', `/actions/hd_ticket/${button}`, { params })).status, button).toBe(400);
+    expect((await ask(agent, 'POST', `/actions/svc_ticket/${button}`, { params })).status, button).toBe(400);
   }
 });
 
 describe('a reply and a note, once logged', () => {
   const both = async (who: Person) => {
     const id = await log();
-    await press(who, 'hd_log_answer', id, ANSWER);
-    await press(who, 'hd_add_note', id, BUTTONS.hd_add_note);
-    return { ticket: id, hd_reply: (await replies(id))[0], hd_note: (await notes(id))[0] };
+    await press(who, 'svc_log_answer', id, ANSWER);
+    await press(who, 'svc_add_note', id, BUTTONS.svc_add_note);
+    return { ticket: id, svc_reply: (await replies(id))[0], svc_note: (await notes(id))[0] };
   };
-  const OBJECTS = ['hd_reply', 'hd_note'] as const;
+  const OBJECTS = ['svc_reply', 'svc_note'] as const;
 
   it('are read by the whole team, and changed and deleted by nobody but the one who logged them', async () => {
     const made = await both(agent);
@@ -258,7 +258,7 @@ describe('a reply and a note, once logged', () => {
   });
 
   // The set of a position narrows what its holder does with the rows of others, and an administrator who takes one may not lose by it.
-  describe.each(['none', 'hd_agent', 'hd_team_lead'])('with the position %s', (position) => {
+  describe.each(['none', 'svc_agent', 'svc_team_lead'])('with the position %s', (position) => {
     it.each(['the platform', 'the organization'])('are changed and deleted by who administers %s, whoever logged them', async (what) => {
       const token = await stack.signUp(`${what === 'the platform' ? 'platform' : 'organization'}-${position}@example.com`);
       const who = { token, id: (await stack.contextFor(token)).userId! };
@@ -281,7 +281,7 @@ describe('a reply and a note, once logged', () => {
       }
       // The platform lets its administrator delete a ticket of somebody else, and that of the organization not. What is logged on it changes neither.
       for (const ticket of [await log(), (await both(agent)).ticket]) {
-        expect((await ask(who, 'DELETE', `/data/hd_ticket/${ticket}`)).status).toBe(what === 'the platform' ? 200 : 403);
+        expect((await ask(who, 'DELETE', `/data/svc_ticket/${ticket}`)).status).toBe(what === 'the platform' ? 200 : 403);
       }
     });
   });
@@ -305,7 +305,7 @@ describe('a reply and a note, once logged', () => {
     const id = await log();
     for (const who of [agent, lead, admin]) {
       for (const object of OBJECTS) {
-        const values = { ticket: id, body: 'Past the button', ...(object === 'hd_reply' && { direction: 'team', channel: 'mail' }) };
+        const values = { ticket: id, body: 'Past the button', ...(object === 'svc_reply' && { direction: 'team', channel: 'mail' }) };
         expect((await ask(who, 'POST', `/data/${object}`, values)).status, object).toBe(405);
         const ways = [
           await ask(who, 'POST', `/data/${object}/createMany`, { records: [values] }),
@@ -338,7 +338,7 @@ describe('a reply and a note, once logged', () => {
 
   it('do not come along when the ticket is copied', async () => {
     const { ticket } = await both(agent);
-    const answer = await ask(agent, 'POST', `/data/hd_ticket/${ticket}/clone`, {});
+    const answer = await ask(agent, 'POST', `/data/svc_ticket/${ticket}/clone`, {});
     const copy = (answer.data.record ?? answer.data).id;
     expect(copy).not.toBe(ticket);
     expect(await read(copy)).toMatchObject({ status: 'open', first_replied_at: null });
@@ -347,7 +347,7 @@ describe('a reply and a note, once logged', () => {
 
   it('go with the ticket when the administrator deletes it', async () => {
     const { ticket, ...made } = await both(agent);
-    expect((await ask(admin, 'DELETE', `/data/hd_ticket/${ticket}`)).status).toBe(200);
+    expect((await ask(admin, 'DELETE', `/data/svc_ticket/${ticket}`)).status).toBe(200);
     for (const object of OBJECTS) expect((await ask(admin, 'GET', `/data/${object}/${made[object].id}`)).status, object).toBe(404);
   });
 });

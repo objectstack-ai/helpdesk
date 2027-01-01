@@ -1,5 +1,5 @@
 ---
-"helpdesk": minor
+"hotservice": minor
 ---
 
 Your support team can close tickets. Agents and team leads close them as a duplicate or as invalid, and only a team lead closes them as solved. In a list on

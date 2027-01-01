@@ -5,9 +5,9 @@ import { replyCreated, replyDeletedOrRestored } from '../logic/reply.js';
 // Both run as the system: the status and the times of a ticket are `readonly` for everybody else.
 
 export const MoveTicket = defineHook({
-  name: 'hd_reply_create',
+  name: 'svc_reply_create',
   label: 'A reply moves its ticket, and a closed ticket takes none',
-  object: 'hd_reply',
+  object: 'svc_reply',
   events: ['afterInsert'],
   runAs: 'system',
   refusals: { TICKET_CLOSED },
@@ -17,9 +17,9 @@ export const MoveTicket = defineHook({
 });
 
 export const KeepFirstAnswer = defineHook({
-  name: 'hd_reply_first_answer',
+  name: 'svc_reply_first_answer',
   label: 'The first answer of a ticket is the earliest there is',
-  object: 'hd_reply',
+  object: 'svc_reply',
   events: ['afterDelete', 'afterRestore'],
   runAs: 'system',
   refusals: { TICKET_CLOSED },

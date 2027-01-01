@@ -1,5 +1,5 @@
 ---
-"helpdesk": minor
+"hotservice": minor
 ---
 
 Your support team can log tickets, claim the ones nobody has, put them back, and work from lists of their own, waiting, solved and closed tickets. Everybody

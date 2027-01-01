@@ -1,8 +1,8 @@
 {
-  "name": "helpdesk",
+  "name": "hotservice",
   "version": "0.1.0",
   "private": true,
-  "description": "Helpdesk - an open-source support app: tickets, a customer portal and help articles, built on ObjectStack",
+  "description": "HotService - an open-source support app: tickets, a customer portal and help articles, built on ObjectStack",
   "license": "AGPL-3.0-only",
   "type": "module",
   "engines": {

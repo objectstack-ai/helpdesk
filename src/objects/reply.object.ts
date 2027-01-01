@@ -6,7 +6,7 @@ import { ObjectSchema } from '@objectstack/spec/data';
  * the text and the way are changed: everything else is `readonly`. It closes with its ticket, as a `master_detail` of it.
  */
 export const Reply = ObjectSchema.create({
-  name: 'hd_reply',
+  name: 'svc_reply',
   label: 'Reply',
   pluralLabel: 'Replies',
   description: 'What the customer said on a ticket, or what the support team answered.',
@@ -22,7 +22,7 @@ export const Reply = ObjectSchema.create({
   highlightFields: ['body', 'direction', 'channel', 'happened_at', 'created_by'],
   searchableFields: ['body'],
   fields: {
-    ticket: { type: 'master_detail', label: 'Ticket', reference: 'hd_ticket', required: true, readonlyWhen: P`true`, deleteBehavior: 'cascade' },
+    ticket: { type: 'master_detail', label: 'Ticket', reference: 'svc_ticket', required: true, readonlyWhen: P`true`, deleteBehavior: 'cascade' },
     body: { type: 'textarea', label: 'Text', required: true },
     direction: {
       type: 'select', label: 'From', required: true, readonly: true,

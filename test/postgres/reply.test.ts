@@ -10,21 +10,21 @@ let contact: string;
 beforeAll(async () => {
   app = await startApp('objectstack.config.ts');
   const second = await app.startAnother();
-  const [first, next] = await app.users(2, 'hd_agent');
+  const [first, next] = await app.users(2, 'svc_agent');
   [one, other] = [first, next.at(second)];
-  contact = (await one.create('hd_contact', { name: 'Clara Whitmore' })).id;
+  contact = (await one.create('svc_contact', { name: 'Clara Whitmore' })).id;
 });
 afterAll(() => app?.stop());
 
 const ROUNDS = 15;
-const press = (who: User, button: string, ticket: string, params: object = {}) => who.action('hd_ticket', button, { ...params }, ticket);
-const answer = (who: User, ticket: string) => press(who, 'hd_log_answer', ticket, { body: 'Please try another socket.', channel: 'telephone' });
-const logged = async () => (await one.create('hd_ticket', { subject: 'No sound', description: 'The headset has no sound.', contact })).id;
+const press = (who: User, button: string, ticket: string, params: object = {}) => who.action('svc_ticket', button, { ...params }, ticket);
+const answer = (who: User, ticket: string) => press(who, 'svc_log_answer', ticket, { body: 'Please try another socket.', channel: 'telephone' });
+const logged = async () => (await one.create('svc_ticket', { subject: 'No sound', description: 'The headset has no sound.', contact })).id;
 const stored = async (id: string) => {
   const [ticket] = await app.database.query<{ status: string; owner_id: string | null; solved_at: Date | null; first_replied_at: Date | null }>(
-    `select status, owner_id, solved_at, first_replied_at from hd_ticket where id = '${id}'`,
+    `select status, owner_id, solved_at, first_replied_at from svc_ticket where id = '${id}'`,
   );
-  const answers = await app.database.query<{ id: string; happened_at: Date }>(`select id, happened_at from hd_reply where ticket = '${id}' and direction = 'team' order by happened_at`);
+  const answers = await app.database.query<{ id: string; happened_at: Date }>(`select id, happened_at from svc_reply where ticket = '${id}' and direction = 'team' order by happened_at`);
   return { ...ticket, answers };
 };
 
@@ -43,7 +43,7 @@ test('the first answer is deleted while a colleague logs another: the time is th
     const ticket = await logged();
     await answer(one, ticket);
     const [{ id }] = (await stored(ticket)).answers;
-    const done = await Promise.all([one.call('DELETE', `/data/hd_reply/${id}`), answer(other, ticket)]);
+    const done = await Promise.all([one.call('DELETE', `/data/svc_reply/${id}`), answer(other, ticket)]);
     for (const { ok } of done) expect(ok, JSON.stringify(done)).toBe(true);
     const { first_replied_at, answers } = await stored(ticket);
     expect(answers).toHaveLength(1);
@@ -54,7 +54,7 @@ test('the first answer is deleted while a colleague logs another: the time is th
 test('an answer and "mark as solved" at once: the later one counts, and only a solved ticket has a solved time', async () => {
   for (let round = 0; round < ROUNDS; round++) {
     const ticket = await logged();
-    for (const done of await Promise.all([answer(one, ticket), press(other, 'hd_mark_solved', ticket)])) expect(done).toMatchObject({ ok: true });
+    for (const done of await Promise.all([answer(one, ticket), press(other, 'svc_mark_solved', ticket)])) expect(done).toMatchObject({ ok: true });
     const { status, solved_at, answers } = await stored(ticket);
     expect(answers).toHaveLength(1);
     expect(['waiting', 'solved']).toContain(status);
@@ -62,16 +62,16 @@ test('an answer and "mark as solved" at once: the later one counts, and only a s
   }
 });
 
-test.each(['hd_mark_solved', 'hd_log_answer'])('%s while the owner puts the ticket back: one of the two is refused when it comes too late', async (button) => {
+test.each(['svc_mark_solved', 'svc_log_answer'])('%s while the owner puts the ticket back: one of the two is refused when it comes too late', async (button) => {
   for (let round = 0; round < ROUNDS; round++) {
     const ticket = await logged();
-    const [moved, back] = await Promise.all([button === 'hd_log_answer' ? answer(other, ticket) : press(other, button, ticket), press(one, 'hd_put_back', ticket)]);
+    const [moved, back] = await Promise.all([button === 'svc_log_answer' ? answer(other, ticket) : press(other, button, ticket), press(one, 'svc_put_back', ticket)]);
     const { status, owner_id, answers } = await stored(ticket);
     const told = JSON.stringify([moved, back, status, owner_id]);
     expect(moved.ok || back.ok, told).toBe(true);
     if (!moved.ok) expect(moved, told).toMatchObject({ status: 409, code: 'NOBODY_HAS_TICKET' });
     if (!back.ok) expect(back, told).toMatchObject({ status: 409, code: 'TICKET_NOT_IN_WORK' });
-    if (button === 'hd_mark_solved') {
+    if (button === 'svc_mark_solved') {
       expect(moved.ok && back.ok, told).toBe(false);
       expect({ status, owned: !!owner_id }, told).toEqual(moved.ok ? { status: 'solved', owned: true } : { status: 'open', owned: false });
     } else {

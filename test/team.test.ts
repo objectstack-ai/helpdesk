@@ -6,18 +6,18 @@ import config from '../objectstack.config';
 // a row to OBJECTS, which also asks for it as somebody without a position. `search` finds a demo record, and `valid` is enough to create one. More on a
 // ticket is in test/ticket.test.ts, and on a reply or a note, which only the buttons of a ticket make, in test/reply.test.ts.
 const OBJECTS = {
-  hd_ticket: { agent: 'read, create, edit', lead: 'read, create, edit', search: 'Rankings', valid: { subject: 'Made in a test', description: 'Is it?', contact: '' } },
-  hd_customer: { agent: 'read, create, edit', lead: 'read, create, edit', search: 'Birchwood', valid: { name: 'Made in a test' } },
-  hd_contact: { agent: 'read, create, edit', lead: 'read, create, edit', search: 'Clara', valid: { name: 'Made in a test' } },
-  hd_reply: { agent: 'read', lead: 'read', search: 'sign-in', valid: { body: 'Made in a test' } },
-  hd_note: { agent: 'read', lead: 'read', search: 'label', valid: { body: 'Made in a test' } },
-  hd_ticket_type: { agent: 'read', lead: 'read', search: 'Refund', valid: { name: 'Made in a test' } },
+  svc_ticket: { agent: 'read, create, edit', lead: 'read, create, edit', search: 'Rankings', valid: { subject: 'Made in a test', description: 'Is it?', contact: '' } },
+  svc_customer: { agent: 'read, create, edit', lead: 'read, create, edit', search: 'Birchwood', valid: { name: 'Made in a test' } },
+  svc_contact: { agent: 'read, create, edit', lead: 'read, create, edit', search: 'Clara', valid: { name: 'Made in a test' } },
+  svc_reply: { agent: 'read', lead: 'read', search: 'sign-in', valid: { body: 'Made in a test' } },
+  svc_note: { agent: 'read', lead: 'read', search: 'label', valid: { body: 'Made in a test' } },
+  svc_ticket_type: { agent: 'read', lead: 'read', search: 'Refund', valid: { name: 'Made in a test' } },
 };
 const objects = Object.entries(OBJECTS);
 const DENIED = { status: 403, code: 'PERMISSION_DENIED' };
 /** What everybody is told who creates a reply or a note past the buttons, whatever their rights. */
 const ONLY_BY_A_BUTTON = { status: 405, code: 'OBJECT_API_METHOD_NOT_ALLOWED' };
-const byAButton = (object: string) => ['hd_reply', 'hd_note'].includes(object);
+const byAButton = (object: string) => ['svc_reply', 'svc_note'].includes(object);
 
 let stack: VerifyStack;
 let admin: string;
@@ -31,7 +31,7 @@ const ask = async (who: string, method: string, path: string, body?: unknown) =>
   return { status: response.status, code: json.code ?? json.error?.code, data: json.data ?? json };
 };
 const list = async (who: string, object: string, query = '') => (await ask(who, 'GET', `/data/${object}${query}`)).data.records as Record<string, any>[];
-const search = async (who: string, words: string) => (await list(who, 'hd_contact', `?search=${encodeURIComponent(words)}`)).map(({ name }) => name);
+const search = async (who: string, words: string) => (await list(who, 'svc_contact', `?search=${encodeURIComponent(words)}`)).map(({ name }) => name);
 const create = async (who: string, object: string, values: Record<string, unknown>) => {
   const answer = await ask(who, 'POST', `/data/${object}`, values);
   expect(answer.status, JSON.stringify(answer.data)).toBe(201);
@@ -48,10 +48,10 @@ beforeAll(async () => {
     if (position) await create(admin, 'sys_user_position', { user_id: (await stack.contextFor(token)).userId, position });
     return token;
   };
-  agent = await join('agent', 'hd_agent');
-  lead = await join('lead', 'hd_team_lead');
+  agent = await join('agent', 'svc_agent');
+  lead = await join('lead', 'svc_team_lead');
   nobody = await join('nobody');
-  OBJECTS.hd_ticket.valid.contact = (await list(admin, 'hd_contact'))[0].id;
+  OBJECTS.svc_ticket.valid.contact = (await list(admin, 'svc_contact'))[0].id;
 });
 afterAll(() => stack?.stop());
 
@@ -82,14 +82,14 @@ describe.each(objects)('%s, for an account without a position', (object, { searc
 });
 
 it('tickets are not counted for an account without a position, where an agent counts them', async () => {
-  const count = (who: string) => ask(who, 'POST', '/analytics/query', { cube: 'hd_ticket', measures: ['count'], dimensions: ['status'] });
+  const count = (who: string) => ask(who, 'POST', '/analytics/query', { cube: 'svc_ticket', measures: ['count'], dimensions: ['status'] });
   expect((await count(agent)).status).toBe(200);
   expect(await count(nobody)).toMatchObject(DENIED);
 });
 
 it('a contact does not show its company to an account without a position either', async () => {
-  expect((await list(agent, 'hd_contact', '?search=Clara&expand=customer'))[0].customer.name).toBe('Birchwood Trading');
-  expect(await ask(nobody, 'GET', '/data/hd_contact?search=Clara&expand=customer')).toMatchObject(DENIED);
+  expect((await list(agent, 'svc_contact', '?search=Clara&expand=customer'))[0].customer.name).toBe('Birchwood Trading');
+  expect(await ask(nobody, 'GET', '/data/svc_contact?search=Clara&expand=customer')).toMatchObject(DENIED);
 });
 
 describe.each([['agent', () => agent], ['lead', () => lead]] as const)('the %s', (position, who) => {
@@ -112,8 +112,8 @@ describe.each([['agent', () => agent], ['lead', () => lead]] as const)('the %s',
 
   it('has no right over the system', async () => {
     const { userId, systemPermissions } = await stack.contextFor(who());
-    expect(systemPermissions!.filter((capability) => !capability.startsWith('hd_'))).toEqual([]);
-    expect(await ask(who(), 'POST', '/data/sys_user_position', { user_id: userId, position: 'hd_team_lead' })).toMatchObject(DENIED);
+    expect(systemPermissions!.filter((capability) => !capability.startsWith('svc_'))).toEqual([]);
+    expect(await ask(who(), 'POST', '/data/sys_user_position', { user_id: userId, position: 'svc_team_lead' })).toMatchObject(DENIED);
     expect(await ask(who(), 'POST', '/data/sys_user_permission_set', { user_id: userId, permission_set: 'admin_full_access' })).toMatchObject(DENIED);
     expect(await ask(who(), 'GET', '/data/sys_user_position')).toMatchObject(DENIED);
     expect(await ask(who(), 'GET', '/data/sys_setting')).toMatchObject(DENIED);
@@ -130,12 +130,12 @@ describe('a contact', () => {
   });
 
   it('needs no company', async () => {
-    expect(await create(agent, 'hd_contact', { name: 'Walks in' })).toMatchObject({ name: 'Walks in', customer: null, active: true });
+    expect(await create(agent, 'svc_contact', { name: 'Walks in' })).toMatchObject({ name: 'Walks in', customer: null, active: true });
   });
 
   it('keeps its company from being deleted, also by the administrator', async () => {
-    const company = await create(agent, 'hd_customer', { name: 'Has a contact' });
-    await create(agent, 'hd_contact', { name: 'Works there', customer: company.id });
-    expect(await ask(admin, 'DELETE', `/data/hd_customer/${company.id}`)).toMatchObject({ status: 409, code: 'DELETE_RESTRICTED' });
+    const company = await create(agent, 'svc_customer', { name: 'Has a contact' });
+    await create(agent, 'svc_contact', { name: 'Works there', customer: company.id });
+    expect(await ask(admin, 'DELETE', `/data/svc_customer/${company.id}`)).toMatchObject({ status: 409, code: 'DELETE_RESTRICTED' });
   });
 });

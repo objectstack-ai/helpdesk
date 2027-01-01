@@ -1,8 +1,8 @@
 {
   "$schema": "https://schemas.objectstack.dev/template-manifest.json",
-  "namespace": "hd",
-  "manifestId": "app.objectstack.helpdesk",
-  "displayName": "Helpdesk",
+  "namespace": "svc",
+  "manifestId": "app.objectstack.hotservice",
+  "displayName": "HotService",
   "description": "An open-source support app: tickets, a customer portal and help articles.",
   "license": "AGPL-3.0-only",
   "readmePath": "README.md",

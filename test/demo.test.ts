@@ -6,18 +6,18 @@ const seeded = (object: string, language: string) => config.data!.filter((seed) 
 
 it('the demo company has three companies, a person without one, three ticket types, thirty tickets, and replies and notes on them, in both languages', () => {
   for (const language of ['en', 'zh-Hans']) {
-    expect(seeded('hd_customer', language)).toHaveLength(3);
-    expect(seeded('hd_contact', language).filter((contact) => !contact.customer)).toHaveLength(1);
-    expect(seeded('hd_ticket_type', language)).toHaveLength(3);
-    const tickets = seeded('hd_ticket', language);
+    expect(seeded('svc_customer', language)).toHaveLength(3);
+    expect(seeded('svc_contact', language).filter((contact) => !contact.customer)).toHaveLength(1);
+    expect(seeded('svc_ticket_type', language)).toHaveLength(3);
+    const tickets = seeded('svc_ticket', language);
     expect(tickets).toHaveLength(30);
     expect([...new Set(tickets.map(({ status }) => status ?? 'open'))].sort()).toEqual(['closed', 'open', 'solved', 'waiting']);
     expect(tickets.filter(({ owner_id, status }) => !owner_id && !status)).toHaveLength(6); // to claim
     expect(tickets.filter(({ contact }) => !contact).every(({ submitted_name, source }) => submitted_name && source === 'web_form')).toBe(true);
-    expect(seeded('hd_reply', language)).toHaveLength(29);
-    expect(seeded('hd_note', language)).toHaveLength(6);
+    expect(seeded('svc_reply', language)).toHaveLength(29);
+    expect(seeded('svc_note', language)).toHaveLength(6);
   }
-  expect(config.demoStaff!.map(({ position }) => position).sort()).toEqual(['hd_agent', 'hd_agent', 'hd_team_lead']);
+  expect(config.demoStaff!.map(({ position }) => position).sort()).toEqual(['svc_agent', 'svc_agent', 'svc_team_lead']);
 });
 
 // A name that no row has loads as an empty field, and only the log says so. The other tests run on the English set.
@@ -34,16 +34,16 @@ describe('the Chinese demo company is loaded', () => {
   const inOrder = (rows: unknown[][]) => rows.map((row) => row.map((value) => value ?? null)).sort((one, other) => (String(one[0]) < String(other[0]) ? -1 : 1));
 
   it('each contact with its company', async () => {
-    const contacts = (await loaded('hd_contact?expand=customer')).map(({ name, customer }) => [name, customer?.name]);
-    expect(inOrder(contacts)).toEqual(inOrder(seeded('hd_contact', 'zh-Hans').map(({ name, customer }) => [name, customer])));
+    const contacts = (await loaded('svc_contact?expand=customer')).map(({ name, customer }) => [name, customer?.name]);
+    expect(inOrder(contacts)).toEqual(inOrder(seeded('svc_contact', 'zh-Hans').map(({ name, customer }) => [name, customer])));
   });
 
   it('each ticket with its contact, the company of that contact, its type, and the tickets it names', async () => {
-    const companies = new Map(seeded('hd_contact', 'zh-Hans').map(({ name, customer }) => [name, customer]));
-    const tickets = (await loaded('hd_ticket?limit=100&expand=contact,customer,ticket_type,duplicate_of,previous_ticket')).map((ticket) => [
+    const companies = new Map(seeded('svc_contact', 'zh-Hans').map(({ name, customer }) => [name, customer]));
+    const tickets = (await loaded('svc_ticket?limit=100&expand=contact,customer,ticket_type,duplicate_of,previous_ticket')).map((ticket) => [
       ticket.subject, ticket.contact?.name, ticket.customer?.name, ticket.ticket_type?.name, ticket.duplicate_of?.subject, ticket.previous_ticket?.subject,
     ]);
-    const written = seeded('hd_ticket', 'zh-Hans').map(({ subject, contact, ticket_type, duplicate_of, previous_ticket }) => [
+    const written = seeded('svc_ticket', 'zh-Hans').map(({ subject, contact, ticket_type, duplicate_of, previous_ticket }) => [
       subject, contact, companies.get(contact), ticket_type, duplicate_of, previous_ticket,
     ]);
     expect(inOrder(tickets)).toEqual(inOrder(written));
@@ -51,11 +51,11 @@ describe('the Chinese demo company is loaded', () => {
 
   // The hook that moves a ticket leaves the demo company alone, so both have to say the same.
   it('each reply and note on its ticket, by who has the ticket, and each ticket stands where its replies leave it', async () => {
-    const said = [...(await loaded('hd_reply?limit=100&sort=happened_at&expand=ticket,created_by')), ...(await loaded('hd_note?limit=100&expand=ticket,created_by'))];
-    const written = [...seeded('hd_reply', 'zh-Hans'), ...seeded('hd_note', 'zh-Hans')];
+    const said = [...(await loaded('svc_reply?limit=100&sort=happened_at&expand=ticket,created_by')), ...(await loaded('svc_note?limit=100&expand=ticket,created_by'))];
+    const written = [...seeded('svc_reply', 'zh-Hans'), ...seeded('svc_note', 'zh-Hans')];
     expect(inOrder(said.map(({ body, ticket, created_by }) => [body, ticket.subject, created_by.name]))).toEqual(inOrder(written.map(({ body, ticket, created_by }) => [body, ticket, created_by])));
 
-    for (const ticket of await loaded('hd_ticket?limit=100')) {
+    for (const ticket of await loaded('svc_ticket?limit=100')) {
       const replies = said.filter((reply) => reply.direction && reply.ticket.id === ticket.id);
       const first = replies.find(({ direction }) => direction === 'team');
       expect(!!first, ticket.subject).toBe(!!ticket.first_replied_at);

@@ -10,29 +10,29 @@ let contact: string;
 beforeAll(async () => {
   app = await startApp('objectstack.config.ts');
   const second = await app.startAnother();
-  agents = (await app.users(4, 'hd_agent')).map((agent, place) => (place % 2 ? agent.at(second) : agent));
-  lead = (await app.users(1, 'hd_team_lead'))[0].at(second);
-  contact = (await agents[0].create('hd_contact', { name: 'Clara Whitmore' })).id;
+  agents = (await app.users(4, 'svc_agent')).map((agent, place) => (place % 2 ? agent.at(second) : agent));
+  lead = (await app.users(1, 'svc_team_lead'))[0].at(second);
+  contact = (await agents[0].create('svc_contact', { name: 'Clara Whitmore' })).id;
 });
 afterAll(() => app?.stop());
 
 const ROUNDS = 15;
 const CLOSED = { status: 409, code: 'TICKET_CLOSED' };
-const press = (who: User, button: string, ticket: string, params: Record<string, unknown> = {}) => who.action('hd_ticket', button, params, ticket);
-const answer = (who: User, ticket: string) => press(who, 'hd_log_answer', ticket, { body: 'Please try another socket.', channel: 'telephone' });
-const logged = async () => (await agents[0].create('hd_ticket', { subject: 'No sound', description: 'The headset has no sound.', contact })).id;
+const press = (who: User, button: string, ticket: string, params: Record<string, unknown> = {}) => who.action('svc_ticket', button, params, ticket);
+const answer = (who: User, ticket: string) => press(who, 'svc_log_answer', ticket, { body: 'Please try another socket.', channel: 'telephone' });
+const logged = async () => (await agents[0].create('svc_ticket', { subject: 'No sound', description: 'The headset has no sound.', contact })).id;
 const stored = async (id: string) => {
   const [ticket] = await app.database.query<Record<'status' | 'close_reason' | 'owner_id' | 'subject', string | null> & Record<'solved_at' | 'closed_at' | 'first_replied_at', Date | null>>(
-    `select status, close_reason, owner_id, subject, solved_at, closed_at, first_replied_at from hd_ticket where id = '${id}'`,
+    `select status, close_reason, owner_id, subject, solved_at, closed_at, first_replied_at from svc_ticket where id = '${id}'`,
   );
   const answers = await app.database.query<{ id: string; created_by: string; happened_at: Date }>(
-    `select id, created_by, happened_at from hd_reply where ticket = '${id}' and direction = 'team' order by happened_at`,
+    `select id, created_by, happened_at from svc_reply where ticket = '${id}' and direction = 'team' order by happened_at`,
   );
   return { ...ticket, answers };
 };
 /** What changed on the ticket, the oldest first. */
 const history = async (id: string) =>
-  (await app.database.query<{ metadata: string }>(`select metadata from sys_activity where object_name = 'hd_ticket' and record_id = '${id}' and type = 'updated' order by created_at`)).map(
+  (await app.database.query<{ metadata: string }>(`select metadata from sys_activity where object_name = 'svc_ticket' and record_id = '${id}' and type = 'updated' order by created_at`)).map(
     ({ metadata }) => JSON.parse(metadata).new as Record<string, unknown>,
   );
 /** Closing was the last thing that happened to the ticket, once, and its first answer time is that of the earliest answer on it. */
@@ -50,8 +50,8 @@ test('answers are deleted while a lead closes the ticket: each goes before, or s
     const ticket = await logged();
     for (const agent of agents) await answer(agent, ticket);
     const ids = (await stored(ticket)).answers.map(({ id }) => id);
-    const remove = agents.map((agent, place) => agent.call('DELETE', `/data/hd_reply/${ids[place]}`));
-    const [closed, ...deleted] = await Promise.all([press(lead, 'hd_close', ticket, { close_reason: 'solved' }), ...remove]);
+    const remove = agents.map((agent, place) => agent.call('DELETE', `/data/svc_reply/${ids[place]}`));
+    const [closed, ...deleted] = await Promise.all([press(lead, 'svc_close', ticket, { close_reason: 'solved' }), ...remove]);
     const told = JSON.stringify([closed, deleted]);
     expect(closed.ok, told).toBe(true);
     for (const { ok, status, code } of deleted) {
@@ -65,7 +65,7 @@ test('answers are deleted while a lead closes the ticket: each goes before, or s
 test('answers are logged while a lead closes the ticket: each is on it before, or refused', async () => {
   for (let round = 0; round < ROUNDS; round++) {
     const ticket = await logged();
-    const [closed, ...given] = await Promise.all([press(lead, 'hd_close', ticket, { close_reason: 'invalid' }), ...agents.map((agent) => answer(agent, ticket))]);
+    const [closed, ...given] = await Promise.all([press(lead, 'svc_close', ticket, { close_reason: 'invalid' }), ...agents.map((agent) => answer(agent, ticket))]);
     const told = JSON.stringify([closed, given]);
     expect(closed.ok, told).toBe(true);
     for (const one of given) if (!one.ok) expect(one, told).toMatchObject(CLOSED);
@@ -80,7 +80,7 @@ test('five close one ticket at once: one reason and one time, and the others are
       [lead, { close_reason: 'solved' }],
       ...agents.map((agent, place): [User, Record<string, unknown>] => [agent, place % 2 ? { close_reason: 'invalid' } : { close_reason: 'duplicate', duplicate_of: other }]),
     ];
-    const answers = await Promise.all(tries.map(([who, params]) => press(who, 'hd_close', ticket, params)));
+    const answers = await Promise.all(tries.map(([who, params]) => press(who, 'svc_close', ticket, params)));
     const told = JSON.stringify(answers);
     const first = answers.findIndex(({ ok }) => ok);
     answers.forEach((one, place) => place !== first && expect(one, told).toMatchObject(CLOSED));
@@ -93,8 +93,8 @@ test('a ticket is closed as the duplicate of one that the administrator deletes 
   for (let round = 0; round < ROUNDS; round++) {
     const [repeated, ticket] = [await logged(), await logged()];
     const [closed, deleted] = await Promise.all([
-      press(agents[round % 4], 'hd_close', ticket, { close_reason: 'duplicate', duplicate_of: repeated }),
-      app.owner.call('DELETE', `/data/hd_ticket/${repeated}`),
+      press(agents[round % 4], 'svc_close', ticket, { close_reason: 'duplicate', duplicate_of: repeated }),
+      app.owner.call('DELETE', `/data/svc_ticket/${repeated}`),
     ]);
     const told = JSON.stringify([closed, deleted]);
     expect(closed.ok, told).toBe(!deleted.ok);
@@ -102,7 +102,7 @@ test('a ticket is closed as the duplicate of one that the administrator deletes 
     // The platform looks for the named ticket before the button runs, and answers 404 when it is gone by then.
     else expect(closed, told).toMatchObject(closed.status === 404 ? { code: 'RECORD_NOT_FOUND' } : { status: 409, code: 'DUPLICATE_OF_DELETED' });
     const [{ gone }] = await app.database.query<{ gone: number }>(
-      `select count(*)::int as gone from hd_ticket t where duplicate_of is not null and not exists (select 1 from hd_ticket where id = t.duplicate_of)`,
+      `select count(*)::int as gone from svc_ticket t where duplicate_of is not null and not exists (select 1 from svc_ticket where id = t.duplicate_of)`,
     );
     expect(gone, told).toBe(0);
   }
@@ -110,24 +110,24 @@ test('a ticket is closed as the duplicate of one that the administrator deletes 
 
 test.each(['team', 'customer'])('a reply from the %s that is being deleted stays when the ticket was closed first', async (direction) => {
   const ticket = await logged();
-  await press(agents[0], direction === 'team' ? 'hd_log_answer' : 'hd_log_message', ticket, { body: 'It is still silent.', channel: 'chat' });
-  const [{ id }] = await app.database.query<{ id: string }>(`select id from hd_reply where ticket = '${ticket}'`);
+  await press(agents[0], direction === 'team' ? 'svc_log_answer' : 'svc_log_message', ticket, { body: 'It is still silent.', channel: 'chat' });
+  const [{ id }] = await app.database.query<{ id: string }>(`select id from svc_reply where ticket = '${ticket}'`);
   let deleted!: Promise<Answer>;
   // The ticket is held here while the reply is being deleted, and closed before it is let go.
   await app.database.atOnce(async (database) => {
-    await database.query(`select id from hd_ticket where id = '${ticket}' for update`);
-    deleted = agents[0].call('DELETE', `/data/hd_reply/${id}`);
+    await database.query(`select id from svc_ticket where id = '${ticket}' for update`);
+    deleted = agents[0].call('DELETE', `/data/svc_reply/${id}`);
     await expect.poll(async () => (await app.database.query(`select 1 from pg_stat_activity where datname = current_database() and wait_event_type = 'Lock'`)).length).toBeGreaterThan(0);
-    await database.query(`update hd_ticket set status = 'closed', close_reason = 'invalid', closed_at = now() where id = '${ticket}'`);
+    await database.query(`update svc_ticket set status = 'closed', close_reason = 'invalid', closed_at = now() where id = '${ticket}'`);
   });
   expect(await deleted).toMatchObject(CLOSED);
-  expect(await app.database.query(`select id from hd_reply where id = '${id}'`)).toHaveLength(1);
+  expect(await app.database.query(`select id from svc_reply where id = '${id}'`)).toHaveLength(1);
 });
 
 test('two tickets are closed at once, each as the duplicate of the other: one is, and the other is refused', async () => {
   for (let round = 0; round < ROUNDS; round++) {
     const pair = [await logged(), await logged()];
-    const answers = await Promise.all(agents.map((agent, place) => press(agent, 'hd_close', pair[place % 2], { close_reason: 'duplicate', duplicate_of: pair[(place + 1) % 2] })));
+    const answers = await Promise.all(agents.map((agent, place) => press(agent, 'svc_close', pair[place % 2], { close_reason: 'duplicate', duplicate_of: pair[(place + 1) % 2] })));
     const told = JSON.stringify(answers);
     expect(answers.filter(({ ok }) => ok), told).toHaveLength(1);
     const first = answers.findIndex(({ ok }) => ok);
@@ -143,11 +143,11 @@ test('a ticket is closed while others solve it, put it back, note something and 
     const ticket = await logged();
     const [one, two, three, four] = agents;
     const [closed, solved, back, note, message] = await Promise.all([
-      press(lead, 'hd_close', ticket, { close_reason: 'solved' }),
-      press(two, 'hd_mark_solved', ticket),
-      press(one, 'hd_put_back', ticket),
-      press(three, 'hd_add_note', ticket, { body: 'Her headset is four years old.' }),
-      press(four, 'hd_log_message', ticket, { body: 'It is still silent.', channel: 'chat' }),
+      press(lead, 'svc_close', ticket, { close_reason: 'solved' }),
+      press(two, 'svc_mark_solved', ticket),
+      press(one, 'svc_put_back', ticket),
+      press(three, 'svc_add_note', ticket, { body: 'Her headset is four years old.' }),
+      press(four, 'svc_log_message', ticket, { body: 'It is still silent.', channel: 'chat' }),
     ] satisfies Promise<Answer>[]);
     const told = JSON.stringify([closed, solved, back, note, message]);
     expect(closed.ok, told).toBe(true);
@@ -156,7 +156,7 @@ test('a ticket is closed while others solve it, put it back, note something and 
     expect(solved_at && closed_at && solved_at <= closed_at, told).toBe(true);
     expect(!owner_id, told).toBe(back.ok);
     const [{ notes, messages }] = await app.database.query<{ notes: number; messages: number }>(
-      `select (select count(*)::int from hd_note where ticket = '${ticket}') as notes, (select count(*)::int from hd_reply where ticket = '${ticket}') as messages`,
+      `select (select count(*)::int from svc_note where ticket = '${ticket}') as notes, (select count(*)::int from svc_reply where ticket = '${ticket}') as messages`,
     );
     expect({ notes, messages }, told).toEqual({ notes: note.ok ? 1 : 0, messages: message.ok ? 1 : 0 });
   }
@@ -164,11 +164,11 @@ test('a ticket is closed while others solve it, put it back, note something and 
 
 test('the history keeps when and why a ticket was closed after a lead opened it again', async () => {
   const [ticket, other] = [await logged(), await logged()];
-  await press(agents[0], 'hd_close', ticket, { close_reason: 'duplicate', duplicate_of: other });
+  await press(agents[0], 'svc_close', ticket, { close_reason: 'duplicate', duplicate_of: other });
   const { closed_at } = await stored(ticket);
-  expect(await press(lead, 'hd_open_again', ticket)).toMatchObject({ ok: true });
+  expect(await press(lead, 'svc_open_again', ticket)).toMatchObject({ ok: true });
   expect(await stored(ticket)).toMatchObject({ status: 'open', closed_at: null, close_reason: null });
-  const filter = encodeURIComponent(JSON.stringify({ object_name: 'hd_ticket', record_id: ticket }));
+  const filter = encodeURIComponent(JSON.stringify({ object_name: 'svc_ticket', record_id: ticket }));
   const { records } = (await agents[1].call('GET', `/data/sys_activity?filter=${filter}&sort=created_at`)).data;
   expect(JSON.stringify(records)).toContain(closed_at!.toISOString());
   expect(JSON.stringify(records)).toMatch(/Duplicate/);

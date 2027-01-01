@@ -7,9 +7,9 @@ const COMPANY_NOT_OF_CONTACT = {
 };
 
 export const CreateTicket = defineHook({
-  name: 'hd_ticket_create',
+  name: 'svc_ticket_create',
   label: 'A new ticket gets the company of its contact and the default queue',
-  object: 'hd_ticket',
+  object: 'svc_ticket',
   events: ['beforeInsert'],
   refusals: { COMPANY_NOT_OF_CONTACT },
   handler: ticketCreated,
@@ -19,9 +19,9 @@ export const CreateTicket = defineHook({
 
 /** As the system: whoever creates a ticket may not choose its queue. */
 export const GiveTicketQueue = defineHook({
-  name: 'hd_ticket_queue',
+  name: 'svc_ticket_queue',
   label: 'A ticket that no rule put into a queue goes to the default queue',
-  object: 'hd_ticket',
+  object: 'svc_ticket',
   events: ['afterInsert'],
   condition: P`isBlank(record.queue)`,
   runAs: 'system',
@@ -31,9 +31,9 @@ export const GiveTicketQueue = defineHook({
 });
 
 export const ChangeTicket = defineHook({
-  name: 'hd_ticket_change',
+  name: 'svc_ticket_change',
   label: 'A ticket keeps the company of its contact, and only one in work is put back',
-  object: 'hd_ticket',
+  object: 'svc_ticket',
   events: ['beforeUpdate'],
   refusals: {
     COMPANY_NOT_OF_CONTACT,

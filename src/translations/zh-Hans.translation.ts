@@ -10,11 +10,11 @@ const ONLY_LEAD_CLOSES_AS_SOLVED = '只有组长能以“已解决”关闭工�
  */
 export const zhHans: TranslationData = {
   packages: {
-    'app.objectstack.helpdesk': { name: '客服中心' },
+    'app.objectstack.hotservice': { name: 'HotService' },
   },
   apps: {
-    hd_app: {
-      label: '客服中心',
+    svc_app: {
+      label: 'HotService',
       description: '客服团队的工单、客户和帮助文章',
       navigation: {
         nav_tickets: { label: '工单' },
@@ -26,7 +26,7 @@ export const zhHans: TranslationData = {
     },
   },
   objects: {
-    hd_ticket: {
+    svc_ticket: {
       label: '工单',
       pluralLabel: '工单',
       description: '客户提出的一个问题，从提出到解决。',
@@ -66,26 +66,26 @@ export const zhHans: TranslationData = {
         closed: { label: '已关闭' },
       },
       _actions: {
-        hd_log_answer: {
+        svc_log_answer: {
           label: '登记答复',
           submitText: '登记答复',
           successMessage: '答复已登记。',
           params: { still_ours: { label: '我们还有事要做', helpText: '工单保持待处理，而不是等客户回复。' } },
           refusals: { TICKET_CLOSED: { message: TICKET_CLOSED }, NOBODY_HAS_TICKET: { message: NOBODY_HAS_TICKET } },
         },
-        hd_log_message: {
+        svc_log_message: {
           label: '登记客户消息',
           submitText: '登记消息',
           successMessage: '消息已登记，工单为待处理。',
           refusals: { TICKET_CLOSED: { message: TICKET_CLOSED } },
         },
-        hd_add_note: {
+        svc_add_note: {
           label: '添加备注',
           submitText: '添加备注',
           successMessage: '备注已添加，只有客服团队能看到。',
           refusals: { TICKET_CLOSED: { message: TICKET_CLOSED } },
         },
-        hd_mark_solved: {
+        svc_mark_solved: {
           label: '标记为已解决',
           successMessage: '工单已解决。',
           refusals: {
@@ -94,7 +94,7 @@ export const zhHans: TranslationData = {
             TICKET_SOLVED: { message: '工单已经解决了。' },
           },
         },
-        hd_open_again: {
+        svc_open_again: {
           label: '重新打开',
           successMessage: '工单已重新打开。',
           refusals: {
@@ -102,7 +102,7 @@ export const zhHans: TranslationData = {
             TICKET_NOT_SOLVED: { message: '只有已解决或已关闭的工单可以重新打开。' },
           },
         },
-        hd_close: {
+        svc_close: {
           label: '关闭',
           description: '工单关闭后不能再做任何改动。只有组长能以“已解决”关闭工单，或重新打开已关闭的工单。',
           params: { duplicate_of: { helpText: '仅在原因为“重复”时选择：这张工单与哪一张重复。' } },
@@ -117,12 +117,12 @@ export const zhHans: TranslationData = {
             DUPLICATE_OF_DUPLICATE: { message: '“重复于”中的工单本身已作为重复工单关闭，请选择它所重复的那张工单。' },
           },
         },
-        hd_close_several: {
+        svc_close_several: {
           label: '关闭',
           params: { close_reason: { options: { solved: '已解决', invalid: '无效' } } },
           refusals: { TICKET_CLOSED: { message: TICKET_CLOSED }, ONLY_LEAD_CLOSES_AS_SOLVED: { message: ONLY_LEAD_CLOSES_AS_SOLVED } },
         },
-        hd_create_follow_up: {
+        svc_create_follow_up: {
           label: '新建后续工单',
           description: '新工单由你负责，联系人与这张相同，并注明这张是上一张工单。',
           submitText: '新建工单',
@@ -132,10 +132,10 @@ export const zhHans: TranslationData = {
             TICKET_WITHOUT_CONTACT: { message: '这张工单没有联系人。请直接新建一张工单。' },
           },
         },
-        hd_put_back: { label: '放回队列', successMessage: '这张工单现在没有负责人，等待认领。' },
+        svc_put_back: { label: '放回队列', successMessage: '这张工单现在没有负责人，等待认领。' },
       },
     },
-    hd_reply: {
+    svc_reply: {
       label: '回复',
       pluralLabel: '回复',
       description: '客户在工单里说的话，或客服团队的答复。',
@@ -149,14 +149,14 @@ export const zhHans: TranslationData = {
       },
       _views: { default: { label: '全部回复' } },
     },
-    hd_note: {
+    svc_note: {
       label: '内部备注',
       pluralLabel: '内部备注',
       description: '工单里只有客服团队能看到的内容。',
       fields: { ticket: { label: '工单' }, body: { label: '内容' } },
       _views: { default: { label: '全部备注' } },
     },
-    hd_customer: {
+    svc_customer: {
       label: '客户公司',
       pluralLabel: '客户公司',
       description: '有人向客服提问的公司。',
@@ -167,7 +167,7 @@ export const zhHans: TranslationData = {
       },
       _views: { default: { label: '全部客户公司' } },
     },
-    hd_contact: {
+    svc_contact: {
       label: '联系人',
       pluralLabel: '联系人',
       description: '向客服提问的人，可以不属于任何公司。',
@@ -182,7 +182,7 @@ export const zhHans: TranslationData = {
       },
       _views: { default: { label: '全部联系人' } },
     },
-    hd_ticket_type: {
+    svc_ticket_type: {
       label: '工单类型',
       pluralLabel: '工单类型',
       description: '工单属于哪一类，例如故障或咨询。',
@@ -195,22 +195,22 @@ export const zhHans: TranslationData = {
     },
   },
   permissions: {
-    hd_everybody: { label: '所有人', description: '不给任何权限。在客服团队工作的人另外获得“客服”或“组长”岗位。' },
-    hd_agent: { label: '客服', description: '登记、认领、答复、解决和关闭工单，维护客户公司和联系人，查看工单类型。' },
-    hd_team_lead: { label: '组长', description: '能做客服能做的事，还能把工单转给别人或其他队列、以“已解决”关闭工单、重新打开已关闭的工单。' },
+    svc_everybody: { label: '所有人', description: '不给任何权限。在客服团队工作的人另外获得“客服”或“组长”岗位。' },
+    svc_agent: { label: '客服', description: '登记、认领、答复、解决和关闭工单，维护客户公司和联系人，查看工单类型。' },
+    svc_team_lead: { label: '组长', description: '能做客服能做的事，还能把工单转给别人或其他队列、以“已解决”关闭工单、重新打开已关闭的工单。' },
   },
   positions: {
-    hd_agent: { label: '客服', description: '答复客户。' },
-    hd_team_lead: { label: '组长', description: '答复客户，并管理团队的工作。' },
+    svc_agent: { label: '客服', description: '答复客户。' },
+    svc_team_lead: { label: '组长', description: '答复客户，并管理团队的工作。' },
   },
   queues: {
-    hd_support: { label: '客服团队', description: '所有客服和组长。没有负责人的工单在这里等待认领。' },
+    svc_support: { label: '客服团队', description: '所有客服和组长。没有负责人的工单在这里等待认领。' },
   },
   hooks: {
-    hd_reply_create: { refusals: { TICKET_CLOSED: { message: TICKET_CLOSED } } },
-    hd_reply_first_answer: { refusals: { TICKET_CLOSED: { message: TICKET_CLOSED } } },
-    hd_ticket_create: { refusals: { COMPANY_NOT_OF_CONTACT: { message: '这不是联系人所属的公司。请把客户公司留空，保存时会随联系人自动填写。' } } },
-    hd_ticket_change: {
+    svc_reply_create: { refusals: { TICKET_CLOSED: { message: TICKET_CLOSED } } },
+    svc_reply_first_answer: { refusals: { TICKET_CLOSED: { message: TICKET_CLOSED } } },
+    svc_ticket_create: { refusals: { COMPANY_NOT_OF_CONTACT: { message: '这不是联系人所属的公司。请把客户公司留空，保存时会随联系人自动填写。' } } },
+    svc_ticket_change: {
       refusals: {
         COMPANY_NOT_OF_CONTACT: { message: '这不是联系人所属的公司。请把客户公司留空，保存时会随联系人自动填写。' },
         TICKET_NOT_IN_WORK: { message: '只有待处理或等客户回复的工单可以放回队列。' },
@@ -218,6 +218,6 @@ export const zhHans: TranslationData = {
     },
   },
   books: {
-    hd_user_manual: { label: '客服中心用户手册', description: '客服团队如何使用客服中心。', groups: { manual: { label: '用户手册' } } },
+    svc_user_manual: { label: 'HotService 用户手册', description: '客服团队如何使用 HotService。', groups: { manual: { label: '用户手册' } } },
   },
 };

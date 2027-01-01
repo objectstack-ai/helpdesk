@@ -4,14 +4,14 @@ import { openAgain } from '../logic/close.js';
 
 /** A solved ticket by everybody in the team, a closed one by a team lead alone. What solving and closing wrote is cleared, and the history keeps it. */
 export const OpenAgain = defineAction({
-  name: 'hd_open_again',
+  name: 'svc_open_again',
   label: 'Open Again',
   icon: 'rotate-ccw',
-  objectName: 'hd_ticket',
+  objectName: 'svc_ticket',
   locations: ['record_page'],
   component: 'action:menu',
   order: 102,
-  visible: P`record.status == 'solved' || (record.status == 'closed' && 'hd_team_lead' in current_user.positions)`,
+  visible: P`record.status == 'solved' || (record.status == 'closed' && 'svc_team_lead' in current_user.positions)`,
   type: 'script',
   successMessage: 'The ticket is open again.',
   refusals: {
@@ -19,7 +19,7 @@ export const OpenAgain = defineAction({
     TICKET_NOT_SOLVED: { message: 'Only a solved or closed ticket can be opened again.', status: 409 },
   },
   handler: openAgain,
-  requiredPermissions: ['hd_work_on_tickets'],
+  requiredPermissions: ['svc_work_on_tickets'],
   capabilities: ['api.read', 'api.write', 'api.transaction'],
   timeoutMs: 10_000,
   refreshAfter: true,

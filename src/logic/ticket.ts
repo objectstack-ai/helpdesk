@@ -2,7 +2,7 @@ import type { HookContext } from '@objectstack/spec/data';
 import type { ActionContext } from '@objectstack/spec/ui';
 
 /** The queue of src/security/queues.ts, which holds everybody in the support team. */
-export const DEFAULT_QUEUE = 'hd_support';
+export const DEFAULT_QUEUE = 'svc_support';
 const IN_WORK = ['open', 'waiting'];
 
 export type Api = Pick<ActionContext['api'], 'object'>;
@@ -11,7 +11,7 @@ export const refuse = (code: string) => Object.assign(new Error(code), { code })
 
 /** Holds the ticket until what runs now is stored or refused. So a colleague who closes, solves or answers it at the same moment waits, or went first. */
 export const holdTicket = (api: Api, id: string) =>
-  api.object('hd_ticket').findOne({ where: { id }, fields: ['id', 'status', 'owner_id', 'contact', 'solved_at'], lockRows: true });
+  api.object('svc_ticket').findOne({ where: { id }, fields: ['id', 'status', 'owner_id', 'contact', 'solved_at'], lockRows: true });
 
 /** The same for whatever a closed ticket refuses. */
 export const holdOpenTicket = async (api: Api, id: string) => {
@@ -21,9 +21,9 @@ export const holdOpenTicket = async (api: Api, id: string) => {
 };
 
 /** The company follows from the contact when it is empty, and is never another one than the contact's. */
-const companyOf = async (ctx: HookContext<'hd_ticket'>, contact?: string | null, company?: string | null) => {
+const companyOf = async (ctx: HookContext<'svc_ticket'>, contact?: string | null, company?: string | null) => {
   if (!contact) return company ?? null;
-  const person = await ctx.api.object('hd_contact').findOne({ where: { id: contact }, fields: ['id', 'customer'] });
+  const person = await ctx.api.object('svc_contact').findOne({ where: { id: contact }, fields: ['id', 'customer'] });
   const theirs = person?.customer ?? null;
   if (company && company !== theirs) throw refuse('COMPANY_NOT_OF_CONTACT');
   return theirs;
@@ -33,18 +33,18 @@ const companyOf = async (ctx: HookContext<'hd_ticket'>, contact?: string | null,
  * A new ticket. One that somebody owns from the start gets the default queue as well, so that it can be put back. One without an owner is left to the
  * assignment rules, among them those of the administrator, and they only look at a ticket without a queue.
  */
-export async function ticketCreated(ctx: HookContext<'hd_ticket', 'beforeInsert'>) {
+export async function ticketCreated(ctx: HookContext<'svc_ticket', 'beforeInsert'>) {
   const { input } = ctx;
   input.customer = await companyOf(ctx, input.contact, input.customer);
   if (input.owner_id && !input.queue) input.queue = DEFAULT_QUEUE;
 }
 
 /** A rule of the administrator that names a person, or a queue that is gone, leaves a ticket without a queue. Nobody could put it back or claim it. */
-export async function ticketWithoutQueue(ctx: HookContext<'hd_ticket', 'afterInsert'>) {
-  await ctx.api.object('hd_ticket').update({ id: ctx.result.id, queue: DEFAULT_QUEUE });
+export async function ticketWithoutQueue(ctx: HookContext<'svc_ticket', 'afterInsert'>) {
+  await ctx.api.object('svc_ticket').update({ id: ctx.result.id, queue: DEFAULT_QUEUE });
 }
 
-export async function ticketChanged(ctx: HookContext<'hd_ticket', 'beforeUpdate'>) {
+export async function ticketChanged(ctx: HookContext<'svc_ticket', 'beforeUpdate'>) {
   const { input, previous } = ctx;
   const given = <Field extends 'contact' | 'customer'>(field: Field) => (field in input ? input[field] : previous[field]) ?? null;
   const contact = given('contact');
@@ -61,6 +61,6 @@ export async function ticketChanged(ctx: HookContext<'hd_ticket', 'beforeUpdate'
   const putBack = 'owner_id' in input && !input.owner_id && previous.owner_id && staysInQueue;
   if (!putBack) return;
   // A colleague may be solving it at this moment: hold the ticket, and look at its status as it is then.
-  const ticket = await ctx.api.object('hd_ticket').findOne({ where: { id: previous.id }, fields: ['id', 'status'], lockRows: true });
+  const ticket = await ctx.api.object('svc_ticket').findOne({ where: { id: previous.id }, fields: ['id', 'status'], lockRows: true });
   if (!IN_WORK.includes(ticket?.status ?? '')) throw refuse('TICKET_NOT_IN_WORK');
 }

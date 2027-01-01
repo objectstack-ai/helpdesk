@@ -7,14 +7,14 @@ import { defineAction } from '@objectstack/spec/ui';
  * src/logic/ticket.ts.
  */
 export const PutTicketBack = defineAction({
-  name: 'hd_put_back',
+  name: 'svc_put_back',
   label: 'Put Back into the Queue',
   icon: 'undo-2',
-  objectName: 'hd_ticket',
+  objectName: 'svc_ticket',
   locations: ['record_page'],
   component: 'action:menu',
   order: 103,
-  visible: P`record.owner_id != null && record.status in ['open', 'waiting'] && (record.owner_id == current_user.id || 'hd_team_lead' in current_user.positions)`,
+  visible: P`record.owner_id != null && record.status in ['open', 'waiting'] && (record.owner_id == current_user.id || 'svc_team_lead' in current_user.positions)`,
   operation: 'update',
   patch: { owner_id: null },
   successMessage: 'Nobody has the ticket now. It waits to be claimed.',

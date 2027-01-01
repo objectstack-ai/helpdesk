@@ -5,10 +5,10 @@ import { ONLY_LEAD_CLOSES_AS_SOLVED, TICKET_CLOSED } from '../messages.js';
 
 /** From any status. The dialog offers every reason to everybody, and the server refuses what the person may not choose. */
 export const CloseTicket = defineAction({
-  name: 'hd_close',
+  name: 'svc_close',
   label: 'Close',
   icon: 'archive',
-  objectName: 'hd_ticket',
+  objectName: 'svc_ticket',
   locations: ['record_page'],
   component: 'action:menu',
   order: 104,
@@ -38,7 +38,7 @@ export const CloseTicket = defineAction({
     DUPLICATE_OF_DUPLICATE: { message: 'The ticket in Duplicate Of is itself closed as a duplicate. Choose the ticket that it repeats.', status: 409 },
   },
   handler: closeTicket,
-  requiredPermissions: ['hd_work_on_tickets'],
+  requiredPermissions: ['svc_work_on_tickets'],
   capabilities: ['api.read', 'api.write', 'api.transaction'],
   timeoutMs: 10_000,
   refreshAfter: true,

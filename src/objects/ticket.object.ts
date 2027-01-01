@@ -6,7 +6,7 @@ import { ObjectSchema } from '@objectstack/spec/data';
  * direct write. Who has the ticket is the platform's `owner_id`, and where it waits is its `queue`.
  */
 export const Ticket = ObjectSchema.create({
-  name: 'hd_ticket',
+  name: 'svc_ticket',
   label: 'Ticket',
   pluralLabel: 'Tickets',
   description: 'One question of a customer, from the asking to the solution.',
@@ -26,8 +26,8 @@ export const Ticket = ObjectSchema.create({
   // PLATFORM-GAP objectstack-ai/objectstack#47644: a related list takes names of columns only, no width and no wrapped lines. The text of a reply is cut to
   // one line, and the columns after *From* need scrolling sideways at 1280.
   relatedLists: [
-    { list: 'hd_reply', columns: ['body', 'direction', 'happened_at', 'channel', 'created_by'] },
-    { list: 'hd_note', columns: ['body', 'created_by', 'created_at'] },
+    { list: 'svc_reply', columns: ['body', 'direction', 'happened_at', 'channel', 'created_by'] },
+    { list: 'svc_note', columns: ['body', 'created_by', 'created_at'] },
     'sys_attachment',
     'sys_activity',
   ],
@@ -52,16 +52,16 @@ export const Ticket = ObjectSchema.create({
     subject: { type: 'text', label: 'Subject', required: true, maxLength: 200 },
     description: { type: 'textarea', label: 'Question', required: true },
     contact: {
-      type: 'lookup', label: 'Contact', reference: 'hd_contact', deleteBehavior: 'restrict', lookupFilters: [{ field: 'active', operator: 'eq', value: true }],
+      type: 'lookup', label: 'Contact', reference: 'svc_contact', deleteBehavior: 'restrict', lookupFilters: [{ field: 'active', operator: 'eq', value: true }],
       // Only the public form writes `submitted_name`: the permission sets keep the team from it, so nobody gets around this by typing a name there.
       requiredWhen: P`!has(record.submitted_name) || isBlank(record.submitted_name)`,
     },
     customer: {
-      type: 'lookup', label: 'Company', reference: 'hd_customer', deleteBehavior: 'restrict',
+      type: 'lookup', label: 'Company', reference: 'svc_customer', deleteBehavior: 'restrict',
       showOnCreate: false,
       inlineHelpText: 'Follows from the contact when you save. The form shows the company from before until then.',
     },
-    ticket_type: { type: 'lookup', label: 'Type', reference: 'hd_ticket_type', deleteBehavior: 'restrict' },
+    ticket_type: { type: 'lookup', label: 'Type', reference: 'svc_ticket_type', deleteBehavior: 'restrict' },
     priority: {
       type: 'select', label: 'Priority', required: true, defaultValue: 'normal',
       options: [
@@ -102,10 +102,10 @@ export const Ticket = ObjectSchema.create({
       ],
     },
     duplicate_of: {
-      type: 'lookup', label: 'Duplicate Of', reference: 'hd_ticket', deleteBehavior: 'restrict', readonly: true, relatedList: false,
+      type: 'lookup', label: 'Duplicate Of', reference: 'svc_ticket', deleteBehavior: 'restrict', readonly: true, relatedList: false,
       requiredWhen: P`record.close_reason == 'duplicate'`,
     },
-    previous_ticket: { type: 'lookup', label: 'Previous Ticket', reference: 'hd_ticket', readonly: true, relatedList: false },
+    previous_ticket: { type: 'lookup', label: 'Previous Ticket', reference: 'svc_ticket', readonly: true, relatedList: false },
     // What the sender of the public form typed about themselves. Nobody verified it, and nothing is matched by it.
     submitted_name: { type: 'text', label: 'Name Entered', maxLength: 200, showOnCreate: false },
     submitted_company: { type: 'text', label: 'Company Entered', maxLength: 200, showOnCreate: false },

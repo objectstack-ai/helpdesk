@@ -7,7 +7,7 @@ export const SupportQueue = defineQueue({
   label: 'Support Team',
   description: 'Everybody who is an agent or a team lead. A ticket that nobody has waits here to be claimed.',
   members: [
-    { type: 'position', value: 'hd_agent' },
-    { type: 'position', value: 'hd_team_lead' },
+    { type: 'position', value: 'svc_agent' },
+    { type: 'position', value: 'svc_team_lead' },
   ],
 });

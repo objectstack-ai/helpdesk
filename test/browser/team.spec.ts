@@ -7,9 +7,9 @@ let agent: User;
 test.beforeAll(async () => {
   test.setTimeout(180_000);
   app = await startApp('objectstack.config.ts');
-  [agent] = await app.users(1, 'hd_agent');
-  await agent.create('hd_customer', { name: 'Birchwood Trading' });
-  await agent.create('hd_customer', { name: 'Closed Down', active: false });
+  [agent] = await app.users(1, 'svc_agent');
+  await agent.create('svc_customer', { name: 'Birchwood Trading' });
+  await agent.create('svc_customer', { name: 'Closed Down', active: false });
 });
 test.afterAll(() => app?.stop());
 
@@ -27,7 +27,7 @@ for (const { screen, use, locale, person, number, ...words } of WALKS) {
     test.use({ ...use, locale });
 
     test('an agent adds a contact of a company and finds it by the end of its number', async ({ page }) => {
-      await openAs(page, app, agent, 'hd_contact');
+      await openAs(page, app, agent, 'svc_contact');
       await page.getByRole('button', { name: screen === 'a phone' ? /^(New|新建)$/ : words.add }).first().click();
       const form = page.getByRole('dialog', { name: words.title });
       await form.getByLabel(words.name, { exact: false }).first().fill(person);
@@ -41,12 +41,12 @@ for (const { screen, use, locale, person, number, ...words } of WALKS) {
       await form.getByRole('button', { name: words.create }).click();
       await expect(form).toBeHidden();
 
-      await page.goto(`${app.origin}/_console/apps/app.objectstack.helpdesk/hd_contact`);
+      await page.goto(`${app.origin}/_console/apps/app.objectstack.hotservice/svc_contact`);
       await page.getByRole('button', { name: words.search, exact: true }).click();
       await page.keyboard.type(number.slice(-4));
       await expect(page.getByText(person)).toBeVisible();
       await expect(page.getByText('on.chat')).toHaveCount(1);
-      const [{ customer, phone }] = (await agent.call('GET', `/data/hd_contact?search=${encodeURIComponent(person)}&expand=customer`)).data.records;
+      const [{ customer, phone }] = (await agent.call('GET', `/data/svc_contact?search=${encodeURIComponent(person)}&expand=customer`)).data.records;
       expect([customer.name, phone]).toEqual(['Birchwood Trading', number]);
     });
   });
@@ -56,7 +56,7 @@ for (const { locale, help, docs, manual } of [ENGLISH, CHINESE]) {
     test.use({ locale });
 
     test('is behind the question mark', async ({ page }) => {
-      await openAs(page, app, agent, 'hd_contact');
+      await openAs(page, app, agent, 'svc_contact');
       await page.getByRole('button', { name: help }).click();
       await page.getByText(docs).click();
       await page.getByRole('link', { name: manual }).first().click();

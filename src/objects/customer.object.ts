@@ -2,7 +2,7 @@ import { ObjectSchema } from '@objectstack/spec/data';
 
 /** A company whose people ask. */
 export const Customer = ObjectSchema.create({
-  name: 'hd_customer',
+  name: 'svc_customer',
   label: 'Company',
   pluralLabel: 'Companies',
   description: 'A company whose people ask the support team.',
@@ -14,8 +14,8 @@ export const Customer = ObjectSchema.create({
   highlightFields: ['name'],
   searchableFields: ['name'],
   relatedLists: [
-    { list: 'hd_contact', columns: ['name', 'phone', 'chat_account', 'active'] },
-    { list: 'hd_ticket', columns: ['ticket_number', 'subject', 'contact', 'status', 'owner_id'] },
+    { list: 'svc_contact', columns: ['name', 'phone', 'chat_account', 'active'] },
+    { list: 'svc_ticket', columns: ['ticket_number', 'subject', 'contact', 'status', 'owner_id'] },
   ],
   fields: {
     name: { type: 'text', label: 'Name', required: true, maxLength: 200 },

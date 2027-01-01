@@ -8,15 +8,15 @@ let nobody: User;
 test.beforeAll(async () => {
   test.setTimeout(180_000);
   app = await startApp('objectstack.config.ts');
-  [agent] = await app.users(1, 'hd_agent');
+  [agent] = await app.users(1, 'svc_agent');
   [nobody] = await app.users(1);
 });
 test.afterAll(() => app?.stop());
 
 const { defaultBrowserType: _, ...iPhone } = devices['iPhone 13']; // a describe block cannot change the browser
 const LANGUAGES = [
-  { language: 'English', locale: 'en-US', menu: ['Tickets', 'Companies', 'Contacts', 'Ticket Types'], nothing: 'Nothing in Helpdesk is available to you yet' },
-  { language: 'Chinese', locale: 'zh-CN', menu: ['工单', '客户公司', '联系人', '工单类型'], nothing: '客服中心中暂时没有你可以使用的内容' },
+  { language: 'English', locale: 'en-US', menu: ['Tickets', 'Companies', 'Contacts', 'Ticket Types'], nothing: 'Nothing in HotService is available to you yet' },
+  { language: 'Chinese', locale: 'zh-CN', menu: ['工单', '客户公司', '联系人', '工单类型'], nothing: 'HotService 中暂时没有你可以使用的内容' },
 ];
 for (const { language, locale, menu, nothing } of LANGUAGES) {
   for (const [screen, use] of [['a computer', {}], ['a phone', iPhone]] as const) {
