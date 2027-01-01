@@ -2,7 +2,7 @@
 
 **An open-source support app: your customers ask in one place, your team answers there, and nothing gets lost.**
 
-> **Nothing to use yet.** The app is being designed, and what you can start today is empty. *Helpdesk* is a working name.
+> **Not ready to use yet.** The app is being built: today it holds companies, contacts and ticket types, and no tickets. *Helpdesk* is a working name.
 
 Built on [ObjectStack](https://github.com/objectstack-ai/objectstack). The whole application is readable definitions, so you, or your AI agent, can
 change it. It stands alone and needs no other app.
@@ -21,6 +21,12 @@ pnpm dev
 ```
 
 Open <http://localhost:4022/_console/>. The terminal shows how to sign in. The screens are in English or Simplified Chinese, as your browser is.
+
+The development server has loaded three made-up companies with their contacts, and three ticket types. `OS_SEED_LOCALE=zh-Hans pnpm dev` loads them in
+Chinese, on an empty database. Besides the administrator you can sign in as an agent, `maya.collins@example.com` or `ben.archer@example.com`, and as the
+team lead, `ruth.delaney@example.com`, with the password the terminal shows. A company that installs the built app starts empty, without these people.
+
+The manual is behind the question mark at the top right: *This app's docs*.
 
 ## Work on it
 

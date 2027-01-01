@@ -54,6 +54,16 @@ export class User {
     return { ok: false, status: response.status, code: error.declaredCode ?? error.code, message: error.userMessage ?? error.message };
   }
 
+  /** Asks as an AI client of this person does, through the MCP server of the app, and returns what the tool answered. */
+  async tool(name: string, args: Record<string, unknown>): Promise<unknown> {
+    const response = await fetch(`${this.origin}/api/v1/mcp`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream', authorization: `Bearer ${this.token}` },
+      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name, arguments: args } }),
+    });
+    return ((await response.json()) as { result: unknown }).result;
+  }
+
   /** Asks for a file, as a link in the app does. `path` is the whole one. */
   download(path: string): Promise<Response> {
     return fetch(`${this.origin}${path}`, { headers: { authorization: `Bearer ${this.token}` } });
@@ -81,8 +91,8 @@ export interface RunningApp {
   database: TestDatabase;
   /** The first person to register: the administrator. Sets a test up; the work under test is done by `users`. */
   owner: User;
-  /** Creates and signs in `count` people who hold one permission set, or none. */
-  users(count: number, permissionSet?: string): Promise<User[]>;
+  /** Creates and signs in `count` people who hold one position, such as `hd_agent`, or none. */
+  users(count: number, position?: string): Promise<User[]>;
   /**
    * Starts one more server on the same database, and answers its address: on the same build, as a customer does who runs several, or on that of another
    * config file, as a customer does who upgrades.
@@ -174,9 +184,9 @@ export const startApp = async (configFile: string): Promise<RunningApp> => {
     const owner = await enter('/auth/sign-up/email', 'owner');
 
     let created = 0;
-    const newUser = async (permissionSet?: string) => {
+    const newUser = async (position?: string) => {
       const name = `user${++created}`;
-      const account = { email: `${name}@example.com`, password: PASSWORD, name, mustChangePassword: false, permissionSet };
+      const account = { email: `${name}@example.com`, password: PASSWORD, name, mustChangePassword: false, position };
       expectOk(await owner.call('POST', '/auth/admin/create-user', account), `create ${name}`);
       return enter('/auth/sign-in/email', name);
     };
@@ -185,7 +195,7 @@ export const startApp = async (configFile: string): Promise<RunningApp> => {
       origin,
       database,
       owner,
-      users: (count, permissionSet) => Promise.all(Array.from({ length: count }, () => newUser(permissionSet))),
+      users: (count, position) => Promise.all(Array.from({ length: count }, () => newUser(position))),
       startAnother: async (configFile) => {
         const directory = await mkdtemp(join(home, 'another-'));
         const itsArtifact = configFile ? join(directory, 'objectstack.json') : artifact;

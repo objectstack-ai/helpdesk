@@ -1,0 +1,11 @@
+import { defineBook } from '@objectstack/spec';
+
+/** The pages are the files of src/docs, each with its Chinese beside it. A card adds its page there, and `order` in the file says where it stands. */
+export const UserManual = defineBook({
+  name: 'hd_user_manual',
+  label: 'Helpdesk User Manual',
+  description: 'How a support team works with Helpdesk.',
+  icon: 'book-open',
+  order: 1,
+  groups: [{ key: 'manual', label: 'User Manual', include: 'hd_manual_*' }],
+});
