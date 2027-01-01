@@ -39,7 +39,7 @@ pnpm exec objectstack package install dist/objectstack.json --url https://your-s
 ```
 
 The sample data comes with it, without the people above: every ticket belongs to who installed it. It is in Simplified Chinese if that is the
-default language of your company before you install (**Setup** → **Language & Region**).
+default language of your company before you install (**Setup** → **Company Settings** → **Language & Region**, then **Save changes**).
 
 To remove the sample data, open **Setup** → **Browse Marketplace** and the page of the app, and choose **Purge sample data** under the three dots. An app
 that is not in the marketplace has no page there, and no screen leads to this. Send the request yourself then, as the administrator:
@@ -51,8 +51,8 @@ curl -X POST https://your-server.example.com/api/v1/marketplace/install-local/ap
   -H "Authorization: Bearer $TOKEN"
 ```
 
-What your team entered stays, also the samples it needs. Samples that you changed, solved or closed go, unless you gave them another subject or name. Do not
-give an entry of your own the name of a sample: it may go with it.
+What your team entered stays, also the samples it needs. Samples that you changed, solved or closed go, unless you gave them another subject, name or
+text. Do not give an entry of your own the name of a sample: it may go with it.
 
 To uninstall the app, open **Setup** → **Installed Apps**. Every record stays in the database, the samples too: remove the sample data first.
 

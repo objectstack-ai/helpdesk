@@ -29,11 +29,14 @@ describe.each([
 
   test('loaded again, the sample data reports no error, is there once, and keeps what somebody changed in it', async () => {
     const changed = (await rows('svc_ticket')).find(({ status }) => status === 'open')!;
+    const moved = (await rows('svc_contact')).find(({ phone }) => phone)!;
     expectOk(await app.owner.call('PATCH', `/data/svc_ticket/${changed.id}`, { description: 'Ours now.' }), 'change a sample');
+    expectOk(await app.owner.call('PATCH', `/data/svc_contact/${moved.id}`, { phone: '+12025550199' }), 'change a sample');
     const { data } = expectOk(await app.owner.call('POST', `${INSTALLED}/reseed-sample-data`, {}), 'load again');
     expect(data).toMatchObject({ inserted: 0, errors: 0 });
     expect(await counted()).toEqual(SAMPLES);
     expect((await rows('svc_ticket')).find(({ id }) => id === changed.id)!.description).toBe('Ours now.');
+    expect((await rows('svc_contact')).find(({ id }) => id === moved.id)!.phone).toBe('+12025550199');
   });
 
   test('the sample data is removed, and what the team entered stays, with the samples it needs', async () => {

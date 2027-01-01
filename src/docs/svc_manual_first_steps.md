@@ -49,5 +49,8 @@ data** under the three dots. If the app was installed from its file and is not i
 [page on GitHub](https://github.com/objectstack-ai/helpdesk#install-it) says how to do it.
 
 - What you and your colleagues entered stays, also the samples it needs. A follow-up of a sample ticket stays, and no longer names the ticket before it.
-- Samples that you changed, solved or closed go, with the files you added to them. One that has another subject or name now stays.
+- Samples that you changed, solved or closed go, with the files you added to them. One that has another subject, name or text now
+  stays.
 - Do not give an entry of your own the name of a sample. It may be taken for the sample and go with it.
+- If you change the **Default language** after you removed the sample data, the next version of the app brings it back in the new language. Remove it
+  again then.
