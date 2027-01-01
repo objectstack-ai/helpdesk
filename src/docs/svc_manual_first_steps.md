@@ -30,7 +30,7 @@ The line goes away when each position has somebody. How to give a position after
 
 ## 3. Add Ticket Types
 
-Open **Settings** → **Ticket Types**. Three or four types are enough to begin with, such as *Delivery*, *Invoice* and *Repair*.
+Back in the app, open **Settings** → **Ticket Types**. Three or four types are enough to begin with, such as *Delivery*, *Invoice* and *Repair*.
 With the sample data three are already there.
 
 ## 4. Log the First Ticket

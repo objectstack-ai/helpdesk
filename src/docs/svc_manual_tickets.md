@@ -83,7 +83,7 @@ new ticket is yours. It has the contact of the closed one, with the company that
 ticket. When the closed ticket has no contact, log a new ticket instead.
 
 **Closed by mistake?** A team lead chooses **Open Again** under the three dots. The ticket is open then, and its solved time, its closing time, the reason
-and **Duplicate Of** are empty. They can still be read under **Activity**.
+and **Duplicate Of** are cleared. **Activity** still shows them for 14 days.
 
 ## Give a Ticket to Somebody Else
 
