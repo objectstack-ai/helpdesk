@@ -22,6 +22,7 @@ export const KeepFirstAnswer = defineHook({
   object: 'hd_reply',
   events: ['afterDelete', 'afterRestore'],
   runAs: 'system',
+  refusals: { TICKET_CLOSED },
   handler: replyDeletedOrRestored,
   capabilities: ['api.read', 'api.write'],
   timeoutMs: 10_000,
