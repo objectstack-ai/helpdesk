@@ -7,9 +7,10 @@ import * as dashboards from './src/dashboards/index.js';
 import * as apps from './src/apps/index.js';
 import * as skills from './src/skills/index.js';
 import * as picklists from './src/picklists/index.js';
-import * as permissions from './src/security/index.js';
+import { permissionSets, positions } from './src/security/index.js';
 import * as datasets from './src/datasets/index.js';
 import * as pages from './src/pages/index.js';
+import * as books from './src/books/index.js';
 import * as forms from './src/forms/index.js';
 // Sample rows, knowledge sources and translations are not directories
 // `objectstack generate` writes into; their barrels are read the same way.
@@ -87,15 +88,23 @@ export default defineStack({
   apps: exportsOf(apps),
   skills: exportsOf(skills),
   picklists: exportsOf(picklists),
-  permissions: exportsOf(permissions),
+  permissions: exportsOf(permissionSets),
+  positions: exportsOf(positions),
   datasets: exportsOf(datasets),
   forms: exportsOf(forms),
   pages: exportsOf(pages),
+  books: exportsOf(books),
 
   // Sample rows (src/data/): each boot inserts a row that is missing and
-  // leaves one that exists as it is. A list written in place, so a seed kept
-  // outside src/data/ can be listed beside them.
-  data: [...exportsOf(data)],
+  // leaves one that exists as it is.
+  data: exportsOf(data).flat(),
+
+  // The accounts that `pnpm dev` creates beside its administrator, to sign in as. The build leaves them out, so nobody else has them.
+  demoStaff: [
+    { name: 'Maya Collins', email: 'maya.collins@example.com', position: 'hd_agent' },
+    { name: 'Ben Archer', email: 'ben.archer@example.com', position: 'hd_agent' },
+    { name: 'Ruth Delaney', email: 'ruth.delaney@example.com', position: 'hd_team_lead' },
+  ],
 
   // Knowledge sources (src/knowledge/). One needs no entry in `requires`: the
   // source itself brings the knowledge service, which serves it only once an

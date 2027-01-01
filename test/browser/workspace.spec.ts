@@ -1,29 +1,37 @@
 import { devices, expect, test } from '@playwright/test';
-import { startApp, type RunningApp } from '../kit/app';
+import { startApp, type RunningApp, type User } from '../kit/app';
 import { openAs } from './sign-in';
 
 let app: RunningApp;
+let agent: User;
+let nobody: User;
 test.beforeAll(async () => {
   test.setTimeout(180_000);
   app = await startApp('objectstack.config.ts');
+  [agent] = await app.users(1, 'hd_agent');
+  [nobody] = await app.users(1);
 });
 test.afterAll(() => app?.stop());
 
 const { defaultBrowserType: _, ...iPhone } = devices['iPhone 13']; // a describe block cannot change the browser
 const LANGUAGES = [
-  { language: 'English', locale: 'en-US', heading: 'Support Workspace', text: 'There is nothing to work on yet.' },
-  { language: 'Chinese', locale: 'zh-CN', heading: '客服工作台', text: '这里还没有内容。' },
+  { language: 'English', locale: 'en-US', menu: ['Companies', 'Contacts', 'Ticket Types'], nothing: 'Nothing in Helpdesk is available to you yet' },
+  { language: 'Chinese', locale: 'zh-CN', menu: ['客户公司', '联系人', '工单类型'], nothing: '客服中心中暂时没有你可以使用的内容' },
 ];
-for (const { language, locale, heading, text } of LANGUAGES) {
-  // The app itself opens its first page on a computer and its menu on a phone.
-  for (const [screen, use, path] of [['a computer', {}, ''], ['a phone', iPhone, 'page/hd_home']] as const) {
+for (const { language, locale, menu, nothing } of LANGUAGES) {
+  for (const [screen, use] of [['a computer', {}], ['a phone', iPhone]] as const) {
     test.describe(`in ${language} on ${screen}`, () => {
       test.use({ ...use, locale });
 
-      test('somebody signs in and the workspace opens', async ({ page }) => {
-        await openAs(page, app, app.owner, path);
-        await expect(page.getByRole('heading', { name: heading })).toBeVisible();
-        await expect(page.getByText(text)).toBeVisible();
+      test('an agent signs in and has the menu', async ({ page }) => {
+        await openAs(page, app, agent);
+        for (const entry of menu) await expect(page.getByRole('link', { name: entry, exact: true })).toBeVisible();
+      });
+
+      test('somebody without a position signs in and has no menu', async ({ page }) => {
+        await openAs(page, app, nobody);
+        await expect(page.getByText(nothing)).toBeVisible();
+        for (const entry of menu) await expect(page.getByRole('link', { name: entry, exact: true })).toBeHidden();
       });
     });
   }
