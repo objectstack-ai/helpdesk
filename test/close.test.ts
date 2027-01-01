@@ -143,6 +143,26 @@ it('a ticket that is itself closed as a duplicate is not repeated, until a lead 
   await done(press(agent, 'hd_close', first, { close_reason: 'duplicate', duplicate_of: second }));
 });
 
+it('a ticket that a closed duplicate names is not deleted, until a lead opens the duplicate again', async () => {
+  const [repeated, duplicate] = [await log(), await log()];
+  await done(press(agent, 'hd_close', duplicate, { close_reason: 'duplicate', duplicate_of: repeated }));
+  expect(await ask(admin, 'DELETE', `/data/hd_ticket/${repeated}`)).toMatchObject({ status: 409, code: 'DELETE_RESTRICTED' });
+  expect(await read(duplicate)).toMatchObject({ status: 'closed', duplicate_of: repeated });
+  await done(press(lead, 'hd_open_again', duplicate));
+  expect((await ask(admin, 'DELETE', `/data/hd_ticket/${repeated}`)).status).toBe(200);
+  for (const who of [agent, lead]) {
+    const answer = await press(who, 'hd_close', duplicate, { close_reason: 'duplicate', duplicate_of: repeated });
+    expect(answer.status, JSON.stringify(answer)).toBeGreaterThanOrEqual(400);
+  }
+  expect(await read(duplicate)).toMatchObject({ status: 'open' });
+});
+
+it('closing without naming a ticket is refused, and not as a ticket that repeats itself', async () => {
+  const answer = await ask(lead, 'POST', '/actions/hd_ticket/hd_close', { params: { close_reason: 'invalid' } });
+  expect(answer.status, JSON.stringify(answer)).toBe(400);
+  expect(answer.code).not.toBe('DUPLICATE_OF_ITSELF');
+});
+
 describe('several tickets chosen in the list', () => {
   const closeSeveral = (who: Person, ids: string[], params: object) => Promise.all(ids.map((id) => press(who, 'hd_close_several', id, params)));
 
@@ -215,6 +235,17 @@ describe('on a closed ticket', () => {
       expect((await ask(who, 'DELETE', `/data/hd_ticket/${id}`)).status).toBeGreaterThanOrEqual(400);
       expect(await read(id)).toEqual(before);
     }
+  });
+
+  it('the system, which removes the demo data, still deletes a reply', async () => {
+    const id = await log();
+    await done(press(agent, 'hd_log_answer', id, ANSWER));
+    await done(press(agent, 'hd_close', id, { close_reason: 'invalid' }));
+    const [reply] = await list(admin, 'hd_reply', `?ticket=${id}`);
+    const [data, options] = await theApp();
+    await data.delete('hd_reply', { where: { id: reply.id }, ...options });
+    expect(await list(admin, 'hd_reply', `?ticket=${id}`)).toEqual([]);
+    expect(await read(id)).toMatchObject({ status: 'closed', first_replied_at: null });
   });
 
   it('a reply that was deleted before is not brought back', async () => {

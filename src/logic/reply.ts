@@ -30,6 +30,7 @@ export async function replyDeletedOrRestored(ctx: HookContext<'hd_reply', 'after
   const { ticket, direction } = ctx.event === 'afterRestore' ? ctx.result : ctx.previous;
   const held = await holdTicket(ctx.api, ticket);
   if (!held) return; // it is deleted itself, with its replies
+  // The system removes the demo data, closed tickets included, and the lock lets it pass too.
   if (held.status === 'closed' && !ctx.session?.isSystem) throw refuse('TICKET_CLOSED');
   if (direction === 'team') await ctx.api.object('hd_ticket').update({ id: ticket, first_replied_at: await firstAnswer(ctx.api, ticket) });
 }

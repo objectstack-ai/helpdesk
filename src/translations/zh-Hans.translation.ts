@@ -113,6 +113,7 @@ export const zhHans: TranslationData = {
             ONLY_LEAD_CLOSES_AS_SOLVED: { message: ONLY_LEAD_CLOSES_AS_SOLVED },
             DUPLICATE_NEEDS_TICKET: { message: '原因为“重复”时，请选择与哪张工单重复；其他原因请留空。' },
             DUPLICATE_OF_ITSELF: { message: '工单不能与自己重复，请选择另一张。' },
+            DUPLICATE_OF_DELETED: { message: '“重复于”中的工单已被删除，请选择另一张，或选择其他原因。' },
             DUPLICATE_OF_DUPLICATE: { message: '“重复于”中的工单本身已作为重复工单关闭，请选择它所重复的那张工单。' },
           },
         },

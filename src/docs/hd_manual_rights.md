@@ -23,7 +23,8 @@ Everybody in the support team holds one of two positions. Somebody without a pos
 The administrator is the one who administers the whole installation. A team lead has no right over people, positions or settings.
 
 An administrator who also answers customers gives themselves the position **Agent** or **Team Lead**. Without one, the buttons of a ticket are not there.
-A closed ticket, its replies and its notes are changed by nobody, the administrator included.
+A closed ticket, its replies and its notes are changed by nobody, the administrator included. A ticket that a closed
+duplicate names cannot be deleted either, until a team lead opens the duplicate again.
 
 ## Give Somebody a Position
 

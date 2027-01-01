@@ -102,7 +102,7 @@ export const Ticket = ObjectSchema.create({
       ],
     },
     duplicate_of: {
-      type: 'lookup', label: 'Duplicate Of', reference: 'hd_ticket', readonly: true, relatedList: false,
+      type: 'lookup', label: 'Duplicate Of', reference: 'hd_ticket', deleteBehavior: 'restrict', readonly: true, relatedList: false,
       requiredWhen: P`record.close_reason == 'duplicate'`,
     },
     previous_ticket: { type: 'lookup', label: 'Previous Ticket', reference: 'hd_ticket', readonly: true, relatedList: false },

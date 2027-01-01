@@ -48,6 +48,8 @@ for (const { screen, use, locale, ...words } of WALKS) {
 
     test('an agent closes a ticket as a duplicate and goes on with a follow-up ticket', async ({ page }) => {
       const [first, id] = [await logged(`First ${locale} ${screen}`), await logged(`Again ${locale} ${screen}`)];
+      const repeats = await logged(`Repeats ${locale} ${screen}`);
+      expect(await agent.action('hd_ticket', 'hd_close', { close_reason: 'duplicate', duplicate_of: first }, repeats)).toMatchObject({ ok: true });
       await openAs(page, app, agent, `hd_ticket/record/${id}`);
       await openMenu(page);
       await item(page, words.close).click();
@@ -62,6 +64,7 @@ for (const { screen, use, locale, ...words } of WALKS) {
       await page.getByPlaceholder(/^(Search|搜索)/).last().fill(`${locale} ${screen}`);
       await expect(page.getByRole('option', { name: `First ${locale} ${screen}` })).toBeVisible();
       await expect(page.getByRole('option', { name: `Again ${locale} ${screen}` })).toHaveCount(0); // itself is not offered
+      await expect(page.getByRole('option', { name: `Repeats ${locale} ${screen}` })).toHaveCount(0); // nor is one that is closed as a duplicate
       await page.getByRole('option', { name: `First ${locale} ${screen}` }).click();
       await dialog.getByRole('button', { name: words.send }).click();
       await expect(dialog).toBeHidden();

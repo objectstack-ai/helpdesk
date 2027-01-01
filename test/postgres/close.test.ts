@@ -89,6 +89,41 @@ test('five close one ticket at once: one reason and one time, and the others are
   }
 });
 
+test('a ticket is closed as the duplicate of one that the administrator deletes at that moment: one of the two is refused', async () => {
+  for (let round = 0; round < ROUNDS; round++) {
+    const [repeated, ticket] = [await logged(), await logged()];
+    const [closed, deleted] = await Promise.all([
+      press(agents[round % 4], 'hd_close', ticket, { close_reason: 'duplicate', duplicate_of: repeated }),
+      app.owner.call('DELETE', `/data/hd_ticket/${repeated}`),
+    ]);
+    const told = JSON.stringify([closed, deleted]);
+    expect(closed.ok, told).toBe(!deleted.ok);
+    if (closed.ok) expect(deleted, told).toMatchObject({ status: 409 });
+    // The platform looks for the named ticket before the button runs, and answers 404 when it is gone by then.
+    else expect(closed, told).toMatchObject(closed.status === 404 ? { code: 'RECORD_NOT_FOUND' } : { status: 409, code: 'DUPLICATE_OF_DELETED' });
+    const [{ gone }] = await app.database.query<{ gone: number }>(
+      `select count(*)::int as gone from hd_ticket t where duplicate_of is not null and not exists (select 1 from hd_ticket where id = t.duplicate_of)`,
+    );
+    expect(gone, told).toBe(0);
+  }
+});
+
+test.each(['team', 'customer'])('a reply from the %s that is being deleted stays when the ticket was closed first', async (direction) => {
+  const ticket = await logged();
+  await press(agents[0], direction === 'team' ? 'hd_log_answer' : 'hd_log_message', ticket, { body: 'It is still silent.', channel: 'chat' });
+  const [{ id }] = await app.database.query<{ id: string }>(`select id from hd_reply where ticket = '${ticket}'`);
+  let deleted!: Promise<Answer>;
+  // The ticket is held here while the reply is being deleted, and closed before it is let go.
+  await app.database.atOnce(async (database) => {
+    await database.query(`select id from hd_ticket where id = '${ticket}' for update`);
+    deleted = agents[0].call('DELETE', `/data/hd_reply/${id}`);
+    await expect.poll(async () => (await app.database.query(`select 1 from pg_stat_activity where datname = current_database() and wait_event_type = 'Lock'`)).length).toBeGreaterThan(0);
+    await database.query(`update hd_ticket set status = 'closed', close_reason = 'invalid', closed_at = now() where id = '${ticket}'`);
+  });
+  expect(await deleted).toMatchObject(CLOSED);
+  expect(await app.database.query(`select id from hd_reply where id = '${id}'`)).toHaveLength(1);
+});
+
 test('two tickets are closed at once, each as the duplicate of the other: one is, and the other is refused', async () => {
   for (let round = 0; round < ROUNDS; round++) {
     const pair = [await logged(), await logged()];
@@ -103,7 +138,7 @@ test('two tickets are closed at once, each as the duplicate of the other: one is
   }
 });
 
-test('a ticket is closed while others solve it, put it back, note something and edit it: nothing happens to it afterwards', async () => {
+test('a ticket is closed while others solve it, put it back, note something and log a message: nothing happens to it afterwards', async () => {
   for (let round = 0; round < ROUNDS; round++) {
     const ticket = await logged();
     const [one, two, three, four] = agents;

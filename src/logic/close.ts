@@ -13,7 +13,9 @@ const close = async (ctx: ActionContext<'hd_ticket'>, close_reason: 'solved' | '
     if (duplicate_of) {
       // Both tickets in one step, which takes them in the order of their ids: two people who close each as the duplicate of the other do not wait for each other.
       const both = await ctx.api.object('hd_ticket').find({ where: { id: { $in: [ctx.recordId, duplicate_of] } }, fields: ['id', 'close_reason'], lockRows: true });
-      if (both.find(({ id }) => id === duplicate_of)?.close_reason === 'duplicate') throw refuse('DUPLICATE_OF_DUPLICATE');
+      const repeated = both.find(({ id }) => id === duplicate_of);
+      if (!repeated) throw refuse('DUPLICATE_OF_DELETED');
+      if (repeated.close_reason === 'duplicate') throw refuse('DUPLICATE_OF_DUPLICATE');
     }
     const { solved_at } = await holdOpenTicket(ctx.api, ctx.recordId);
     const closed_at = new Date().toISOString();
@@ -24,7 +26,7 @@ const close = async (ctx: ActionContext<'hd_ticket'>, close_reason: 'solved' | '
 
 export async function closeTicket(input: { close_reason: 'solved' | 'duplicate' | 'invalid'; duplicate_of?: string | null }, ctx: ActionContext<'hd_ticket'>) {
   if ((input.close_reason === 'duplicate') !== !!input.duplicate_of) throw refuse('DUPLICATE_NEEDS_TICKET');
-  if (input.duplicate_of === ctx.recordId) throw refuse('DUPLICATE_OF_ITSELF');
+  if (input.duplicate_of && input.duplicate_of === ctx.recordId) throw refuse('DUPLICATE_OF_ITSELF');
   await close(ctx, input.close_reason, input.duplicate_of || null);
 }
 

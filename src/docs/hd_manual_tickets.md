@@ -66,19 +66,19 @@ Close a ticket when nobody has to do anything about it any more. Nothing closes 
 
 - You can close any ticket that is not closed yet, also one of a colleague or one that nobody has.
 - Leave **Duplicate Of** empty for the other two reasons. A ticket that is itself closed as a duplicate cannot be chosen there: choose the one that it
-  repeats.
+  repeats. While a closed duplicate names a ticket, that ticket cannot be deleted.
 - To close several at once, tick two or more in a list and press **Close** in the bar below it. Choose the reason, then press **Next** and **Run**. The app
   says for each ticket whether it was closed. Duplicates are closed one by one. On a phone a list has no boxes to tick: close one ticket at a time there.
 
-**A closed ticket is locked.** Nobody changes or deletes it, its replies or its notes, and nobody adds any. Files are not locked: you can
-still add some, and remove the ones you added.
+**A closed ticket is locked.** Nobody changes or deletes it, its replies or its notes, and nobody adds any. **Attachments** are
+not locked: you can still add files, and remove the ones you added.
 
 **The customer asks again?** Open the closed ticket, choose **Create a Follow-Up Ticket** under the three dots, and enter the subject and the question. The
 new ticket is yours. It has the contact of the closed one, with the company that the contact belongs to now, and names the closed one as its previous
 ticket. When the closed ticket has no contact, log a new ticket instead.
 
-**Closed by mistake?** A team lead chooses **Open Again** under the three dots. The ticket is open then, and its solved time, its closing time and the reason
-are empty. They can still be read under **Activity**.
+**Closed by mistake?** A team lead chooses **Open Again** under the three dots. The ticket is open then, and its solved time, its closing time, the reason
+and **Duplicate Of** are empty. They can still be read under **Activity**.
 
 ## Give a Ticket to Somebody Else
 
