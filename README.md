@@ -2,7 +2,7 @@
 
 **An open-source support app: your customers ask in one place, your team answers there, and nothing gets lost.**
 
-> **Not ready to use yet.** The app is being built: today it holds companies, contacts and ticket types, and no tickets. *Helpdesk* is a working name.
+> **Not ready to use yet.** The app is being built: today it holds companies, contacts and ticket types, and no tickets.
 
 Built on [ObjectStack](https://github.com/objectstack-ai/objectstack). The whole application is readable definitions, so you, or your AI agent, can
 change it. It stands alone and needs no other app.
