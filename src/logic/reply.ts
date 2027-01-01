@@ -23,8 +23,8 @@ export async function replyCreated(ctx: HookContext<'hd_reply', 'afterInsert'>) 
 }
 
 /**
- * The status stays when an answer is deleted, or comes back from the recycle bin. The time of the first one is then that of the earliest there is. The
- * platform refuses both on a closed ticket, but looks before it writes: a colleague who closes the ticket meanwhile went first, and this is refused here.
+ * The status stays when an answer is deleted, or comes back from the recycle bin. The time of the first one is then that of the earliest there is. Both
+ * are refused on a closed ticket, also when a colleague closes it at this moment: whoever holds the ticket first goes first.
  */
 export async function replyDeletedOrRestored(ctx: HookContext<'hd_reply', 'afterDelete'> | HookContext<'hd_reply', 'afterRestore'>) {
   const { ticket, direction } = ctx.event === 'afterRestore' ? ctx.result : ctx.previous;
