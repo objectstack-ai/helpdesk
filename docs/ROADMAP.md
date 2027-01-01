@@ -3,8 +3,8 @@
 A support app for companies whose customers ask by mail, chat and telephone today, and whose answers get lost there. It is built in five phases, and
 each ends in a version that can be used for real work.
 
-> **The design is not final yet.** Until the product owner has agreed to it, the cards of the features are not released to the queue and nobody writes
-> their code ([`AGENTS.md`](../AGENTS.md), *How the app is developed*).
+> **The design of phase 1 is agreed**: [`phases/01`](phases/01/README.md). The designs of phases 2 to 5 are not. Until the product owner has agreed to
+> one, its cards are not released to the queue and nobody writes their code ([`AGENTS.md`](../AGENTS.md), *How the app is developed*).
 
 | Phase | Content | Done when |
 |---|---|---|
