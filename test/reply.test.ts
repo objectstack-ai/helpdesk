@@ -39,7 +39,7 @@ const BUTTONS = {
 };
 type Button = keyof typeof BUTTONS;
 
-/** The app itself, as later the portal and mail. Only a later card brings the buttons that close. */
+/** The app itself, as later the portal and mail. */
 const theApp = async () => [await stack.kernel.getServiceAsync<any>('objectql'), { context: { isSystem: true, tenantId: (await stack.contextFor(admin.token)).tenantId } }] as const;
 const asApp = async (values: { id: string } & Record<string, unknown>) => {
   const [data, options] = await theApp();
@@ -49,7 +49,7 @@ const arrives = async (values: { ticket: string } & Record<string, unknown>) => 
   const [data, options] = await theApp();
   return data.insert('hd_reply', { body: 'Without a button', channel: 'mail', ...values }, options);
 };
-const close = (id: string) => asApp({ id, status: 'closed', closed_at: new Date().toISOString(), close_reason: 'solved' });
+const close = async (id: string) => expect((await press(lead, 'hd_close', id, { close_reason: 'solved' })).status).toBe(200);
 const log = async (who: Person = agent) => {
   const answer = await ask(who, 'POST', '/data/hd_ticket', { subject: 'No sound', description: 'The headset has no sound.', contact });
   expect(answer.status, JSON.stringify(answer.data)).toBe(201);
@@ -80,9 +80,12 @@ beforeAll(async () => {
 });
 afterAll(() => stack?.stop());
 
-// The table *States of a ticket* of docs/phases/01/README.md, as far as its buttons exist: the status after each button that works, and the refusal of the rest.
+// The table *States of a ticket* of docs/phases/01/README.md: the status after each button that works, and the refusal of the rest. Closing, and what comes after
+// it, is in test/close.test.ts.
 const NOT_SOLVED = { status: 409, code: 'TICKET_NOT_SOLVED' };
 const SOLVED = { status: 409, code: 'TICKET_SOLVED' };
+/** A lead alone opens a closed ticket. */
+const LEAD_OPENS = { status: 403, code: 'ONLY_LEAD_OPENS_CLOSED' };
 const TABLE: [status: string, has: 'owner' | 'nobody', Record<Button, string | object>][] = [
   ['open', 'nobody', { hd_log_answer: NOBODY, hd_log_message: 'open', hd_add_note: 'open', hd_mark_solved: NOBODY, hd_open_again: NOT_SOLVED }],
   ['open', 'owner', { hd_log_answer: 'waiting', hd_log_message: 'open', hd_add_note: 'open', hd_mark_solved: 'solved', hd_open_again: NOT_SOLVED }],
@@ -90,13 +93,14 @@ const TABLE: [status: string, has: 'owner' | 'nobody', Record<Button, string | o
   ['waiting', 'owner', { hd_log_answer: 'waiting', hd_log_message: 'open', hd_add_note: 'waiting', hd_mark_solved: 'solved', hd_open_again: NOT_SOLVED }],
   ['solved', 'nobody', { hd_log_answer: NOBODY, hd_log_message: 'open', hd_add_note: 'solved', hd_mark_solved: SOLVED, hd_open_again: 'open' }],
   ['solved', 'owner', { hd_log_answer: 'waiting', hd_log_message: 'open', hd_add_note: 'solved', hd_mark_solved: SOLVED, hd_open_again: 'open' }],
-  ['closed', 'nobody', { hd_log_answer: CLOSED, hd_log_message: CLOSED, hd_add_note: CLOSED, hd_mark_solved: CLOSED, hd_open_again: CLOSED }],
-  ['closed', 'owner', { hd_log_answer: CLOSED, hd_log_message: CLOSED, hd_add_note: CLOSED, hd_mark_solved: CLOSED, hd_open_again: CLOSED }],
+  ['closed', 'nobody', { hd_log_answer: CLOSED, hd_log_message: CLOSED, hd_add_note: CLOSED, hd_mark_solved: CLOSED, hd_open_again: LEAD_OPENS }],
+  ['closed', 'owner', { hd_log_answer: CLOSED, hd_log_message: CLOSED, hd_add_note: CLOSED, hd_mark_solved: CLOSED, hd_open_again: LEAD_OPENS }],
 ];
 
 describe.each([['an agent', () => colleague], ['a lead', () => lead]] as const)('%s, on a ticket of somebody else or of nobody', (_, who) => {
   it.each(TABLE)('that is %s and has: %s', async (status, has, row) => {
-    for (const [button, expected] of Object.entries(row) as [Button, string | object][]) {
+    for (const [button, ofAgent] of Object.entries(row) as [Button, string | object][]) {
+      const expected = ofAgent === LEAD_OPENS && who() === lead ? 'open' : ofAgent;
       const id = await ticketThat(status, has);
       const before = await read(id);
       const answer = await press(who(), button, id, BUTTONS[button]);
@@ -215,9 +219,10 @@ it('an answer that the administrator restores is the first answer again, and mov
 });
 
 it('no button is open to AI, and one that names no ticket does nothing', async () => {
-  for (const button of Object.keys(BUTTONS) as Button[]) {
-    expect(config.actions!.find(({ name }) => name === button)!.ai?.exposed ?? false, button).toBe(false);
-    expect((await ask(agent, 'POST', `/actions/hd_ticket/${button}`, { params: BUTTONS[button] })).status, button).toBe(400);
+  for (const { name, ai } of config.actions!) expect(ai?.exposed ?? false, name).toBe(false);
+  const closing = { hd_close: { close_reason: 'invalid' }, hd_close_several: { close_reason: 'invalid' }, hd_create_follow_up: { subject: 'Again', description: 'It is back.' } };
+  for (const [button, params] of Object.entries({ ...BUTTONS, ...closing })) {
+    expect((await ask(agent, 'POST', `/actions/hd_ticket/${button}`, { params })).status, button).toBe(400);
   }
 });
 

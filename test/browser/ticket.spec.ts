@@ -232,7 +232,7 @@ test('each list shows what its name says, in its order', async ({ page }) => {
   for (const [name, { status, owner, priority = 'normal', age }] of Object.entries(ROWS)) {
     const id = await logged(agent, `Row ${name}.`);
     const at = `now() - interval '${age} hours'`;
-    // Only later cards bring the buttons that solve and close.
+    // The buttons note the moment itself, and the order needs older ones.
     await app.database.query(
       `update hd_ticket set status = '${status}', owner_id = ${owner ? `'${owners[owner]}'` : 'null'}, priority = '${priority}', created_at = ${at}` +
         `${status === 'solved' ? `, solved_at = ${at}` : ''}${status === 'closed' ? `, closed_at = ${at}, close_reason = 'solved'` : ''} where id = '${id}'`,
@@ -264,7 +264,7 @@ test('a form that changes the contact sends the contact alone, and the company f
   expect(await ticketAbout('Asks for a colleague')).toMatchObject({ contact: { name: 'Priya Raman' }, customer: { name: 'Farhill Logistics' } });
 });
 
-const OURS = ['Log an Answer', 'Add a Note', 'Mark as Solved', 'Log a Message of the Customer', 'Open Again', 'Put Back into the Queue'];
+const OURS = ['Log an Answer', 'Add a Note', 'Mark as Solved', 'Log a Message of the Customer', 'Open Again', 'Put Back into the Queue', 'Close', 'Create a Follow-Up Ticket'];
 /** What the page of a ticket offers of our buttons: in view, then under the three dots. */
 const offered = async (page: Page, id: string) => {
   await page.goto(`${app.origin}/${PAGE}/record/${id}`);
@@ -283,18 +283,21 @@ test('the page of a ticket offers the buttons that work on it, and none to an ad
   await agent.action('hd_ticket', 'hd_put_back', {}, ids.nobody);
   await agent.action('hd_ticket', 'hd_log_answer', { body: 'Please try another socket.', channel: 'telephone' }, ids.waiting);
   await agent.action('hd_ticket', 'hd_mark_solved', {}, ids.solved);
-  // Only a later card brings the button that closes.
-  await app.database.query(`update hd_ticket set status = 'closed', closed_at = now(), close_reason = 'solved' where id = '${ids.closed}'`);
+  await agent.action('hd_ticket', 'hd_close', { close_reason: 'invalid' }, ids.closed);
 
   await openAs(page, app, agent);
-  const inWork = ['Log an Answer', 'Add a Note', 'Mark as Solved', 'Log a Message of the Customer', 'Put Back into the Queue'];
-  expect(await offered(page, ids.nobody)).toEqual(['Add a Note', 'Log a Message of the Customer']);
+  const inWork = ['Log an Answer', 'Add a Note', 'Mark as Solved', 'Log a Message of the Customer', 'Put Back into the Queue', 'Close'];
+  expect(await offered(page, ids.nobody)).toEqual(['Add a Note', 'Log a Message of the Customer', 'Close']);
   expect(await offered(page, ids.open)).toEqual(inWork);
   expect(await offered(page, ids.waiting)).toEqual(inWork);
-  expect(await offered(page, ids.solved)).toEqual(['Log an Answer', 'Add a Note', 'Log a Message of the Customer', 'Open Again']);
-  expect(await offered(page, ids.closed)).toEqual([]);
+  expect(await offered(page, ids.solved)).toEqual(['Log an Answer', 'Add a Note', 'Log a Message of the Customer', 'Open Again', 'Close']);
+  expect(await offered(page, ids.closed)).toEqual(['Create a Follow-Up Ticket']);
+
+  const ofLead = await (await browser.newContext()).newPage();
+  await openAs(ofLead, app, lead);
+  expect(await offered(ofLead, ids.closed)).toEqual(['Open Again', 'Create a Follow-Up Ticket']);
 
   const administrator = await (await browser.newContext()).newPage();
   await openAs(administrator, app, app.owner);
-  for (const id of [ids.open, ids.solved]) expect(await offered(administrator, id)).toEqual([]);
+  for (const id of [ids.open, ids.solved, ids.closed]) expect(await offered(administrator, id)).toEqual([]);
 });

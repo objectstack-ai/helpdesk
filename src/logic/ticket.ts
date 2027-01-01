@@ -1,10 +1,24 @@
 import type { HookContext } from '@objectstack/spec/data';
+import type { ActionContext } from '@objectstack/spec/ui';
 
 /** The queue of src/security/queues.ts, which holds everybody in the support team. */
 export const DEFAULT_QUEUE = 'hd_support';
 const IN_WORK = ['open', 'waiting'];
 
-const refuse = (code: string) => Object.assign(new Error(code), { code });
+export type Api = Pick<ActionContext['api'], 'object'>;
+
+export const refuse = (code: string) => Object.assign(new Error(code), { code });
+
+/** Holds the ticket until what runs now is stored or refused. So a colleague who closes, solves or answers it at the same moment waits, or went first. */
+export const holdTicket = (api: Api, id: string) =>
+  api.object('hd_ticket').findOne({ where: { id }, fields: ['id', 'status', 'owner_id', 'contact', 'solved_at'], lockRows: true });
+
+/** The same for whatever a closed ticket refuses. */
+export const holdOpenTicket = async (api: Api, id: string) => {
+  const ticket = await holdTicket(api, id);
+  if (!ticket || ticket.status === 'closed') throw refuse('TICKET_CLOSED');
+  return ticket;
+};
 
 /** The company follows from the contact when it is empty, and is never another one than the contact's. */
 const companyOf = async (ctx: HookContext<'hd_ticket'>, contact?: string | null, company?: string | null) => {

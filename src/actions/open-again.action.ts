@@ -1,9 +1,8 @@
 import { P } from '@objectstack/spec';
 import { defineAction } from '@objectstack/spec/ui';
-import { openAgain } from '../logic/reply.js';
-import { TICKET_CLOSED } from '../messages.js';
+import { openAgain } from '../logic/close.js';
 
-/** A solved ticket only. The time it was solved is cleared. */
+/** A solved ticket by everybody in the team, a closed one by a team lead alone. What solving and closing wrote is cleared, and the history keeps it. */
 export const OpenAgain = defineAction({
   name: 'hd_open_again',
   label: 'Open Again',
@@ -12,10 +11,13 @@ export const OpenAgain = defineAction({
   locations: ['record_page'],
   component: 'action:menu',
   order: 102,
-  visible: P`record.status == 'solved'`,
+  visible: P`record.status == 'solved' || (record.status == 'closed' && 'hd_team_lead' in current_user.positions)`,
   type: 'script',
   successMessage: 'The ticket is open again.',
-  refusals: { TICKET_CLOSED, TICKET_NOT_SOLVED: { message: 'Only a solved ticket can be opened again.', status: 409 } },
+  refusals: {
+    ONLY_LEAD_OPENS_CLOSED: { message: 'Only a team lead can open a closed ticket again.', status: 403 },
+    TICKET_NOT_SOLVED: { message: 'Only a solved or closed ticket can be opened again.', status: 409 },
+  },
   handler: openAgain,
   requiredPermissions: ['hd_work_on_tickets'],
   capabilities: ['api.read', 'api.write', 'api.transaction'],

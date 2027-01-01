@@ -1,5 +1,5 @@
 import { definePermissionSet } from '@objectstack/spec/security';
-import { WorkOnTickets } from './capabilities.js';
+import { LeadTheTeam, WorkOnTickets } from './capabilities.js';
 
 // The table *Who may do what* of docs/phases/01/README.md. An object is open to its whole organization (`sharingModel`), so what
 // a set leaves out is what its holder cannot do. Nobody but the administrator of the platform deletes.
@@ -44,7 +44,7 @@ export const EverybodyPermissions = definePermissionSet({
 export const AgentPermissions = definePermissionSet({
   name: 'hd_agent',
   label: 'Agent',
-  description: 'Logs, claims, answers and solves tickets, keeps companies and contacts, and reads the ticket types.',
+  description: 'Logs, claims, answers, solves and closes tickets, keeps companies and contacts, and reads the ticket types.',
   objects: team,
   fields: teamFields,
   rowLevelSecurity: ownOnly,
@@ -55,11 +55,11 @@ export const AgentPermissions = definePermissionSet({
 export const TeamLeadPermissions = definePermissionSet({
   name: 'hd_team_lead',
   label: 'Team Lead',
-  description: 'Does what an agent does, and gives a ticket to another person or queue.',
+  description: 'Does what an agent does, and gives a ticket to another person or queue, closes one as solved, and opens a closed one again.',
   // `allowTransfer` brings the platform's *Change the owner*. ⛔ No `modifyAllRecords` and no sharing rule that lets somebody edit: people outside the
   // queue could then claim a ticket.
   objects: { ...team, hd_ticket: { ...keep, allowTransfer: true }, sys_queue: read },
   fields: teamFields,
   rowLevelSecurity: ownOnly,
-  systemPermissions: [WorkOnTickets.name],
+  systemPermissions: [WorkOnTickets.name, LeadTheTeam.name],
 });

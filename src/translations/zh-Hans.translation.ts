@@ -2,6 +2,7 @@ import type { TranslationData } from '@objectstack/spec/system';
 
 const TICKET_CLOSED = '工单已关闭，不能再做任何改动。';
 const NOBODY_HAS_TICKET = '工单还没有负责人，请先认领。';
+const ONLY_LEAD_CLOSES_AS_SOLVED = '只有组长能以“已解决”关闭工单。';
 
 /**
  * Simplified Chinese (`zh-Hans`). A label, a message or a refusal that a card adds gets its Chinese here in the same pull
@@ -96,7 +97,40 @@ export const zhHans: TranslationData = {
         hd_open_again: {
           label: '重新打开',
           successMessage: '工单已重新打开。',
-          refusals: { TICKET_CLOSED: { message: TICKET_CLOSED }, TICKET_NOT_SOLVED: { message: '只有已解决的工单可以重新打开。' } },
+          refusals: {
+            ONLY_LEAD_OPENS_CLOSED: { message: '只有组长能重新打开已关闭的工单。' },
+            TICKET_NOT_SOLVED: { message: '只有已解决或已关闭的工单可以重新打开。' },
+          },
+        },
+        hd_close: {
+          label: '关闭',
+          description: '工单关闭后不能再做任何改动。只有组长能以“已解决”关闭工单，或重新打开已关闭的工单。',
+          params: { duplicate_of: { helpText: '仅在原因为“重复”时选择：这张工单与哪一张重复。' } },
+          submitText: '关闭工单',
+          successMessage: '工单已关闭。',
+          refusals: {
+            TICKET_CLOSED: { message: TICKET_CLOSED },
+            ONLY_LEAD_CLOSES_AS_SOLVED: { message: ONLY_LEAD_CLOSES_AS_SOLVED },
+            DUPLICATE_NEEDS_TICKET: { message: '原因为“重复”时，请选择与哪张工单重复；其他原因请留空。' },
+            DUPLICATE_OF_ITSELF: { message: '工单不能与自己重复，请选择另一张。' },
+            DUPLICATE_OF_DELETED: { message: '“重复于”中的工单已被删除，请选择另一张，或选择其他原因。' },
+            DUPLICATE_OF_DUPLICATE: { message: '“重复于”中的工单本身已作为重复工单关闭，请选择它所重复的那张工单。' },
+          },
+        },
+        hd_close_several: {
+          label: '关闭',
+          params: { close_reason: { options: { solved: '已解决', invalid: '无效' } } },
+          refusals: { TICKET_CLOSED: { message: TICKET_CLOSED }, ONLY_LEAD_CLOSES_AS_SOLVED: { message: ONLY_LEAD_CLOSES_AS_SOLVED } },
+        },
+        hd_create_follow_up: {
+          label: '新建后续工单',
+          description: '新工单由你负责，联系人与这张相同，并注明这张是上一张工单。',
+          submitText: '新建工单',
+          successMessage: '后续工单已新建。',
+          refusals: {
+            TICKET_NOT_CLOSED: { message: '只有已关闭的工单可以新建后续工单。请直接在这张工单上处理。' },
+            TICKET_WITHOUT_CONTACT: { message: '这张工单没有联系人。请直接新建一张工单。' },
+          },
         },
         hd_put_back: { label: '放回队列', successMessage: '这张工单现在没有负责人，等待认领。' },
       },
@@ -162,8 +196,8 @@ export const zhHans: TranslationData = {
   },
   permissions: {
     hd_everybody: { label: '所有人', description: '不给任何权限。在客服团队工作的人另外获得“客服”或“组长”岗位。' },
-    hd_agent: { label: '客服', description: '登记、认领、答复和解决工单，维护客户公司和联系人，查看工单类型。' },
-    hd_team_lead: { label: '组长', description: '能做客服能做的事，还能把工单转给别人或其他队列。' },
+    hd_agent: { label: '客服', description: '登记、认领、答复、解决和关闭工单，维护客户公司和联系人，查看工单类型。' },
+    hd_team_lead: { label: '组长', description: '能做客服能做的事，还能把工单转给别人或其他队列、以“已解决”关闭工单、重新打开已关闭的工单。' },
   },
   positions: {
     hd_agent: { label: '客服', description: '答复客户。' },
@@ -174,6 +208,7 @@ export const zhHans: TranslationData = {
   },
   hooks: {
     hd_reply_create: { refusals: { TICKET_CLOSED: { message: TICKET_CLOSED } } },
+    hd_reply_first_answer: { refusals: { TICKET_CLOSED: { message: TICKET_CLOSED } } },
     hd_ticket_create: { refusals: { COMPANY_NOT_OF_CONTACT: { message: '这不是联系人所属的公司。请把客户公司留空，保存时会随联系人自动填写。' } } },
     hd_ticket_change: {
       refusals: {
