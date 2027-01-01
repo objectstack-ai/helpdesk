@@ -1,4 +1,4 @@
-# Helpdesk
+# HotService
 
 **An open-source support app: your customers ask in one place, your team answers there, and nothing gets lost.**
 
@@ -50,8 +50,8 @@ copyright, and ObjectStack AI LLC may offer your change under its commercial lic
 
 ## License
 
-Helpdesk is licensed under [AGPL-3.0 only](LICENSE). Copyright (C) 2026 ObjectStack AI LLC. The text of the licence decides. For other terms there is a
-commercial licence: [sales@objectstack.ai](mailto:sales@objectstack.ai). Helpdesk comes without any warranty, to the extent the law permits (AGPL
+HotService is licensed under [AGPL-3.0 only](LICENSE). Copyright (C) 2026 ObjectStack AI LLC. The text of the licence decides. For other terms there is a
+commercial licence: [sales@objectstack.ai](mailto:sales@objectstack.ai). HotService comes without any warranty, to the extent the law permits (AGPL
 sections 15 and 16).
 
 The skills in `.claude/skills/` come from [ObjectStack](https://github.com/objectstack-ai/objectstack) and are under Apache-2.0.

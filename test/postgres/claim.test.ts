@@ -11,23 +11,23 @@ const ids = new Map<User, string>();
 beforeAll(async () => {
   app = await startApp('objectstack.config.ts');
   const second = await app.startAnother();
-  agents = (await app.users(10, 'hd_agent')).map((agent, n) => (n % 2 ? agent.at(second) : agent));
-  [lead] = await app.users(1, 'hd_team_lead');
+  agents = (await app.users(10, 'svc_agent')).map((agent, n) => (n % 2 ? agent.at(second) : agent));
+  [lead] = await app.users(1, 'svc_team_lead');
   for (const person of [...agents, lead]) ids.set(person, await idOf(person));
-  contact = (await agents[0].create('hd_contact', { name: 'Clara Whitmore' })).id;
+  contact = (await agents[0].create('svc_contact', { name: 'Clara Whitmore' })).id;
 });
 afterAll(() => app?.stop());
 
 const idOf = async ({ email }: User) => (await app.database.query<{ id: string }>(`select id from sys_user where email = '${email}'`))[0].id;
-const stored = async (id: string) => (await app.database.query<{ owner_id: string | null; queue: string; status: string }>(`select owner_id, queue, status from hd_ticket where id = '${id}'`))[0];
-const claim = (who: User, ticket: string) => who.call('PATCH', `/data/hd_ticket/${ticket}`, { owner_id: ids.get(who) });
-const putBack = (who: User, ticket: string) => who.action('hd_ticket', 'hd_put_back', {}, ticket);
-const give = (who: User, ticket: string, to: object) => who.call('POST', `/data/hd_ticket/${ticket}/change-owner`, to);
+const stored = async (id: string) => (await app.database.query<{ owner_id: string | null; queue: string; status: string }>(`select owner_id, queue, status from svc_ticket where id = '${id}'`))[0];
+const claim = (who: User, ticket: string) => who.call('PATCH', `/data/svc_ticket/${ticket}`, { owner_id: ids.get(who) });
+const putBack = (who: User, ticket: string) => who.action('svc_ticket', 'svc_put_back', {}, ticket);
+const give = (who: User, ticket: string, to: object) => who.call('POST', `/data/svc_ticket/${ticket}/change-owner`, to);
 /** One that nobody has: an agent logs it and puts it back. */
 const waiting = async () => {
-  const { id } = await agents[0].create('hd_ticket', { subject: 'No sound', description: 'The headset has no sound.', contact });
+  const { id } = await agents[0].create('svc_ticket', { subject: 'No sound', description: 'The headset has no sound.', contact });
   expect(await putBack(agents[0], id)).toMatchObject({ ok: true });
-  expect(await stored(id)).toEqual({ owner_id: null, queue: 'hd_support', status: 'open' });
+  expect(await stored(id)).toEqual({ owner_id: null, queue: 'svc_support', status: 'open' });
   return id;
 };
 const exactlyOneHas = async (ticket: string, claimants: User[], answers: Answer[]) => {
@@ -35,7 +35,7 @@ const exactlyOneHas = async (ticket: string, claimants: User[], answers: Answer[
   expect(winners, JSON.stringify(answers)).toHaveLength(1);
   // What a loser is told depends on the moment: taken just now, not theirs to take any more, or gone.
   for (const answer of answers.filter(({ ok }) => !ok)) expect([403, 404, 409]).toContain(answer.status);
-  expect(await stored(ticket)).toEqual({ owner_id: ids.get(winners[0]), queue: 'hd_support', status: 'open' });
+  expect(await stored(ticket)).toEqual({ owner_id: ids.get(winners[0]), queue: 'svc_support', status: 'open' });
 };
 
 test.each([2, 10])('%i agents claim a ticket at once: one has it, and it can be put back and claimed again', async (count) => {
@@ -72,7 +72,7 @@ test('an agent and a lead claim a ticket at once: exactly one of them has it', a
     const owners = claimants.filter((who) => ids.get(who) === owner_id);
     expect(owners, JSON.stringify(answers)).toHaveLength(1);
     expect(answers[claimants.indexOf(owners[0])]).toMatchObject({ ok: true });
-    expect({ queue, status }).toEqual({ queue: 'hd_support', status: 'open' });
+    expect({ queue, status }).toEqual({ queue: 'svc_support', status: 'open' });
   }
 });
 
@@ -80,9 +80,9 @@ test('nobody outside the queue claims a ticket, also not with the rights of an a
   const ticket = await waiting();
   const [nobody, outside] = await app.users(2);
   const until = new Date(Date.now() + 86_400_000).toISOString();
-  await app.owner.create('sys_user_permission_set', { user_id: await idOf(outside), permission_set: 'hd_agent', valid_until: until, reason: 'Helps out today' });
+  await app.owner.create('sys_user_permission_set', { user_id: await idOf(outside), permission_set: 'svc_agent', valid_until: until, reason: 'Helps out today' });
   for (const person of [nobody, outside]) ids.set(person, await idOf(person));
-  expect(await outside.call('PATCH', `/data/hd_ticket/${ticket}`, { priority: 'high' })).toMatchObject({ ok: true });
+  expect(await outside.call('PATCH', `/data/svc_ticket/${ticket}`, { priority: 'high' })).toMatchObject({ ok: true });
   for (const person of [nobody, outside]) expect(await claim(person, ticket)).toMatchObject({ status: 403, code: 'PERMISSION_DENIED' });
   expect((await stored(ticket)).owner_id).toBeNull();
 });

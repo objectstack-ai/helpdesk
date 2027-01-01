@@ -31,11 +31,11 @@ const exportsOf = <M extends object>(barrel: M): M[keyof M][] => Object.values(b
 // (onEnable, functions, the collections) belong here as named exports.
 export default defineStack({
   manifest: {
-    id: 'app.objectstack.helpdesk',
-    namespace: 'hd',
+    id: 'app.objectstack.hotservice',
+    namespace: 'svc',
     version: '0.1.0',
     type: 'app',
-    name: 'Helpdesk',
+    name: 'HotService',
     // Protocol compatibility range: the metadata-protocol major this app is
     // authored against. The runtime checks it before it loads anything, so a
     // runtime outside the range refuses this app at the boundary with the exact
@@ -106,9 +106,9 @@ export default defineStack({
 
   // The accounts that `pnpm dev` creates beside its administrator, to sign in as. The build leaves them out, so nobody else has them.
   demoStaff: [
-    { name: 'Maya Collins', email: 'maya.collins@example.com', position: 'hd_agent' },
-    { name: 'Ben Archer', email: 'ben.archer@example.com', position: 'hd_agent' },
-    { name: 'Ruth Delaney', email: 'ruth.delaney@example.com', position: 'hd_team_lead' },
+    { name: 'Maya Collins', email: 'maya.collins@example.com', position: 'svc_agent' },
+    { name: 'Ben Archer', email: 'ben.archer@example.com', position: 'svc_agent' },
+    { name: 'Ruth Delaney', email: 'ruth.delaney@example.com', position: 'svc_team_lead' },
   ],
 
   // Knowledge sources (src/knowledge/). One needs no entry in `requires`: the

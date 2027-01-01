@@ -9,9 +9,9 @@ let contact: string;
 test.beforeAll(async () => {
   test.setTimeout(180_000);
   app = await startApp('objectstack.config.ts');
-  [agent] = await app.users(1, 'hd_agent');
-  [lead] = await app.users(1, 'hd_team_lead');
-  contact = (await agent.create('hd_contact', { name: 'Clara Whitmore' })).id;
+  [agent] = await app.users(1, 'svc_agent');
+  [lead] = await app.users(1, 'svc_team_lead');
+  contact = (await agent.create('svc_contact', { name: 'Clara Whitmore' })).id;
 });
 test.afterAll(() => app?.stop());
 
@@ -32,8 +32,8 @@ const WALKS = [
   { ...ENGLISH, screen: 'a phone', use: iPhone },
   { ...CHINESE, screen: 'a phone', use: iPhone },
 ];
-const logged = async (subject: string) => (await agent.create('hd_ticket', { subject, description: 'There is no sound.', contact })).id;
-const ticket = async (id: string) => (await agent.call('GET', `/data/hd_ticket/${id}`)).data.record;
+const logged = async (subject: string) => (await agent.create('svc_ticket', { subject, description: 'There is no sound.', contact })).id;
+const ticket = async (id: string) => (await agent.call('GET', `/data/svc_ticket/${id}`)).data.record;
 
 for (const { screen, use, locale, ...words } of WALKS) {
   test.describe(`in ${locale} on ${screen}`, () => {
@@ -49,8 +49,8 @@ for (const { screen, use, locale, ...words } of WALKS) {
     test('an agent closes a ticket as a duplicate and goes on with a follow-up ticket', async ({ page }) => {
       const [first, id] = [await logged(`First ${locale} ${screen}`), await logged(`Again ${locale} ${screen}`)];
       const repeats = await logged(`Repeats ${locale} ${screen}`);
-      expect(await agent.action('hd_ticket', 'hd_close', { close_reason: 'duplicate', duplicate_of: first }, repeats)).toMatchObject({ ok: true });
-      await openAs(page, app, agent, `hd_ticket/record/${id}`);
+      expect(await agent.action('svc_ticket', 'svc_close', { close_reason: 'duplicate', duplicate_of: first }, repeats)).toMatchObject({ ok: true });
+      await openAs(page, app, agent, `svc_ticket/record/${id}`);
       await openMenu(page);
       await item(page, words.close).click();
       const dialog = page.getByRole('dialog', { name: words.close });
@@ -81,14 +81,14 @@ for (const { screen, use, locale, ...words } of WALKS) {
       await next.getByRole('textbox', { name: words.question }).fill('The sound is gone again.');
       await next.getByRole('button', { name: words.create }).click();
       await expect(page.getByRole('heading', { name: new RegExp(`^\\d{6} Next ${locale} ${screen}`) })).toBeVisible();
-      const [made] = (await agent.call('GET', `/data/hd_ticket?previous_ticket=${id}`)).data.records;
+      const [made] = (await agent.call('GET', `/data/svc_ticket?previous_ticket=${id}`)).data.records;
       expect(page.url()).toContain(made.id);
       expect(made).toMatchObject({ contact, status: 'open', owner_id: (await ticket(id)).owner_id });
     });
 
     test('a lead closes a ticket as solved and opens it again', async ({ page }) => {
       const id = await logged(`Opened ${locale} ${screen}`);
-      await openAs(page, app, lead, `hd_ticket/record/${id}`);
+      await openAs(page, app, lead, `svc_ticket/record/${id}`);
       await openMenu(page);
       await item(page, words.close).click();
       await choose(page, words.close, words.solved);
@@ -109,7 +109,7 @@ for (const { screen, use, locale, ...words } of WALKS) {
     if (screen === 'a computer') {
       test('an agent closes several in the list, not as solved and not as duplicates', async ({ page }) => {
         const ids = [await logged(`Spam ${locale} one`), await logged(`Spam ${locale} two`)];
-        await openAs(page, app, agent, 'hd_ticket/view/hd_ticket.unsolved');
+        await openAs(page, app, agent, 'svc_ticket/view/svc_ticket.unsolved');
         const rows = page.getByRole('row', { name: `Spam ${locale}` });
         const close = async (reason: string) => {
           await page.getByRole('button', { name: words.close, exact: true }).click();

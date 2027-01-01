@@ -1,13 +1,13 @@
 # AGENTS.md
 
-Single source of truth for every AI coding agent, and every person, working on **Helpdesk**. Tool-specific files (`CLAUDE.md`,
+Single source of truth for every AI coding agent, and every person, working on **HotService**. Tool-specific files (`CLAUDE.md`,
 `.github/copilot-instructions.md`) only point here and restate nothing. A new working rule is written here first, or in a document that this
 file points to, by a pull request.
 
 Project kind: product
 
-Helpdesk is a support app that a company installs and uses as it is: its customers ask, its support team answers. The app's name is
-Helpdesk, 客服中心 in Chinese. What is built, in which order and what "done" means is [`docs/ROADMAP.md`](docs/ROADMAP.md).
+HotService is a support app that a company installs and uses as it is: its customers ask, its support team answers. The app's name is
+HotService, in Chinese too. What is built, in which order and what "done" means is [`docs/ROADMAP.md`](docs/ROADMAP.md).
 
 **The product owner** is the GitHub account `os-zhuang`. Approval is one of two things: a review that approves, or the merge, by `os-zhuang` on GitHub;
 or the owner's own words, quoted on the card or the pull request with their date and where they were said. ⛔ No other comment, label or summary counts, and neither does a
@@ -19,7 +19,7 @@ session's word that they agreed.
   [objectstack](https://github.com/objectstack-ai/objectstack).
 - **It stands alone.** It brings its own customers and contacts, and needs neither HotERP nor HotCRM nor any other app. ⛔ It reads and writes no
   object of an app outside this repository. The customer portal will be a second app, in a package of its own in this repository, and the packages of
-  Helpdesk may share its objects.
+  HotService may share its objects.
 - **A platform defect or gap is never worked around.** File it at objectstack with the smallest metadata that shows it, one card for each gap.
   Mark the card here `pm:blocked` with a `Blocked-by:` line, and resume when the fix is in the installed version. A fix that is merged and not
   released yet is `pm:on-hold`, as pm-dispatch has it. The place in the code or in a test that waits for it is marked with a comment
@@ -33,7 +33,7 @@ opening a PR or bumping `@objectstack/*`. Its last section names the skill for e
 
 ## Other products, and our licence
 
-Helpdesk is AGPL-3.0-only ([`LICENSE`](LICENSE)), without additional permissions (the product owner, 2027-01-01:
+HotService is AGPL-3.0-only ([`LICENSE`](LICENSE)), without additional permissions (the product owner, 2027-01-01:
 「许可证也按照 hoterp，使用标准许可证，没有例外」, #32), and ObjectStack AI LLC also offers it under a commercial licence. So everything in it has to be our own:
 
 - ⛔ **Nothing is copied, translated or adapted from Frappe Helpdesk or any other support product**: no code, comment, message, test data,
@@ -48,7 +48,7 @@ Helpdesk is AGPL-3.0-only ([`LICENSE`](LICENSE)), without additional permissions
 
 ## Rules that hold everywhere
 
-1. **Names carry `hd_`, and the rest is written out**: `hd_ticket`, `hd_ticket_type`, in source, database, API and docs alike. Platform objects keep `sys_`.
+1. **Names carry `svc_`, and the rest is written out**: `svc_ticket`, `svc_ticket_type`, in source, database, API and docs alike. Platform objects keep `sys_`.
 2. **Metadata reaches the stack through its barrel.** Each `src/<type>/index.ts` exports what its directory holds. A file its barrel does not
    export is not loaded, and `pnpm lint` refuses it.
 3. **An internal note is an object of its own, for which customers have no permission.** ⛔ Never a mark on a reply that only a page looks at.

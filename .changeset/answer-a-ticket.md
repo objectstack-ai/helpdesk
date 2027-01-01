@@ -1,5 +1,5 @@
 ---
-"helpdesk": minor
+"hotservice": minor
 ---
 
 Your support team can write what was said into a ticket: log an answer or a message of the customer, add an internal note, mark the ticket as solved and

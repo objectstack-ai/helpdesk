@@ -12,59 +12,59 @@ let note: string;
 
 beforeAll(async () => {
   app = await startApp('objectstack.config.ts');
-  [agent] = await app.users(1, 'hd_agent');
+  [agent] = await app.users(1, 'svc_agent');
   [nobody] = await app.users(1);
-  contact = (await agent.create('hd_contact', { name: 'Clara Whitmore' })).id;
-  await agent.call('PATCH', `/data/hd_contact/${contact}`, { remarks: 'Moves in May' });
-  await agent.create('sys_comment', { thread_id: `hd_contact:${contact}`, body: 'Calls again on Monday' });
-  ticket = (await agent.create('hd_ticket', { subject: 'No sound', description: 'The headset has no sound.', contact })).id;
-  await agent.call('PATCH', `/data/hd_ticket/${ticket}`, { priority: 'high' });
-  const answered = (await agent.create('hd_ticket', { subject: 'Still no sound', description: 'The headset has no sound.', contact })).id;
-  await agent.action('hd_ticket', 'hd_log_answer', { body: 'Please try another socket.', channel: 'telephone' }, answered);
-  await agent.action('hd_ticket', 'hd_add_note', { body: 'Her headset is four years old.' }, answered);
-  [reply, note] = await Promise.all(['hd_reply', 'hd_note'].map(async (object) => (await agent.call('GET', `/data/${object}`)).data.records[0].id));
-  await agent.call('PATCH', `/data/hd_reply/${reply}`, { channel: 'mail' });
-  await agent.call('PATCH', `/data/hd_note/${note}`, { body: 'Her headset is five years old.' });
+  contact = (await agent.create('svc_contact', { name: 'Clara Whitmore' })).id;
+  await agent.call('PATCH', `/data/svc_contact/${contact}`, { remarks: 'Moves in May' });
+  await agent.create('sys_comment', { thread_id: `svc_contact:${contact}`, body: 'Calls again on Monday' });
+  ticket = (await agent.create('svc_ticket', { subject: 'No sound', description: 'The headset has no sound.', contact })).id;
+  await agent.call('PATCH', `/data/svc_ticket/${ticket}`, { priority: 'high' });
+  const answered = (await agent.create('svc_ticket', { subject: 'Still no sound', description: 'The headset has no sound.', contact })).id;
+  await agent.action('svc_ticket', 'svc_log_answer', { body: 'Please try another socket.', channel: 'telephone' }, answered);
+  await agent.action('svc_ticket', 'svc_add_note', { body: 'Her headset is four years old.' }, answered);
+  [reply, note] = await Promise.all(['svc_reply', 'svc_note'].map(async (object) => (await agent.call('GET', `/data/${object}`)).data.records[0].id));
+  await agent.call('PATCH', `/data/svc_reply/${reply}`, { channel: 'mail' });
+  await agent.call('PATCH', `/data/svc_note/${note}`, { body: 'Her headset is five years old.' });
 });
 afterAll(() => app?.stop());
 
-const about = async (who: User, object: string, on: object = { object_name: 'hd_contact', record_id: contact }) =>
+const about = async (who: User, object: string, on: object = { object_name: 'svc_contact', record_id: contact }) =>
   (await who.call('GET', `/data/${object}?filter=${encodeURIComponent(JSON.stringify(on))}`)).data.records.length;
 
 test('comments and history of a contact are for the team, and an account without a position finds none', async () => {
   expect([await about(agent, 'sys_comment'), await about(agent, 'sys_activity')]).toEqual([1, 2]);
   expect([await about(nobody, 'sys_comment'), await about(nobody, 'sys_activity')]).toEqual([0, 0]);
-  expect(await nobody.call('POST', '/data/sys_comment', { thread_id: `hd_contact:${contact}`, body: 'Hello' })).toMatchObject({ status: 403, code: 'RECORD_NOT_ACCESSIBLE' });
+  expect(await nobody.call('POST', '/data/sys_comment', { thread_id: `svc_contact:${contact}`, body: 'Hello' })).toMatchObject({ status: 403, code: 'RECORD_NOT_ACCESSIBLE' });
 });
 
 test('a ticket has no comments, and its history and files are for the team alone', async () => {
-  for (const who of [agent, nobody]) expect(await who.call('POST', '/data/sys_comment', { thread_id: `hd_ticket:${ticket}`, body: 'Hello' })).toMatchObject({ status: 403 });
+  for (const who of [agent, nobody]) expect(await who.call('POST', '/data/sys_comment', { thread_id: `svc_ticket:${ticket}`, body: 'Hello' })).toMatchObject({ status: 403 });
 
   const attach = async (who: User, parentId = ticket) => {
     const { fileId, uploadUrl, headers } = (await who.call('POST', '/storage/upload/presigned', { filename: 'log.txt', mimeType: 'text/plain', size: 5, scope: 'attachments' })).data;
     expect((await fetch(new URL(uploadUrl, app.origin), { method: 'PUT', headers, body: 'hello' })).ok).toBe(true);
-    return { fileId, answer: await who.call('POST', '/storage/upload/complete', { fileId, attachTo: { parentObject: 'hd_ticket', parentId } }) };
+    return { fileId, answer: await who.call('POST', '/storage/upload/complete', { fileId, attachTo: { parentObject: 'svc_ticket', parentId } }) };
   };
   const { fileId, answer } = await attach(agent);
   expect(answer).toMatchObject({ ok: true });
   expect((await attach(nobody)).answer).toMatchObject({ status: 403 });
 
-  const history = { object_name: 'hd_ticket', record_id: ticket };
-  const files = { parent_object: 'hd_ticket', parent_id: ticket };
+  const history = { object_name: 'svc_ticket', record_id: ticket };
+  const files = { parent_object: 'svc_ticket', parent_id: ticket };
   expect([await about(agent, 'sys_activity', history), await about(agent, 'sys_attachment', files)]).toEqual([2, 1]);
   expect([await about(nobody, 'sys_activity', history), await about(nobody, 'sys_attachment', files)]).toEqual([0, 0]);
   expect((await agent.download(`/api/v1/storage/files/${fileId}`)).status).toBe(200);
   expect((await nobody.download(`/api/v1/storage/files/${fileId}`)).status).toBe(403);
 
   // Files are not locked: the manual says that the team still adds them to a closed ticket, and removes its own.
-  const closed = (await agent.create('hd_ticket', { subject: 'Closed', description: 'The headset has no sound.', contact })).id;
-  await agent.action('hd_ticket', 'hd_close', { close_reason: 'invalid' }, closed);
+  const closed = (await agent.create('svc_ticket', { subject: 'Closed', description: 'The headset has no sound.', contact })).id;
+  await agent.action('svc_ticket', 'svc_close', { close_reason: 'invalid' }, closed);
   expect((await attach(agent, closed)).answer).toMatchObject({ ok: true });
-  const [file] = (await agent.call('GET', `/data/sys_attachment?filter=${encodeURIComponent(JSON.stringify({ parent_object: 'hd_ticket', parent_id: closed }))}`)).data.records;
+  const [file] = (await agent.call('GET', `/data/sys_attachment?filter=${encodeURIComponent(JSON.stringify({ parent_object: 'svc_ticket', parent_id: closed }))}`)).data.records;
   expect(await agent.call('DELETE', `/attachments/${file.id}`)).toMatchObject({ ok: true });
 });
 
-test.each([['hd_reply', () => reply], ['hd_note', () => note]] as const)('the history of %s is for the team alone, and nobody comments on it', async (object, id) => {
+test.each([['svc_reply', () => reply], ['svc_note', () => note]] as const)('the history of %s is for the team alone, and nobody comments on it', async (object, id) => {
   const history = { object_name: object, record_id: id() };
   expect(await about(agent, 'sys_activity', history)).toBeGreaterThan(0);
   expect(await about(nobody, 'sys_activity', history)).toBe(0);
@@ -73,40 +73,40 @@ test.each([['hd_reply', () => reply], ['hd_note', () => note]] as const)('the hi
 
 test('an administrator who takes a position keeps the right to change and delete what others logged, and whole tickets', async () => {
   const { records } = (await app.owner.call('GET', `/data/sys_user?email=${app.owner.email}`)).data;
-  for (const position of ['hd_agent', 'hd_team_lead']) {
+  for (const position of ['svc_agent', 'svc_team_lead']) {
     await app.owner.create('sys_user_position', { user_id: records[0].id, position });
-    const { id } = await agent.create('hd_ticket', { subject: 'Logged by an agent', description: 'The headset has no sound.', contact });
+    const { id } = await agent.create('svc_ticket', { subject: 'Logged by an agent', description: 'The headset has no sound.', contact });
     const logged = async () => {
-      await agent.action('hd_ticket', 'hd_log_answer', { body: 'Please try another socket.', channel: 'telephone' }, id);
-      await agent.action('hd_ticket', 'hd_add_note', { body: 'Her headset is four years old.' }, id);
+      await agent.action('svc_ticket', 'svc_log_answer', { body: 'Please try another socket.', channel: 'telephone' }, id);
+      await agent.action('svc_ticket', 'svc_add_note', { body: 'Her headset is four years old.' }, id);
     };
     await logged();
-    for (const object of ['hd_reply', 'hd_note']) {
+    for (const object of ['svc_reply', 'svc_note']) {
       const [row] = (await agent.call('GET', `/data/${object}?ticket=${id}`)).data.records;
       expect(await app.owner.call('PATCH', `/data/${object}/${row.id}`, { body: 'Without the address' }), position).toMatchObject({ ok: true });
       expect(await app.owner.call('DELETE', `/data/${object}/${row.id}`), position).toMatchObject({ ok: true });
     }
     await logged();
-    expect(await app.owner.call('DELETE', `/data/hd_ticket/${id}`), position).toMatchObject({ ok: true });
+    expect(await app.owner.call('DELETE', `/data/svc_ticket/${id}`), position).toMatchObject({ ok: true });
   }
 });
 
 test('no button of a ticket is a tool of an AI', async () => {
-  const buttons = ['hd_log_answer', 'hd_log_message', 'hd_add_note', 'hd_mark_solved', 'hd_open_again', 'hd_close', 'hd_close_several', 'hd_create_follow_up'];
-  const before = JSON.stringify((await agent.call('GET', `/data/hd_ticket/${ticket}`)).data);
+  const buttons = ['svc_log_answer', 'svc_log_message', 'svc_add_note', 'svc_mark_solved', 'svc_open_again', 'svc_close', 'svc_close_several', 'svc_create_follow_up'];
+  const before = JSON.stringify((await agent.call('GET', `/data/svc_ticket/${ticket}`)).data);
   const offered = JSON.stringify(await agent.tool('list_actions', {}));
   for (const button of buttons) {
     expect(offered).not.toContain(button);
-    await agent.tool('run_action', { actionName: button, objectName: 'hd_ticket', recordId: ticket, params: { body: 'From an AI', channel: 'chat' } });
+    await agent.tool('run_action', { actionName: button, objectName: 'svc_ticket', recordId: ticket, params: { body: 'From an AI', channel: 'chat' } });
   }
-  expect(JSON.stringify((await agent.call('GET', `/data/hd_ticket/${ticket}`)).data)).toBe(before);
+  expect(JSON.stringify((await agent.call('GET', `/data/svc_ticket/${ticket}`)).data)).toBe(before);
 });
 
 const ASKED = [
-  ['hd_contact', () => contact, 'Clara Whitmore'],
-  ['hd_ticket', () => ticket, 'No sound'],
-  ['hd_reply', () => reply, 'another socket'],
-  ['hd_note', () => note, 'five years old'],
+  ['svc_contact', () => contact, 'Clara Whitmore'],
+  ['svc_ticket', () => ticket, 'No sound'],
+  ['svc_reply', () => reply, 'another socket'],
+  ['svc_note', () => note, 'five years old'],
 ] as const;
 test.each(ASKED)('an AI that asks for %s as an account without a position finds nothing', async (objectName, recordId, words) => {
   const asks = async (who: User, tool: string, args: object) => JSON.stringify(await who.tool(tool, { objectName, ...args }));

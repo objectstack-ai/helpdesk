@@ -5,7 +5,7 @@ export const ReplyViews = defineView({
   list: {
     label: 'All Replies',
     type: 'grid',
-    data: { provider: 'object', object: 'hd_reply' },
+    data: { provider: 'object', object: 'svc_reply' },
     columns: [{ field: 'body', link: true }, { field: 'direction' }, { field: 'channel' }, { field: 'happened_at' }, { field: 'created_by' }, { field: 'ticket' }],
     sort: [{ field: 'happened_at', order: 'desc' }],
   },

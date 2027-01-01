@@ -10,10 +10,10 @@ import { ONLY_LEAD_CLOSES_AS_SOLVED, TICKET_CLOSED } from '../messages.js';
  * ticket, and its own dialog says which ones were closed and why the others were not.
  */
 export const CloseSeveral = defineAction({
-  name: 'hd_close_several',
+  name: 'svc_close_several',
   label: 'Close',
   icon: 'archive',
-  objectName: 'hd_ticket',
+  objectName: 'svc_ticket',
   locations: ['selection'],
   execution: 'perRecord',
   visible: P`record.status != 'closed'`,
@@ -21,7 +21,7 @@ export const CloseSeveral = defineAction({
   params: [{ field: 'close_reason', required: true, options: [{ value: 'solved', label: 'Solved' }, { value: 'invalid', label: 'Invalid' }] }],
   refusals: { TICKET_CLOSED, ONLY_LEAD_CLOSES_AS_SOLVED },
   handler: closeOneOfSeveral,
-  requiredPermissions: ['hd_work_on_tickets'],
+  requiredPermissions: ['svc_work_on_tickets'],
   capabilities: ['api.read', 'api.write', 'api.transaction'],
   timeoutMs: 10_000,
   refreshAfter: true,

@@ -3,7 +3,7 @@ import { ObjectSchema } from '@objectstack/spec/data';
 
 /** What only the support team may read. ⛔ Never a mark on a reply: whoever has no right on this object finds no note anywhere. */
 export const Note = ObjectSchema.create({
-  name: 'hd_note',
+  name: 'svc_note',
   label: 'Internal Note',
   pluralLabel: 'Internal Notes',
   description: 'What only the support team may read on a ticket.',
@@ -19,7 +19,7 @@ export const Note = ObjectSchema.create({
   highlightFields: ['body', 'created_by', 'created_at'],
   searchableFields: ['body'],
   fields: {
-    ticket: { type: 'master_detail', label: 'Ticket', reference: 'hd_ticket', required: true, readonlyWhen: P`true`, deleteBehavior: 'cascade' },
+    ticket: { type: 'master_detail', label: 'Ticket', reference: 'svc_ticket', required: true, readonlyWhen: P`true`, deleteBehavior: 'cascade' },
     body: { type: 'textarea', label: 'Text', required: true },
   },
 });

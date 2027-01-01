@@ -1,6 +1,6 @@
 import { defineView } from '@objectstack/spec';
 
-const data = { provider: 'object' as const, object: 'hd_ticket' };
+const data = { provider: 'object' as const, object: 'svc_ticket' };
 // The columns fit a screen of 1280 beside the menu, without scrolling sideways. In English the line of calculations below the list makes none narrower than
 // 127, so a list that shows the owner hides the company: the contact stands for it.
 const columns = (subject: number, ...others: (string | { field: string; width: number })[]) => [

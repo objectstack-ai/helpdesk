@@ -10,15 +10,15 @@ This is the source for the cards of the phase. Where a card and this page differ
 
 | Object | Holds |
 |---|---|
-| `hd_ticket` | one question of a customer, from the asking to the solution |
-| `hd_reply` | what the customer said and what we answered, and by which way |
-| `hd_note` | what only the team may read |
-| `hd_ticket_type` | fault, question, refund and so on; an administrator adds more |
-| `hd_customer` | a company: name, remarks, active |
-| `hd_contact` | a person who asks: name, company (may be empty), telephone, chat account, mail address, remarks, active. No sign-in |
-| `hd_article_category` | name, description, sort order |
-| `hd_article` | an answer for the team and for AI |
-| `hd_canned_reply` | a ready text for an answer: name, body, active |
+| `svc_ticket` | one question of a customer, from the asking to the solution |
+| `svc_reply` | what the customer said and what we answered, and by which way |
+| `svc_note` | what only the team may read |
+| `svc_ticket_type` | fault, question, refund and so on; an administrator adds more |
+| `svc_customer` | a company: name, remarks, active |
+| `svc_contact` | a person who asks: name, company (may be empty), telephone, chat account, mail address, remarks, active. No sign-in |
+| `svc_article_category` | name, description, sort order |
+| `svc_article` | an answer for the team and for AI |
+| `svc_canned_reply` | a ready text for an answer: name, body, active |
 
 People, notices, files and the history of changes are the platform's. **Teams are the platform's ownership queues with its assignment rules.**
 ⛔ No team object of our own.
@@ -39,9 +39,9 @@ People, notices, files and the history of changes are the platform's. **Teams ar
 | `previous_ticket` | on a follow-up ticket, the closed one before it |
 | `submitted_name`, `submitted_company`, `submitted_contact` | what the sender of the form typed. Unverified, and never matched by itself |
 
-`hd_reply`: ticket, `direction` (customer, team), `channel`, `body`, `happened_at`, `still_ours` (an answer after which we still have work to do). `hd_note`: ticket, `body`. Both keep their author.
+`svc_reply`: ticket, `direction` (customer, team), `channel`, `body`, `happened_at`, `still_ours` (an answer after which we still have work to do). `svc_note`: ticket, `body`. Both keep their author.
 
-`hd_article`: `title`, `body` (Markdown), `category`, `status` (draft, published, withdrawn), `audience` (everybody, customers, team), `product`,
+`svc_article`: `title`, `body` (Markdown), `category`, `status` (draft, published, withdrawn), `audience` (everybody, customers, team), `product`,
 `version`, `published_at`. In phase 1 only the team reads articles; the audience takes effect with the portal.
 
 ## States of a ticket
@@ -174,25 +174,25 @@ otherwise says so before it goes on.
 1. **Rights on the ticket** (ran)**:** `sharingModel: 'public_read_write'` and object permissions by position; only the lead's set has `allowTransfer`, which
    brings the platform's *Change the owner*. It is offered on a closed ticket too: a test asserts that the lock refuses it. Whether it offers a queue was not tried.
    ⛔ No sharing rule that gives edit rights and no `modifyAllRecords` for the team: people outside the queue could then claim.
-2. **The lock** (ran)**:** `closedStates` on `hd_ticket`. `hd_reply.ticket` and `hd_note.ticket` are `master_detail`, or the lock does not reach them. The
+2. **The lock** (ran)**:** `closedStates` on `svc_ticket`. `svc_reply.ticket` and `svc_note.ticket` are `master_detail`, or the lock does not reach them. The
    options of `status` are written in the field. Files are not locked by it.
 3. **A button runs with system rights, so the lock does not stop it** (ran: one wrote an answer onto a closed ticket)**.** What an answer or a message does to the ticket is in one
-   hook on the insert of `hd_reply`: it refuses a closed ticket, and sets the status and the first answer time. It is declared `runAs: 'system'`, or the platform
+   hook on the insert of `svc_reply`: it refuses a closed ticket, and sets the status and the first answer time. It is declared `runAs: 'system'`, or the platform
    drops its write to these read-only fields when the writer is not the system. So the portal and mail get the same
    rules later. Every button checks the status, and who presses it, by itself.
 4. **`status` and the times are `readonly: true`** (ran)**.** The platform drops such a value from a direct write without an error, so a test asserts that the
-   value did not change. **`stageField: false`** on `hd_ticket` and `hd_article`: without the key the page takes a field named `status` as the stage and
+   value did not change. **`stageField: false`** on `svc_ticket` and `svc_article`: without the key the page takes a field named `status` as the stage and
    offers a menu for it.
-5. **Nobody in the team has the right to create `hd_reply` or `hd_note` directly.** Otherwise the standard *New* appears beside the buttons. The three
+5. **Nobody in the team has the right to create `svc_reply` or `svc_note` directly.** Otherwise the standard *New* appears beside the buttons. The three
    buttons create them, and the author is the person who pressed.
-6. **"Only their own" is a row policy, not a hook** (ran)**:** on update and on delete of `hd_reply` and `hd_note`, `created_by` is the person, in the sets of agent and
+6. **"Only their own" is a row policy, not a hook** (ran)**:** on update and on delete of `svc_reply` and `svc_note`, `created_by` is the person, in the sets of agent and
    lead. Both objects are `controlled_by_parent`. A hook cannot tell who is an administrator.
-7. **"Agents edit only drafts" is a row policy too:** `hd_article.status` and `published_at` are `readonly: true` and written by *Publish* and *Withdraw*. The
-   agent's set has a policy on update of `hd_article` that checks for a draft; under `public_read_write` it has to be a `check`, a `using` does not narrow.
-8. **The comments of the platform are off** on `hd_ticket`, `hd_reply`, `hd_note` and `hd_article` (`enable: { feeds: false }`; ran: with them on, somebody without any right on
+7. **"Agents edit only drafts" is a row policy too:** `svc_article.status` and `published_at` are `readonly: true` and written by *Publish* and *Withdraw*. The
+   agent's set has a policy on update of `svc_article` that checks for a draft; under `public_read_write` it has to be a `check`, a `using` does not narrow.
+8. **The comments of the platform are off** on `svc_ticket`, `svc_reply`, `svc_note` and `svc_article` (`enable: { feeds: false }`; ran: with them on, somebody without any right on
    notes read them, also on a closed ticket). The history of changes shows old and new values; phase 2 tests what a customer finds there.
 9. **The default queue names positions,** the only member a package can declare (ran).
-10. **The default permission set gives no right on any `hd_` object.** Otherwise an account without a position finds something.
+10. **The default permission set gives no right on any `svc_` object.** Otherwise an account without a position finds something.
 11. **The form is shipped without `sharing`** (ran)**.** One shipped with an address and `enabled: false` stays closed whatever an administrator saves. An action of
     `type: 'form'` opens the same form for the team, so that the build does not report a form nobody uses. The source of such a ticket is set by a hook that knows a visitor
     (`ctx.session.principalKind`).

@@ -10,10 +10,10 @@ let company: string;
 test.beforeAll(async () => {
   test.setTimeout(180_000);
   app = await startApp('objectstack.config.ts');
-  [agent, colleague] = await app.users(2, 'hd_agent');
-  [lead] = await app.users(1, 'hd_team_lead');
-  company = (await agent.create('hd_customer', { name: 'Birchwood Trading' })).id;
-  await agent.create('hd_contact', { name: 'Clara Whitmore', customer: company, phone: '+12025550112' });
+  [agent, colleague] = await app.users(2, 'svc_agent');
+  [lead] = await app.users(1, 'svc_team_lead');
+  company = (await agent.create('svc_customer', { name: 'Birchwood Trading' })).id;
+  await agent.create('svc_contact', { name: 'Clara Whitmore', customer: company, phone: '+12025550112' });
 });
 test.afterAll(() => app?.stop());
 
@@ -38,10 +38,10 @@ const WALKS = [
   { ...ENGLISH, screen: 'a phone', use: iPhone, person: 'Owen Tate' },
   { ...CHINESE, screen: 'a phone', use: iPhone, person: '周明' },
 ];
-const PAGE = '_console/apps/app.objectstack.helpdesk/hd_ticket';
-const ticketAbout = async (subject: string) => (await agent.call('GET', `/data/hd_ticket?search=${encodeURIComponent(subject)}&expand=contact,customer`)).data.records[0];
-const clara = async () => (await agent.call('GET', '/data/hd_contact?search=Clara')).data.records[0].id as string;
-const logged = async (who: User, subject: string) => (await who.create('hd_ticket', { subject, description: 'There is no sound.', contact: await clara() })).id;
+const PAGE = '_console/apps/app.objectstack.hotservice/svc_ticket';
+const ticketAbout = async (subject: string) => (await agent.call('GET', `/data/svc_ticket?search=${encodeURIComponent(subject)}&expand=contact,customer`)).data.records[0];
+const clara = async () => (await agent.call('GET', '/data/svc_contact?search=Clara')).data.records[0].id as string;
+const logged = async (who: User, subject: string) => (await who.create('svc_ticket', { subject, description: 'There is no sound.', contact: await clara() })).id;
 
 /** The three dots of the ticket. Each line of a list on its page has some too. */
 const moreOf = (page: Page, name: RegExp) => page.getByRole('main').getByRole('button', { name }).and(page.locator(':not([data-testid=row-action-trigger])')).last();
@@ -60,7 +60,7 @@ for (const { screen, use, locale, person, ...words } of WALKS) {
 
     test('an agent logs a call of a known customer: new, who and what, create', async ({ page }) => {
       const subject = `Known ${locale} ${screen}`;
-      await openAs(page, app, agent, 'hd_ticket');
+      await openAs(page, app, agent, 'svc_ticket');
       const form = await newTicket(page);
       await page.getByPlaceholder(/^(Search|搜索)/).last().fill('0112'); // the end of the number that calls
       await page.getByRole('option', { name: 'Clara Whitmore' }).click();
@@ -79,7 +79,7 @@ for (const { screen, use, locale, person, ...words } of WALKS) {
     });
 
     test('an agent adds a caller who is not known yet without leaving the ticket', async ({ page }) => {
-      await openAs(page, app, agent, 'hd_ticket');
+      await openAs(page, app, agent, 'svc_ticket');
       const form = await newTicket(page);
       await page.getByPlaceholder(/^(Search|搜索)/).last().fill(person);
       await page.getByRole('button', { name: words.createNew }).last().click();
@@ -98,9 +98,9 @@ for (const { screen, use, locale, person, ...words } of WALKS) {
     test('an agent claims a ticket from the list and puts it back', async ({ page }) => {
       const subject = `Waits ${locale} ${screen}`;
       const id = await logged(colleague, subject);
-      await colleague.action('hd_ticket', 'hd_put_back', {}, id);
+      await colleague.action('svc_ticket', 'svc_put_back', {}, id);
 
-      await openAs(page, app, agent, 'hd_ticket/view/hd_ticket.to_claim');
+      await openAs(page, app, agent, 'svc_ticket/view/svc_ticket.to_claim');
       await (onPhone ? page.getByText(subject).first() : page.getByRole('row', { name: subject }).getByText(/^\d{6}$/)).click();
       await page.getByRole('button', { name: words.claim, exact: true }).click();
       await expect.poll(async () => (await ticketAbout(subject)).owner_id).toBeTruthy();
@@ -110,13 +110,13 @@ for (const { screen, use, locale, person, ...words } of WALKS) {
       await expect(page.getByText(words.changeOwner)).toBeHidden(); // that is for a lead
       await page.getByText(words.putBack).click();
       await expect(page.getByText(words.waits)).toBeVisible();
-      expect(await ticketAbout(subject)).toMatchObject({ owner_id: null, queue: 'hd_support' });
+      expect(await ticketAbout(subject)).toMatchObject({ owner_id: null, queue: 'svc_support' });
     });
 
     test('an agent takes a ticket from the list to solved without opening another page', async ({ page }) => {
       const subject = `Solved ${locale} ${screen}`;
       const id = await logged(colleague, subject);
-      await colleague.action('hd_ticket', 'hd_put_back', {}, id);
+      await colleague.action('svc_ticket', 'svc_put_back', {}, id);
       const button = (name: string) => page.getByRole('button', { name, exact: true });
       const status = async () => (await ticketAbout(subject)).status;
       /** What the app says after each button lies over the buttons of a narrow page, and stays while the mouse is on it. So it is closed, as a person would. */
@@ -139,7 +139,7 @@ for (const { screen, use, locale, person, ...words } of WALKS) {
         await closeMessage();
       };
 
-      await openAs(page, app, agent, 'hd_ticket/view/hd_ticket.to_claim');
+      await openAs(page, app, agent, 'svc_ticket/view/svc_ticket.to_claim');
       await (onPhone ? page.getByText(subject).first() : page.getByRole('row', { name: subject }).getByText(/^\d{6}$/)).click();
       await expect(button(words.claim)).toBeVisible();
       const pages = page.context().pages().length;
@@ -181,14 +181,14 @@ for (const { screen, use, locale, person, ...words } of WALKS) {
       await expect(button(words.solve)).toBeHidden();
       expect(page.context().pages()).toHaveLength(pages);
       expect(page.url().split('?')[0]).toBe(address.split('?')[0]);
-      const { records } = (await agent.call('GET', `/data/hd_reply?ticket=${id}&sort=happened_at`)).data;
+      const { records } = (await agent.call('GET', `/data/svc_reply?ticket=${id}&sort=happened_at`)).data;
       expect(records.map(({ direction, channel }: Record<string, string>) => [direction, channel])).toEqual([['team', 'telephone'], ['customer', 'chat'], ['team', 'telephone']]);
     });
 
     test('a lead takes a ticket from an agent and gives it to the queue', async ({ page }) => {
       const subject = `Given ${locale} ${screen}`;
       const id = await logged(colleague, subject);
-      await openAs(page, app, lead, `hd_ticket/record/${id}`);
+      await openAs(page, app, lead, `svc_ticket/record/${id}`);
       await page.getByRole('main').getByRole('button', { name: words.more }).last().click();
       await page.getByText(words.changeOwner).first().click();
       const dialog = page.getByRole('dialog', { name: words.changeOwner });
@@ -196,8 +196,8 @@ for (const { screen, use, locale, person, ...words } of WALKS) {
       await dialog.getByText(words.support).click();
       await dialog.getByRole('button', { name: words.changeOwner }).click();
       await expect(dialog).toBeHidden();
-      expect(await ticketAbout(subject)).toMatchObject({ owner_id: null, queue: 'hd_support' });
-      await page.goto(`${app.origin}/${PAGE}/view/hd_ticket.to_claim`);
+      expect(await ticketAbout(subject)).toMatchObject({ owner_id: null, queue: 'svc_support' });
+      await page.goto(`${app.origin}/${PAGE}/view/svc_ticket.to_claim`);
       await expect(page.getByText(subject).first()).toBeVisible();
     });
   });
@@ -234,13 +234,13 @@ test('each list shows what its name says, in its order', async ({ page }) => {
     const at = `now() - interval '${age} hours'`;
     // The buttons note the moment itself, and the order needs older ones.
     await app.database.query(
-      `update hd_ticket set status = '${status}', owner_id = ${owner ? `'${owners[owner]}'` : 'null'}, priority = '${priority}', created_at = ${at}` +
+      `update svc_ticket set status = '${status}', owner_id = ${owner ? `'${owners[owner]}'` : 'null'}, priority = '${priority}', created_at = ${at}` +
         `${status === 'solved' ? `, solved_at = ${at}` : ''}${status === 'closed' ? `, closed_at = ${at}, close_reason = 'solved'` : ''} where id = '${id}'`,
     );
   }
-  await openAs(page, app, agent, 'hd_ticket');
+  await openAs(page, app, agent, 'svc_ticket');
   for (const [list, expected] of Object.entries(LISTS)) {
-    await page.goto(`${app.origin}/${PAGE}/view/hd_ticket.${list}`);
+    await page.goto(`${app.origin}/${PAGE}/view/svc_ticket.${list}`);
     // The tickets of the other tests stand between them.
     const shown = async () => (await page.getByRole('row').allInnerTexts()).flatMap((text) => text.match(/Row ([^.]+)\./)?.[1] ?? []);
     await expect.poll(shown, { message: list }).toEqual(expected);
@@ -248,16 +248,16 @@ test('each list shows what its name says, in its order', async ({ page }) => {
 });
 
 test('a form that changes the contact sends the contact alone, and the company follows', async ({ page }) => {
-  const other = await agent.create('hd_customer', { name: 'Farhill Logistics' });
-  await agent.create('hd_contact', { name: 'Priya Raman', customer: other.id });
+  const other = await agent.create('svc_customer', { name: 'Farhill Logistics' });
+  await agent.create('svc_contact', { name: 'Priya Raman', customer: other.id });
   const id = await logged(agent, 'Asks for a colleague');
-  await openAs(page, app, agent, `hd_ticket/record/${id}`);
+  await openAs(page, app, agent, `svc_ticket/record/${id}`);
   await page.getByRole('main').getByRole('button', { name: 'Edit', exact: true }).click();
   const form = page.getByRole('dialog', { name: 'Edit Ticket' });
   await form.getByRole('button', { name: 'Contact', exact: true }).click();
   await page.getByPlaceholder(/^Search/).last().fill('Priya');
   await page.getByRole('option', { name: 'Priya Raman' }).click();
-  const sent = page.waitForRequest((request) => request.method() === 'PATCH' && request.url().includes('/hd_ticket/'));
+  const sent = page.waitForRequest((request) => request.method() === 'PATCH' && request.url().includes('/svc_ticket/'));
   await form.getByRole('button', { name: /^Update/ }).click();
   expect(Object.keys((await sent).postDataJSON())).toEqual(['contact']);
   await expect(form).toBeHidden();
@@ -280,10 +280,10 @@ const offered = async (page: Page, id: string) => {
 test('the page of a ticket offers the buttons that work on it, and none to an administrator without a position', async ({ page, browser }) => {
   const ids: Record<string, string> = {};
   for (const status of ['nobody', 'open', 'waiting', 'solved', 'closed']) ids[status] = await logged(agent, `Offers, ${status}`);
-  await agent.action('hd_ticket', 'hd_put_back', {}, ids.nobody);
-  await agent.action('hd_ticket', 'hd_log_answer', { body: 'Please try another socket.', channel: 'telephone' }, ids.waiting);
-  await agent.action('hd_ticket', 'hd_mark_solved', {}, ids.solved);
-  await agent.action('hd_ticket', 'hd_close', { close_reason: 'invalid' }, ids.closed);
+  await agent.action('svc_ticket', 'svc_put_back', {}, ids.nobody);
+  await agent.action('svc_ticket', 'svc_log_answer', { body: 'Please try another socket.', channel: 'telephone' }, ids.waiting);
+  await agent.action('svc_ticket', 'svc_mark_solved', {}, ids.solved);
+  await agent.action('svc_ticket', 'svc_close', { close_reason: 'invalid' }, ids.closed);
 
   await openAs(page, app, agent);
   const inWork = ['Log an Answer', 'Add a Note', 'Mark as Solved', 'Log a Message of the Customer', 'Put Back into the Queue', 'Close'];

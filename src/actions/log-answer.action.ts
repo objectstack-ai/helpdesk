@@ -5,25 +5,25 @@ import { NOBODY_HAS_TICKET, TICKET_CLOSED } from '../messages.js';
 
 /** The ticket waits for the customer then, or stays open with *still ours to do*. Whoever has the ticket keeps it. */
 export const LogAnswer = defineAction({
-  name: 'hd_log_answer',
+  name: 'svc_log_answer',
   label: 'Log an Answer',
   icon: 'reply',
-  objectName: 'hd_ticket',
+  objectName: 'svc_ticket',
   locations: ['record_page'],
   // The platform's *Claim* has 95 and its *Edit* 100. Three buttons of ours are in view, from 96 on.
   order: 96,
   visible: P`record.status != 'closed' && record.owner_id != null`,
   type: 'script',
   params: [
-    { field: 'body', objectOverride: 'hd_reply', required: true },
-    { field: 'channel', objectOverride: 'hd_reply', required: true },
+    { field: 'body', objectOverride: 'svc_reply', required: true },
+    { field: 'channel', objectOverride: 'svc_reply', required: true },
     { name: 'still_ours', type: 'boolean', label: 'Still ours to do', helpText: 'The ticket stays open instead of waiting for the customer.' },
   ],
   submitText: 'Log the Answer',
   successMessage: 'The answer is logged.',
   refusals: { TICKET_CLOSED, NOBODY_HAS_TICKET },
   handler: logAnswer,
-  requiredPermissions: ['hd_work_on_tickets'],
+  requiredPermissions: ['svc_work_on_tickets'],
   capabilities: ['api.read', 'api.write', 'api.transaction'],
   timeoutMs: 10_000,
   refreshAfter: true,
