@@ -55,14 +55,14 @@ export const zhHans: TranslationData = {
       },
       _views: {
         default: { label: '我的' },
-        to_claim: { label: '待领取' },
+        to_claim: { label: '待认领' },
         unsolved: { label: '全部未解决' },
         waiting: { label: '等客户回复' },
         solved: { label: '已解决' },
         closed: { label: '已关闭' },
       },
       _actions: {
-        hd_put_back: { label: '放回队列', successMessage: '这张工单现在没有负责人，等待领取。' },
+        hd_put_back: { label: '放回队列', successMessage: '这张工单现在没有负责人，等待认领。' },
       },
     },
     hd_customer: {
@@ -105,7 +105,7 @@ export const zhHans: TranslationData = {
   },
   permissions: {
     hd_everybody: { label: '所有人', description: '不给任何权限。在客服团队工作的人另外获得“客服”或“组长”岗位。' },
-    hd_agent: { label: '客服', description: '登记、领取和编辑工单，维护客户公司和联系人，查看工单类型。' },
+    hd_agent: { label: '客服', description: '登记、认领和编辑工单，维护客户公司和联系人，查看工单类型。' },
     hd_team_lead: { label: '组长', description: '能做客服能做的事，还能把工单转给别人或其他队列。' },
   },
   positions: {
@@ -113,7 +113,7 @@ export const zhHans: TranslationData = {
     hd_team_lead: { label: '组长', description: '答复客户，并管理团队的工作。' },
   },
   queues: {
-    hd_support: { label: '客服团队', description: '所有客服和组长。没有负责人的工单在这里等待领取。' },
+    hd_support: { label: '客服团队', description: '所有客服和组长。没有负责人的工单在这里等待认领。' },
   },
   hooks: {
     hd_ticket_create: { refusals: { COMPANY_NOT_OF_CONTACT: { message: '这不是联系人所属的公司。请清空客户公司，它会随联系人自动填写。' } } },

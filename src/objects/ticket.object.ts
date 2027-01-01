@@ -27,11 +27,15 @@ export const Ticket = ObjectSchema.create({
   fieldGroups: [
     { key: 'question', label: 'Question', fields: ['status', 'contact', 'customer', 'subject', 'description'] },
     { key: 'handling', label: 'Handling', fields: ['owner_id', 'priority', 'ticket_type', 'source'] },
-    { key: 'sender', label: 'From the Web Form, Not Verified', fields: ['submitted_name', 'submitted_company', 'submitted_contact'] },
+    {
+      key: 'sender', label: 'From the Web Form, Not Verified',
+      fields: ['submitted_name', 'submitted_company', 'submitted_contact'],
+      visibleWhen: P`has(record.submitted_name) && !isBlank(record.submitted_name)`,
+    },
     {
       key: 'course',
       label: 'Course',
-      fields: ['ticket_number', 'first_replied_at', 'solved_at', 'closed_at', 'close_reason', 'duplicate_of', 'previous_ticket'],
+      fields: ['ticket_number', 'display_title', 'first_replied_at', 'solved_at', 'closed_at', 'close_reason', 'duplicate_of', 'previous_ticket'],
     },
   ],
   fields: {
