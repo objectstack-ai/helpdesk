@@ -1,6 +1,6 @@
 ---
 title: Tickets
-description: How to log a call, claim a ticket, answer and solve it, and find one again.
+description: How to log a call, claim a ticket, answer, solve and close it, and find one again.
 order: 2
 ---
 
@@ -39,7 +39,7 @@ Answer the customer first, by telephone, chat, mail or at the door. Then write i
 | **Log an Answer** | You answered the customer. | waits for the customer |
 | **Log a Message of the Customer**, under the three dots | The customer called back or wrote again. | is open |
 | **Add a Note** | Something for the team only. | stays as it is |
-| **Mark as Solved** | The question is done. | is solved |
+| **Mark as Solved** | The question is done. The customer may still come back to it. | is solved |
 | **Open Again**, under the three dots of a solved ticket | It is not done after all. | is open |
 
 - Choose the **Way**: telephone, chat, mail or visit. The app notes the time.
@@ -53,6 +53,32 @@ them.
 
 Something wrong in your reply or note? Change its text or its way, or delete it. You can only do this with your own, and only until the ticket is closed.
 It changes nothing about where the ticket stands: when a reply was logged by mistake, set that right with one of the buttons.
+
+## Close a Ticket
+
+Close a ticket when nobody has to do anything about it any more. Nothing closes by itself. Choose **Close** under the three dots, and then the reason:
+
+| Reason | When | Who |
+|---|---|---|
+| **Solved** | The question is done for good. | only a team lead |
+| **Duplicate** | Another ticket asks the same. Choose that one in **Duplicate Of**. | agent and team lead |
+| **Invalid** | Spam, or not a question for the team. | agent and team lead |
+
+- You can close any ticket that is not closed yet, also one of a colleague or one that nobody has.
+- Leave **Duplicate Of** empty for the other two reasons. A ticket that is itself closed as a duplicate cannot be chosen there: choose the one that it
+  repeats.
+- To close several at once, tick them in a list and press **Close** above it, then **Next** and **Run**. The app says for each ticket whether it was closed.
+  Duplicates are closed one by one. On a phone a list has no boxes to tick: close one ticket at a time there.
+
+**A closed ticket is locked.** Nobody changes or deletes it, its replies or its notes, and nobody adds any. Files are not locked: they can still be added and
+removed.
+
+**The customer asks again?** Open the closed ticket, choose **Create a Follow-Up Ticket** under the three dots, and enter the subject and the question. The
+new ticket is yours. It has the contact of the closed one, with the company that the contact belongs to now, and names the closed one as its previous
+ticket. When the closed ticket has no contact, log a new ticket instead.
+
+**Closed by mistake?** A team lead chooses **Open Again** under the three dots. The ticket is open then, and its solved time, its closing time and the reason
+are empty. They can still be read under **Activity**.
 
 ## Give a Ticket to Somebody Else
 
@@ -77,7 +103,7 @@ subject or the question. All tickets of a company or a contact are on its page.
 ## What You Cannot Change
 
 - **Status, times and the reason for closing** are written by the app.
-- **A closed ticket** is changed by nobody, and takes no reply and no note.
+- **A closed ticket** is changed by nobody, and takes no reply and no note. Only a team lead can open it again.
 - **Who a reply is from, and its time**, are written when you log it.
 - **The company** is always that of the contact. When you choose another contact, it changes as soon as you save.
 - **What the sender of the web form entered** about themselves is under **From the Web Form, Not Verified**. Nobody checked it. Find the contact yourself,

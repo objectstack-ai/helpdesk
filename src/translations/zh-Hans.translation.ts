@@ -2,7 +2,6 @@ import type { TranslationData } from '@objectstack/spec/system';
 
 const TICKET_CLOSED = '工单已关闭，不能再做任何改动。';
 const NOBODY_HAS_TICKET = '工单还没有负责人，请先认领。';
-const CLOSING = '工单关闭后不能再做任何改动。只有组长能以“已解决”关闭工单，或重新打开已关闭的工单。';
 const ONLY_LEAD_CLOSES_AS_SOLVED = '只有组长能以“已解决”关闭工单。';
 
 /**
@@ -105,7 +104,7 @@ export const zhHans: TranslationData = {
         },
         hd_close: {
           label: '关闭',
-          description: CLOSING,
+          description: '工单关闭后不能再做任何改动。只有组长能以“已解决”关闭工单，或重新打开已关闭的工单。',
           params: { duplicate_of: { helpText: '仅在原因为“重复”时选择：这张工单与哪一张重复。' } },
           submitText: '关闭工单',
           successMessage: '工单已关闭。',
@@ -114,14 +113,12 @@ export const zhHans: TranslationData = {
             ONLY_LEAD_CLOSES_AS_SOLVED: { message: ONLY_LEAD_CLOSES_AS_SOLVED },
             DUPLICATE_NEEDS_TICKET: { message: '原因为“重复”时，请选择与哪张工单重复；其他原因请留空。' },
             DUPLICATE_OF_ITSELF: { message: '工单不能与自己重复，请选择另一张。' },
+            DUPLICATE_OF_DUPLICATE: { message: '“重复于”中的工单本身已作为重复工单关闭，请选择它所重复的那张工单。' },
           },
         },
         hd_close_several: {
           label: '关闭',
-          description: CLOSING,
           params: { close_reason: { options: { solved: '已解决', invalid: '无效' } } },
-          submitText: '关闭工单',
-          successMessage: '工单已关闭。',
           refusals: { TICKET_CLOSED: { message: TICKET_CLOSED }, ONLY_LEAD_CLOSES_AS_SOLVED: { message: ONLY_LEAD_CLOSES_AS_SOLVED } },
         },
         hd_create_follow_up: {

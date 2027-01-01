@@ -40,10 +40,10 @@ test('comments and history of a contact are for the team, and an account without
 test('a ticket has no comments, and its history and files are for the team alone', async () => {
   for (const who of [agent, nobody]) expect(await who.call('POST', '/data/sys_comment', { thread_id: `hd_ticket:${ticket}`, body: 'Hello' })).toMatchObject({ status: 403 });
 
-  const attach = async (who: User) => {
+  const attach = async (who: User, parentId = ticket) => {
     const { fileId, uploadUrl, headers } = (await who.call('POST', '/storage/upload/presigned', { filename: 'log.txt', mimeType: 'text/plain', size: 5, scope: 'attachments' })).data;
     expect((await fetch(new URL(uploadUrl, app.origin), { method: 'PUT', headers, body: 'hello' })).ok).toBe(true);
-    return { fileId, answer: await who.call('POST', '/storage/upload/complete', { fileId, attachTo: { parentObject: 'hd_ticket', parentId: ticket } }) };
+    return { fileId, answer: await who.call('POST', '/storage/upload/complete', { fileId, attachTo: { parentObject: 'hd_ticket', parentId } }) };
   };
   const { fileId, answer } = await attach(agent);
   expect(answer).toMatchObject({ ok: true });
@@ -55,6 +55,13 @@ test('a ticket has no comments, and its history and files are for the team alone
   expect([await about(nobody, 'sys_activity', history), await about(nobody, 'sys_attachment', files)]).toEqual([0, 0]);
   expect((await agent.download(`/api/v1/storage/files/${fileId}`)).status).toBe(200);
   expect((await nobody.download(`/api/v1/storage/files/${fileId}`)).status).toBe(403);
+
+  // Files are not locked: the manual says that they can be added to a closed ticket, and removed from it.
+  const closed = (await agent.create('hd_ticket', { subject: 'Closed', description: 'The headset has no sound.', contact })).id;
+  await agent.action('hd_ticket', 'hd_close', { close_reason: 'invalid' }, closed);
+  expect((await attach(agent, closed)).answer).toMatchObject({ ok: true });
+  const [file] = (await agent.call('GET', `/data/sys_attachment?filter=${encodeURIComponent(JSON.stringify({ parent_object: 'hd_ticket', parent_id: closed }))}`)).data.records;
+  expect(await agent.call('DELETE', `/data/sys_attachment/${file.id}`)).toMatchObject({ ok: true });
 });
 
 test.each([['hd_reply', () => reply], ['hd_note', () => note]] as const)('the history of %s is for the team alone, and nobody comments on it', async (object, id) => {
@@ -85,7 +92,7 @@ test('an administrator who takes a position keeps the right to change and delete
 });
 
 test('no button of a ticket is a tool of an AI', async () => {
-  const buttons = ['hd_log_answer', 'hd_log_message', 'hd_add_note', 'hd_mark_solved', 'hd_open_again'];
+  const buttons = ['hd_log_answer', 'hd_log_message', 'hd_add_note', 'hd_mark_solved', 'hd_open_again', 'hd_close', 'hd_close_several', 'hd_create_follow_up'];
   const before = JSON.stringify((await agent.call('GET', `/data/hd_ticket/${ticket}`)).data);
   const offered = JSON.stringify(await agent.tool('list_actions', {}));
   for (const button of buttons) {

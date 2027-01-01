@@ -10,6 +10,11 @@ const isLead = ({ user }: ActionContext<'hd_ticket'>) => user?.systemPermissions
 const close = async (ctx: ActionContext<'hd_ticket'>, close_reason: 'solved' | 'duplicate' | 'invalid', duplicate_of: string | null) => {
   if (close_reason === 'solved' && !isLead(ctx)) throw refuse('ONLY_LEAD_CLOSES_AS_SOLVED');
   await ctx.api.transaction(async () => {
+    if (duplicate_of) {
+      // Both tickets in one step, which takes them in the order of their ids: two people who close each as the duplicate of the other do not wait for each other.
+      const both = await ctx.api.object('hd_ticket').find({ where: { id: { $in: [ctx.recordId, duplicate_of] } }, fields: ['id', 'close_reason'], lockRows: true });
+      if (both.find(({ id }) => id === duplicate_of)?.close_reason === 'duplicate') throw refuse('DUPLICATE_OF_DUPLICATE');
+    }
     const { solved_at } = await holdOpenTicket(ctx.api, ctx.recordId);
     const closed_at = new Date().toISOString();
     // Only a ticket closed as solved has a solved time: that from before, or this moment.

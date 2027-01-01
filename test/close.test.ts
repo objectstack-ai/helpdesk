@@ -127,6 +127,22 @@ describe('the reason', () => {
   });
 });
 
+it('a ticket that is itself closed as a duplicate is not repeated, until a lead opens it again', async () => {
+  const [first, second, third] = [await log(), await log(), await log()];
+  await done(press(agent, 'hd_close', second, { close_reason: 'duplicate', duplicate_of: first }));
+  const before = await read(third);
+  for (const who of [agent, lead, adminAsLead]) {
+    expect(await press(who, 'hd_close', third, { close_reason: 'duplicate', duplicate_of: second })).toMatchObject({ status: 409, code: 'DUPLICATE_OF_DUPLICATE' });
+    expect(await press(who, 'hd_close', first, { close_reason: 'duplicate', duplicate_of: second })).toMatchObject({ status: 409, code: 'DUPLICATE_OF_DUPLICATE' });
+  }
+  expect(await read(third)).toEqual(before);
+  await done(press(lead, 'hd_open_again', second));
+  await done(press(agent, 'hd_close', third, { close_reason: 'duplicate', duplicate_of: second }));
+  // One closed for another reason can be repeated.
+  await done(press(lead, 'hd_close', second, { close_reason: 'solved' }));
+  await done(press(agent, 'hd_close', first, { close_reason: 'duplicate', duplicate_of: second }));
+});
+
 describe('several tickets chosen in the list', () => {
   const closeSeveral = (who: Person, ids: string[], params: object) => Promise.all(ids.map((id) => press(who, 'hd_close_several', id, params)));
 

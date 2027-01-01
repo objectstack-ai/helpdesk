@@ -17,11 +17,14 @@ export const CloseTicket = defineAction({
   description: 'Nothing on a closed ticket can be changed. Only a team lead closes one as solved, or opens it again.',
   params: [
     { field: 'close_reason', required: true },
-    // A dialog cannot show one field because of another, so this one is always there.
+    // PLATFORM-GAP objectstack-ai/objectstack#47671: a dialog cannot show one field because of another, so this one is always there.
     {
       field: 'duplicate_of',
       helpText: 'Only for the reason Duplicate: the ticket that this one repeats.',
-      lookupFilters: [{ field: 'id', operator: 'ne', value: { $record: 'id' } }],
+      lookupFilters: [
+        { field: 'id', operator: 'ne', value: { $record: 'id' } },
+        { field: 'close_reason', operator: 'ne', value: 'duplicate', orEmpty: true },
+      ],
     },
   ],
   submitText: 'Close the Ticket',
@@ -31,6 +34,7 @@ export const CloseTicket = defineAction({
     ONLY_LEAD_CLOSES_AS_SOLVED,
     DUPLICATE_NEEDS_TICKET: { message: 'With the reason Duplicate, choose the ticket that this one repeats. With another reason, leave it empty.', status: 400 },
     DUPLICATE_OF_ITSELF: { message: 'A ticket cannot repeat itself. Choose another one.', status: 400 },
+    DUPLICATE_OF_DUPLICATE: { message: 'The ticket in Duplicate Of is itself closed as a duplicate. Choose the ticket that it repeats.', status: 409 },
   },
   handler: closeTicket,
   requiredPermissions: ['hd_work_on_tickets'],
