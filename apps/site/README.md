@@ -43,11 +43,12 @@ The documentation is that of `main`. So publish when the version that people can
 1. In the repository, *Settings* → *Environments*: create the environment `website`.
 2. Under *Deployment branches and tags* choose *Selected branches and tags* and add the branch `main`. ⛔ Not *Protected branches only*: that looks at branch protection rules,
    and `main` is under a ruleset.
-3. Under *Required reviewers* add the product owner.
-4. In Cloudflare, add hotservice.ai to the account, and make an API token for this site alone: *Workers Scripts: Edit* on this one account, *Workers Routes: Edit* on the zone
-   hotservice.ai, and an expiry date. The template *Edit Cloudflare Workers* gives more than that. A role for this one Worker is
-   not enough yet: the first upload creates the Worker, and Cloudflare has no such role for its own domains. ⚠️ Nobody has uploaded with this token yet: when Cloudflare refuses, add
-   only the permission it names.
+3. Under *Required reviewers* add the product owner, and switch off *Allow administrators to bypass configured protection rules*.
+4. In Cloudflare, add hotservice.ai to the account, and make an API token for the first upload, which creates the Worker and its domain: *Admin* on the Workers of this one
+   account, *Workers Routes: Edit* on the zone hotservice.ai, and an expiry date of a few days. ⛔ Not the template *Edit Cloudflare Workers*, which gives more.
+   ⚠️ Nobody has uploaded with such a token yet: when Cloudflare refuses, add only the permission it names.
 5. Only now add `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`, to the environment. ⛔ Not to the secrets of the repository: a workflow on any branch can read those.
+6. After the first upload, replace the token by one with *Editor* for the Worker `hotservice-site` alone, with an expiry date, and delete the first. An upload that changes no address
+   needs no more. One that changes `routes` in `wrangler.jsonc` needs a token like the first again.
 
 The workflow builds and checks in a job that sees no secret, and uploads in a second one that runs no code of the site.

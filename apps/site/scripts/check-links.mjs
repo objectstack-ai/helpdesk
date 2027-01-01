@@ -1,4 +1,4 @@
-// Every link inside the built site leads to a page, a file and a heading that exist, and no page shows the ** of Markdown as text.
+// Every link inside the built site leads to a page, a file and a heading that exist, and no page and no search result shows the ** of Markdown as text.
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -22,6 +22,8 @@ for (const file of files) {
     else if (target.hash && found.endsWith('.html') && !html(found).includes(`id="${decodeURIComponent(target.hash.slice(1))}"`)) wrong.push(`${file}: ${raw}, no such heading`);
   }
 }
+for (const index of ['api/search', 'api/search-zh'])
+  for (const [around] of readFileSync(join(out, index), 'utf8').matchAll(/.{0,15}\*\*.{0,15}/g)) wrong.push(`${index}: ** stands in the text: ${around}`);
 if (files.length === 0) wrong.push('out/ holds no page: build the site first');
 for (const line of [...new Set(wrong)]) console.error(line);
 console.log(`check-links: ${files.length} pages, ${links} links, ${new Set(wrong).size} wrong`);

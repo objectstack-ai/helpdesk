@@ -59,7 +59,7 @@ A server that starts the file by itself (`pnpm start`) loads the sample data too
 time, and it stays empty. Every start then prints *Boot seed refused* and tells you to unset the setting. That is expected: leave it set, or the sample
 data loads.
 
-What to do after that is on the page *First Steps* of the manual.
+What to do after that is on the page [*First Steps*](src/docs/svc_manual_first_steps.md) of the manual.
 
 ## Work on it
 

@@ -1,7 +1,7 @@
 ---
 title: 安装
 description: 装到你自己的 ObjectStack 服务器上，以及怎样清除示例数据。
-of: 0b3d976110fb
+of: a32baf500a19
 ---
 
 HotService 还没有上架 ObjectStack 应用市场，所以要从[代码仓库](https://github.com/objectstack-ai/helpdesk)安装。先准备好两样东西：
