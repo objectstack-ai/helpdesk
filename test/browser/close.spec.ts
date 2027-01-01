@@ -60,9 +60,9 @@ for (const { screen, use, locale, ...words } of WALKS) {
       await expect(dialog.getByText(words.needsTicket)).toBeVisible();
       await dialog.getByRole('button', { name: words.duplicateOf, exact: true }).click();
       await page.getByPlaceholder(/^(Search|搜索)/).last().fill(`${locale} ${screen}`);
-      await expect(page.getByRole('option', { name: `First ${locale}` })).toBeVisible();
-      await expect(page.getByRole('option', { name: `Again ${locale}` })).toHaveCount(0); // itself is not offered
-      await page.getByRole('option', { name: `First ${locale}` }).click();
+      await expect(page.getByRole('option', { name: `First ${locale} ${screen}` })).toBeVisible();
+      await expect(page.getByRole('option', { name: `Again ${locale} ${screen}` })).toHaveCount(0); // itself is not offered
+      await page.getByRole('option', { name: `First ${locale} ${screen}` }).click();
       await dialog.getByRole('button', { name: words.send }).click();
       await expect(dialog).toBeHidden();
       await expect(page.getByText(words.locked).first()).toBeVisible();
