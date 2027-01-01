@@ -1,6 +1,6 @@
 ---
 title: Tickets
-description: How to log a call, claim a ticket, put it back, and find one again.
+description: How to log a call, claim a ticket, answer and solve it, and find one again.
 order: 2
 ---
 
@@ -30,6 +30,30 @@ The list also shows tickets that wait in the queue of a smaller group. An agent 
 Cannot go on with it? Choose **Put Back into the Queue** under the three dots. Nobody has the ticket then, and a colleague can claim it. Only the one who
 has a ticket can put it back, and only while it is open or waits for the customer. A team lead can do it for everybody.
 
+## Answer a Ticket
+
+Answer the customer first, by telephone, chat, mail or at the door. Then write into the ticket what was said. The app sends nothing to the customer.
+
+| Button | When | The ticket then |
+|---|---|---|
+| **Log an Answer** | You answered the customer. | waits for the customer |
+| **Log a Message of the Customer**, under the three dots | The customer called back or wrote again. | is open |
+| **Add a Note** | Something for the team only. | stays as it is |
+| **Mark as Solved** | The question is done. | is solved |
+| **Open Again**, under the three dots of a solved ticket | It is not done after all. | is open |
+
+- Choose the **Way**: telephone, chat, mail or visit. The app notes the time.
+- You answered, and there is still something to do for you? Switch on **Still ours to do**. The ticket then stays open.
+- You can do this on the ticket of a colleague too. It stays with the colleague.
+- Somebody has to have the ticket before it is answered or solved. Press **Claim** first when nobody has it.
+- On a phone, some of these buttons are under the three dots.
+
+What was said is under **Replies** in the ticket, the latest first. Press a line to read all of it. Notes are under **Internal Notes**, and no customer sees
+them.
+
+Something wrong in your reply or note? Change its text or its way, or delete it. You can only do this with your own, and only until the ticket is closed.
+It changes nothing about where the ticket stands: when a reply was logged by mistake, set that right with one of the buttons.
+
 ## Give a Ticket to Somebody Else
 
 Only a team lead can do this. Choose **Change Owner** under the three dots, then **A person** or **A queue**. **Support Team** is the queue of everybody in
@@ -53,7 +77,8 @@ subject or the question. All tickets of a company or a contact are on its page.
 ## What You Cannot Change
 
 - **Status, times and the reason for closing** are written by the app.
-- **A closed ticket** is changed by nobody.
+- **A closed ticket** is changed by nobody, and takes no reply and no note.
+- **Who a reply is from, and its time**, are written when you log it.
 - **The company** is always that of the contact. When you choose another contact, it changes as soon as you save.
 - **What the sender of the web form entered** about themselves is under **From the Web Form, Not Verified**. Nobody checked it. Find the contact yourself,
   or add one, and choose it in the ticket.

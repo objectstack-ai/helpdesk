@@ -1,5 +1,8 @@
 import type { TranslationData } from '@objectstack/spec/system';
 
+const TICKET_CLOSED = '工单已关闭，不能再添加内容。';
+const NOBODY_HAS_TICKET = '工单还没有负责人，请先认领。';
+
 /**
  * Simplified Chinese (`zh-Hans`). A label, a message or a refusal that a card adds gets its Chinese here in the same pull
  * request: `pnpm i18n:check` lists what is missing. A text written in a page has its Chinese beside its English there.
@@ -62,8 +65,62 @@ export const zhHans: TranslationData = {
         closed: { label: '已关闭' },
       },
       _actions: {
+        hd_log_answer: {
+          label: '登记答复',
+          submitText: '登记答复',
+          successMessage: '答复已登记。',
+          params: { still_ours: { label: '我们还有事要做', helpText: '工单保持待处理，而不是等客户回复。' } },
+          refusals: { TICKET_CLOSED: { message: TICKET_CLOSED }, NOBODY_HAS_TICKET: { message: NOBODY_HAS_TICKET } },
+        },
+        hd_log_message: {
+          label: '登记客户消息',
+          submitText: '登记消息',
+          successMessage: '消息已登记，工单为待处理。',
+          refusals: { TICKET_CLOSED: { message: TICKET_CLOSED } },
+        },
+        hd_add_note: {
+          label: '添加备注',
+          submitText: '添加备注',
+          successMessage: '备注已添加，只有客服团队能看到。',
+          refusals: { TICKET_CLOSED: { message: TICKET_CLOSED } },
+        },
+        hd_mark_solved: {
+          label: '标记为已解决',
+          successMessage: '工单已解决。',
+          refusals: {
+            TICKET_CLOSED: { message: TICKET_CLOSED },
+            NOBODY_HAS_TICKET: { message: NOBODY_HAS_TICKET },
+            TICKET_SOLVED: { message: '工单已经解决了。' },
+          },
+        },
+        hd_open_again: {
+          label: '重新打开',
+          successMessage: '工单已重新打开。',
+          refusals: { TICKET_CLOSED: { message: TICKET_CLOSED }, TICKET_NOT_SOLVED: { message: '只有已解决的工单可以重新打开。' } },
+        },
         hd_put_back: { label: '放回队列', successMessage: '这张工单现在没有负责人，等待认领。' },
       },
+    },
+    hd_reply: {
+      label: '回复',
+      pluralLabel: '回复',
+      description: '客户在工单里说的话，或客服团队的答复。',
+      fields: {
+        ticket: { label: '工单' },
+        body: { label: '内容' },
+        direction: { label: '来自', options: { customer: '客户', team: '客服团队' } },
+        channel: { label: '方式', options: { telephone: '电话', chat: '聊天', mail: '邮件', visit: '当面' } },
+        happened_at: { label: '时间' },
+        still_ours: { label: '我们还有事要做' },
+      },
+      _views: { default: { label: '全部回复' } },
+    },
+    hd_note: {
+      label: '内部备注',
+      pluralLabel: '内部备注',
+      description: '工单里只有客服团队能看到的内容。',
+      fields: { ticket: { label: '工单' }, body: { label: '内容' } },
+      _views: { default: { label: '全部备注' } },
     },
     hd_customer: {
       label: '客户公司',
@@ -105,7 +162,7 @@ export const zhHans: TranslationData = {
   },
   permissions: {
     hd_everybody: { label: '所有人', description: '不给任何权限。在客服团队工作的人另外获得“客服”或“组长”岗位。' },
-    hd_agent: { label: '客服', description: '登记、认领和编辑工单，维护客户公司和联系人，查看工单类型。' },
+    hd_agent: { label: '客服', description: '登记、认领、答复和解决工单，维护客户公司和联系人，查看工单类型。' },
     hd_team_lead: { label: '组长', description: '能做客服能做的事，还能把工单转给别人或其他队列。' },
   },
   positions: {
@@ -116,6 +173,7 @@ export const zhHans: TranslationData = {
     hd_support: { label: '客服团队', description: '所有客服和组长。没有负责人的工单在这里等待认领。' },
   },
   hooks: {
+    hd_reply_create: { refusals: { TICKET_CLOSED: { message: TICKET_CLOSED } } },
     hd_ticket_create: { refusals: { COMPANY_NOT_OF_CONTACT: { message: '这不是联系人所属的公司。请把客户公司留空，保存时会随联系人自动填写。' } } },
     hd_ticket_change: {
       refusals: {

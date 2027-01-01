@@ -26,7 +26,7 @@ const FAULT = 0;
 const QUESTION = 1;
 const REFUND = 2;
 
-const COURSE: Course[] = [
+export const COURSE: Course[] = [
   { hours: [912, 1, 3, 72], owner: 'Maya Collins', contact: 0, type: QUESTION, status: 'closed', close_reason: 'solved' },
   { hours: [870, 2, 26, 98], owner: 'Ben Archer', contact: 2, type: FAULT, status: 'closed', close_reason: 'solved', priority: 'high' },
   { hours: [820, 4, 30, 101], owner: 'Maya Collins', contact: 3, type: REFUND, status: 'closed', close_reason: 'solved', source: 'chat' },
@@ -85,7 +85,7 @@ const inWords = (words: Words[], contacts: string[], types: string[]) =>
     };
   });
 
-const ENGLISH: Words[] = [
+export const ENGLISH: Words[] = [
   ['How do I add a second user?', 'We have a new colleague in the office. How does she get a sign-in of her own, and does that cost extra?'],
   ['Labels print on half the page', 'Since the update on Monday the shipping labels come out on the lower half of the sheet only. We print about sixty a day.'],
   ['Charged twice for March', 'The card was charged twice on the 3rd. Please send one of the two payments back.'],
@@ -118,7 +118,7 @@ const ENGLISH: Words[] = [
   ['Bought two seats too many', 'I bought two seats too many last week and nobody has used them yet. Can I give them back?', ['Tom Ashby', 'Ashby & Daughters', '+12025550184']],
 ];
 
-const CHINESE: Words[] = [
+export const CHINESE: Words[] = [
   ['怎么再加一个用户？', '办公室来了新同事，她怎么才能有自己的登录账号？要另外收费吗？'],
   ['面单只打在半张纸上', '周一更新以后，快递面单只打在纸的下半部分。我们每天要打六十张左右。'],
   ['三月份扣了两次款', '3 号那天银行卡被扣了两次，请把其中一笔退回来。'],

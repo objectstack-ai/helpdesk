@@ -45,5 +45,8 @@ export async function ticketChanged(ctx: HookContext<'hd_ticket', 'beforeUpdate'
   // A ticket that stays in its queue and loses its owner is put back. Into another queue it is given, which a team lead may do with a solved one too.
   const staysInQueue = !('queue' in input) || input.queue === previous.queue;
   const putBack = 'owner_id' in input && !input.owner_id && previous.owner_id && staysInQueue;
-  if (putBack && !IN_WORK.includes(previous.status ?? '')) throw refuse('TICKET_NOT_IN_WORK');
+  if (!putBack) return;
+  // A colleague may be solving it at this moment: hold the ticket, and look at its status as it is then.
+  const ticket = await ctx.api.object('hd_ticket').findOne({ where: { id: previous.id }, fields: ['id', 'status'], lockRows: true });
+  if (!IN_WORK.includes(ticket?.status ?? '')) throw refuse('TICKET_NOT_IN_WORK');
 }

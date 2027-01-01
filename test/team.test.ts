@@ -4,15 +4,20 @@ import config from '../objectstack.config';
 
 // The table *Who may do what* of docs/phases/01/README.md, as far as the app holds its objects, on the demo company. A card that adds an object adds
 // a row to OBJECTS, which also asks for it as somebody without a position. `search` finds a demo record, and `valid` is enough to create one. More on a
-// ticket is in test/ticket.test.ts.
+// ticket is in test/ticket.test.ts, and on a reply or a note, which only the buttons of a ticket make, in test/reply.test.ts.
 const OBJECTS = {
   hd_ticket: { agent: 'read, create, edit', lead: 'read, create, edit', search: 'Rankings', valid: { subject: 'Made in a test', description: 'Is it?', contact: '' } },
   hd_customer: { agent: 'read, create, edit', lead: 'read, create, edit', search: 'Birchwood', valid: { name: 'Made in a test' } },
   hd_contact: { agent: 'read, create, edit', lead: 'read, create, edit', search: 'Clara', valid: { name: 'Made in a test' } },
+  hd_reply: { agent: 'read', lead: 'read', search: 'sign-in', valid: { body: 'Made in a test' } },
+  hd_note: { agent: 'read', lead: 'read', search: 'label', valid: { body: 'Made in a test' } },
   hd_ticket_type: { agent: 'read', lead: 'read', search: 'Refund', valid: { name: 'Made in a test' } },
 };
 const objects = Object.entries(OBJECTS);
 const DENIED = { status: 403, code: 'PERMISSION_DENIED' };
+/** What everybody is told who creates a reply or a note past the buttons, whatever their rights. */
+const ONLY_BY_A_BUTTON = { status: 405, code: 'OBJECT_API_METHOD_NOT_ALLOWED' };
+const byAButton = (object: string) => ['hd_reply', 'hd_note'].includes(object);
 
 let stack: VerifyStack;
 let admin: string;
@@ -32,6 +37,8 @@ const create = async (who: string, object: string, values: Record<string, unknow
   expect(answer.status, JSON.stringify(answer.data)).toBe(201);
   return answer.data.record as Record<string, any>;
 };
+/** A record that somebody else made. */
+const another = async (object: string, valid: Record<string, unknown>) => (byAButton(object) ? (await list(admin, object))[0] : create(admin, object, valid));
 
 beforeAll(async () => {
   stack = await bootStack(config, { artifact: 'dist/objectstack.json' });
@@ -67,7 +74,7 @@ describe.each(objects)('%s, for an account without a position', (object, { searc
   it('cannot be created, changed or deleted', async () => {
     const path = `/data/${object}/${(await list(admin, object))[0].id}`;
     const before = await ask(admin, 'GET', path);
-    expect(await ask(nobody, 'POST', `/data/${object}`, valid)).toMatchObject(DENIED);
+    expect(await ask(nobody, 'POST', `/data/${object}`, valid)).toMatchObject(byAButton(object) ? ONLY_BY_A_BUTTON : DENIED);
     expect(await ask(nobody, 'PATCH', path, valid)).toMatchObject(DENIED);
     expect(await ask(nobody, 'DELETE', path)).toMatchObject(DENIED);
     expect(await ask(admin, 'GET', path)).toEqual(before);
@@ -87,7 +94,7 @@ it('a contact does not show its company to an account without a position either'
 
 describe.each([['agent', () => agent], ['lead', () => lead]] as const)('the %s', (position, who) => {
   it.each(objects)('has the rights of the table on %s, also on what somebody else made, and no export', async (object, { [position]: rights, valid }) => {
-    const { id } = await create(admin, object, valid);
+    const { id } = await another(object, valid);
     const may = {
       read: (await ask(who(), 'GET', `/data/${object}/${id}`)).status === 200,
       create: (await ask(who(), 'POST', `/data/${object}`, valid)).status === 201,

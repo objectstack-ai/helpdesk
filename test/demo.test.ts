@@ -4,7 +4,7 @@ import config from '../objectstack.config';
 
 const seeded = (object: string, language: string) => config.data!.filter((seed) => seed.object === object && seed.locale?.includes(language)).flatMap((seed) => seed.records);
 
-it('the demo company has three companies, a person without one, three ticket types and thirty tickets, in both languages', () => {
+it('the demo company has three companies, a person without one, three ticket types, thirty tickets, and replies and notes on them, in both languages', () => {
   for (const language of ['en', 'zh-Hans']) {
     expect(seeded('hd_customer', language)).toHaveLength(3);
     expect(seeded('hd_contact', language).filter((contact) => !contact.customer)).toHaveLength(1);
@@ -14,6 +14,8 @@ it('the demo company has three companies, a person without one, three ticket typ
     expect([...new Set(tickets.map(({ status }) => status ?? 'open'))].sort()).toEqual(['closed', 'open', 'solved', 'waiting']);
     expect(tickets.filter(({ owner_id, status }) => !owner_id && !status)).toHaveLength(6); // to claim
     expect(tickets.filter(({ contact }) => !contact).every(({ submitted_name, source }) => submitted_name && source === 'web_form')).toBe(true);
+    expect(seeded('hd_reply', language)).toHaveLength(29);
+    expect(seeded('hd_note', language)).toHaveLength(6);
   }
   expect(config.demoStaff!.map(({ position }) => position).sort()).toEqual(['hd_agent', 'hd_agent', 'hd_team_lead']);
 });
@@ -45,5 +47,23 @@ describe('the Chinese demo company is loaded', () => {
       subject, contact, companies.get(contact), ticket_type, duplicate_of, previous_ticket,
     ]);
     expect(inOrder(tickets)).toEqual(inOrder(written));
+  });
+
+  // The hook that moves a ticket leaves the demo company alone, so both have to say the same.
+  it('each reply and note on its ticket, by who has the ticket, and each ticket stands where its replies leave it', async () => {
+    const said = [...(await loaded('hd_reply?limit=100&sort=happened_at&expand=ticket,created_by')), ...(await loaded('hd_note?limit=100&expand=ticket,created_by'))];
+    const written = [...seeded('hd_reply', 'zh-Hans'), ...seeded('hd_note', 'zh-Hans')];
+    expect(inOrder(said.map(({ body, ticket, created_by }) => [body, ticket.subject, created_by.name]))).toEqual(inOrder(written.map(({ body, ticket, created_by }) => [body, ticket, created_by])));
+
+    for (const ticket of await loaded('hd_ticket?limit=100')) {
+      const replies = said.filter((reply) => reply.direction && reply.ticket.id === ticket.id);
+      const first = replies.find(({ direction }) => direction === 'team');
+      expect(!!first, ticket.subject).toBe(!!ticket.first_replied_at);
+      // Each kind of record is loaded at a moment of its own.
+      if (first) expect(Math.abs(Date.parse(first.happened_at) - Date.parse(ticket.first_replied_at)), ticket.subject).toBeLessThan(60_000);
+      const last = replies.at(-1);
+      if (['open', 'waiting'].includes(ticket.status)) expect(ticket.status, ticket.subject).toBe(last?.direction === 'team' && !last.still_ours ? 'waiting' : 'open');
+      else expect(!!last?.still_ours, ticket.subject).toBe(false);
+    }
   });
 });

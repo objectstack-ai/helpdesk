@@ -7,6 +7,8 @@ let agent: User;
 let nobody: User;
 let contact: string;
 let ticket: string;
+let reply: string;
+let note: string;
 
 beforeAll(async () => {
   app = await startApp('objectstack.config.ts');
@@ -17,6 +19,12 @@ beforeAll(async () => {
   await agent.create('sys_comment', { thread_id: `hd_contact:${contact}`, body: 'Calls again on Monday' });
   ticket = (await agent.create('hd_ticket', { subject: 'No sound', description: 'The headset has no sound.', contact })).id;
   await agent.call('PATCH', `/data/hd_ticket/${ticket}`, { priority: 'high' });
+  const answered = (await agent.create('hd_ticket', { subject: 'Still no sound', description: 'The headset has no sound.', contact })).id;
+  await agent.action('hd_ticket', 'hd_log_answer', { body: 'Please try another socket.', channel: 'telephone' }, answered);
+  await agent.action('hd_ticket', 'hd_add_note', { body: 'Her headset is four years old.' }, answered);
+  [reply, note] = await Promise.all(['hd_reply', 'hd_note'].map(async (object) => (await agent.call('GET', `/data/${object}`)).data.records[0].id));
+  await agent.call('PATCH', `/data/hd_reply/${reply}`, { channel: 'mail' });
+  await agent.call('PATCH', `/data/hd_note/${note}`, { body: 'Her headset is five years old.' });
 });
 afterAll(() => app?.stop());
 
@@ -49,7 +57,20 @@ test('a ticket has no comments, and its history and files are for the team alone
   expect((await nobody.download(`/api/v1/storage/files/${fileId}`)).status).toBe(403);
 });
 
-test.each([['hd_contact', () => contact, 'Clara Whitmore'], ['hd_ticket', () => ticket, 'No sound']] as const)('an AI that asks for %s as an account without a position finds nothing', async (objectName, recordId, words) => {
+test.each([['hd_reply', () => reply], ['hd_note', () => note]] as const)('the history of %s is for the team alone, and nobody comments on it', async (object, id) => {
+  const history = { object_name: object, record_id: id() };
+  expect(await about(agent, 'sys_activity', history)).toBeGreaterThan(0);
+  expect(await about(nobody, 'sys_activity', history)).toBe(0);
+  for (const who of [agent, nobody]) expect(await who.call('POST', '/data/sys_comment', { thread_id: `${object}:${id()}`, body: 'Hello' })).toMatchObject({ status: 403 });
+});
+
+const ASKED = [
+  ['hd_contact', () => contact, 'Clara Whitmore'],
+  ['hd_ticket', () => ticket, 'No sound'],
+  ['hd_reply', () => reply, 'another socket'],
+  ['hd_note', () => note, 'five years old'],
+] as const;
+test.each(ASKED)('an AI that asks for %s as an account without a position finds nothing', async (objectName, recordId, words) => {
   const asks = async (who: User, tool: string, args: object) => JSON.stringify(await who.tool(tool, { objectName, ...args }));
   for (const [tool, args] of [['query_records', {}], ['get_record', { recordId: recordId() }]] as const) {
     expect(await asks(agent, tool, args), tool).toContain(words);

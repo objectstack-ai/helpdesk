@@ -21,11 +21,15 @@ const { defaultBrowserType: _, ...iPhone } = devices['iPhone 13'];
 const ENGLISH = {
   locale: 'en-US', add: 'New Ticket', title: 'Create Ticket', contact: 'Contact', subject: 'Subject', question: 'Question', createNew: /^Create new/, newContact: 'Create Contact', name: 'Name',
   create: /^Create(?! more)/, toClaim: 'To Claim', claim: 'Claim', more: /^More/, putBack: 'Put Back into the Queue', waits: 'Nobody has the ticket now. It waits to be claimed.',
+  logAnswer: 'Log an Answer', logMessage: 'Log a Message of the Customer', addNote: 'Add a Note', solve: 'Mark as Solved', edit: 'Edit',
+  text: 'Text', way: 'Way', chat: 'Chat', replies: /^Replies/, notes: /^Internal Notes/, columns: ['Text', 'From', 'Time', 'Way', 'Created By'],
   changeOwner: 'Change Owner', queue: 'A queue', support: /Support Team/, sender: /Name Entered|Company Entered|Telephone or Chat Entered/,
 };
 const CHINESE = {
   locale: 'zh-CN', add: '新建工单', title: '新建工单', contact: '联系人', subject: '标题', question: '问题', createNew: /^新建/, newContact: '新建联系人', name: '姓名',
   create: /^创建/, toClaim: '待认领', claim: '认领', more: /^更多/, putBack: '放回队列', waits: '这张工单现在没有负责人，等待认领。',
+  logAnswer: '登记答复', logMessage: '登记客户消息', addNote: '添加备注', solve: '标记为已解决', edit: '编辑',
+  text: '内容', way: '方式', chat: '聊天', replies: /^回复/, notes: /^内部备注/, columns: ['内容', '来自', '时间', '方式', '创建人'],
   changeOwner: '更改负责人', queue: '队列', support: /客服团队/, sender: /填写的姓名|填写的公司|填写的电话或聊天账号/,
 };
 const WALKS = [
@@ -38,6 +42,9 @@ const PAGE = '_console/apps/app.objectstack.helpdesk/hd_ticket';
 const ticketAbout = async (subject: string) => (await agent.call('GET', `/data/hd_ticket?search=${encodeURIComponent(subject)}&expand=contact,customer`)).data.records[0];
 const clara = async () => (await agent.call('GET', '/data/hd_contact?search=Clara')).data.records[0].id as string;
 const logged = async (who: User, subject: string) => (await who.create('hd_ticket', { subject, description: 'There is no sound.', contact: await clara() })).id;
+
+/** The three dots of the ticket. Each line of a list on its page has some too. */
+const moreOf = (page: Page, name: RegExp) => page.getByRole('main').getByRole('button', { name }).and(page.locator(':not([data-testid=row-action-trigger])')).last();
 
 for (const { screen, use, locale, person, ...words } of WALKS) {
   const onPhone = screen === 'a phone';
@@ -104,6 +111,70 @@ for (const { screen, use, locale, person, ...words } of WALKS) {
       await page.getByText(words.putBack).click();
       await expect(page.getByText(words.waits)).toBeVisible();
       expect(await ticketAbout(subject)).toMatchObject({ owner_id: null, queue: 'hd_support' });
+    });
+
+    test('an agent takes a ticket from the list to solved without opening another page', async ({ page }) => {
+      const subject = `Solved ${locale} ${screen}`;
+      const id = await logged(colleague, subject);
+      await colleague.action('hd_ticket', 'hd_put_back', {}, id);
+      const button = (name: string) => page.getByRole('button', { name, exact: true });
+      const status = async () => (await ticketAbout(subject)).status;
+      /** Fills the dialog of a button in and sends it. The dialog asks for no time. */
+      const fill = async (title: string, text: string, way?: string) => {
+        const dialog = page.getByRole('dialog', { name: title });
+        await dialog.getByRole('textbox', { name: words.text }).fill(text);
+        if (way) {
+          await dialog.getByRole('combobox', { name: words.way }).click();
+          await page.getByRole('option', { name: way, exact: true }).click();
+        }
+        await expect(dialog.locator('input[type^=date], input[type=time]')).toHaveCount(0);
+        await dialog.getByRole('button').filter({ hasText: /^(Log|Add|登记|添加)/ }).click();
+        await expect(dialog).toBeHidden();
+      };
+
+      await openAs(page, app, agent, 'hd_ticket/view/hd_ticket.to_claim');
+      await (onPhone ? page.getByText(subject).first() : page.getByRole('row', { name: subject }).getByText(/^\d{6}$/)).click();
+      await expect(button(words.claim)).toBeVisible();
+      const pages = page.context().pages().length;
+      const address = page.url();
+      // *Claim* is the first button. Its place is not in the documentation of the platform.
+      const ours = await page.getByRole('button').filter({ hasText: new RegExp(`^(${[words.claim, words.addNote, words.edit].join('|')})$`) }).allInnerTexts();
+      expect(ours[0]).toBe(words.claim);
+      await expect(button(words.logAnswer)).toBeHidden(); // nobody has it
+      await button(words.claim).click();
+
+      await button(words.logAnswer).click();
+      await fill(words.logAnswer, 'Please try another socket.');
+      await expect.poll(status).toBe('waiting');
+      await moreOf(page, words.more).click();
+      expect((await page.getByRole('menuitem').allInnerTexts()).filter((name) => [words.logMessage, words.putBack].includes(name))).toEqual([words.logMessage, words.putBack]);
+      await page.getByRole('menuitem', { name: words.logMessage }).click();
+      await fill(words.logMessage, 'It is still silent.', words.chat);
+      await expect.poll(status).toBe('open');
+      await button(words.addNote).click();
+      await fill(words.addNote, 'Her headset is four years old.');
+      await button(words.logAnswer).click();
+      await fill(words.logAnswer, 'A new headset is on its way.');
+      await expect.poll(status).toBe('waiting');
+
+      if (onPhone) await page.getByRole('tab', { name: words.replies }).click(); // on a computer it is the first tab, and a press on it opens its menu
+      await expect(page.getByText('A new headset is on its way.')).toBeVisible(); // the latest first, its text readable at once
+      if (!onPhone) {
+        expect((await page.getByRole('columnheader').allInnerTexts()).map((name) => name.trim()).filter(Boolean).slice(0, 5)).toEqual(words.columns);
+        const text = (await page.getByRole('columnheader', { name: words.text }).boundingBox())!;
+        expect(text.x + text.width).toBeLessThanOrEqual(1280);
+      }
+      await page.getByRole('tab', { name: words.notes }).click();
+      await expect(page.getByText('Her headset is four years old.')).toBeVisible();
+
+      if (onPhone) await moreOf(page, words.more).click();
+      await page.getByRole(onPhone ? 'menuitem' : 'button', { name: words.solve }).click();
+      await expect.poll(status).toBe('solved');
+      await expect(button(words.solve)).toBeHidden();
+      expect(page.context().pages()).toHaveLength(pages);
+      expect(page.url().split('?')[0]).toBe(address.split('?')[0]);
+      const { records } = (await agent.call('GET', `/data/hd_reply?ticket=${id}&sort=happened_at`)).data;
+      expect(records.map(({ direction, channel }: Record<string, string>) => [direction, channel])).toEqual([['team', 'telephone'], ['customer', 'chat'], ['team', 'telephone']]);
     });
 
     test('a lead takes a ticket from an agent and gives it to the queue', async ({ page }) => {
@@ -183,4 +254,38 @@ test('a form that changes the contact sends the contact alone, and the company f
   expect(Object.keys((await sent).postDataJSON())).toEqual(['contact']);
   await expect(form).toBeHidden();
   expect(await ticketAbout('Asks for a colleague')).toMatchObject({ contact: { name: 'Priya Raman' }, customer: { name: 'Farhill Logistics' } });
+});
+
+const OURS = ['Log an Answer', 'Add a Note', 'Mark as Solved', 'Log a Message of the Customer', 'Open Again', 'Put Back into the Queue'];
+/** What the page of a ticket offers of our buttons: in view, then under the three dots. */
+const offered = async (page: Page, id: string) => {
+  await page.goto(`${app.origin}/${PAGE}/record/${id}`);
+  const main = page.getByRole('main');
+  await moreOf(page, ENGLISH.more).click();
+  await expect(page.getByRole('menuitem').first()).toBeVisible();
+  const menu = await page.getByRole('menuitem').allInnerTexts();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('menuitem').first()).toBeHidden();
+  return [...(await main.getByRole('button').allInnerTexts()), ...menu].map((name) => name.trim()).filter((name) => OURS.includes(name));
+};
+
+test('the page of a ticket offers the buttons that work on it, and none to an administrator without a position', async ({ page, browser }) => {
+  const ids: Record<string, string> = {};
+  for (const status of ['nobody', 'open', 'waiting', 'solved', 'closed']) ids[status] = await logged(agent, `Offers, ${status}`);
+  await app.database.query(`update hd_ticket set owner_id = null where id = '${ids.nobody}'`);
+  await app.database.query(`update hd_ticket set status = 'waiting' where id = '${ids.waiting}'`);
+  await app.database.query(`update hd_ticket set status = 'solved', solved_at = now() where id = '${ids.solved}'`);
+  await app.database.query(`update hd_ticket set status = 'closed', closed_at = now(), close_reason = 'solved' where id = '${ids.closed}'`);
+
+  await openAs(page, app, agent);
+  const inWork = ['Log an Answer', 'Add a Note', 'Mark as Solved', 'Log a Message of the Customer', 'Put Back into the Queue'];
+  expect(await offered(page, ids.nobody)).toEqual(['Add a Note', 'Log a Message of the Customer']);
+  expect(await offered(page, ids.open)).toEqual(inWork);
+  expect(await offered(page, ids.waiting)).toEqual(inWork);
+  expect(await offered(page, ids.solved)).toEqual(['Log an Answer', 'Add a Note', 'Log a Message of the Customer', 'Open Again']);
+  expect(await offered(page, ids.closed)).toEqual([]);
+
+  const administrator = await (await browser.newContext()).newPage();
+  await openAs(administrator, app, app.owner);
+  for (const id of [ids.open, ids.solved]) expect(await offered(administrator, id)).toEqual([]);
 });
