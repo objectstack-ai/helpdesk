@@ -2,7 +2,9 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { bootStack, type VerifyStack } from '@objectstack/verify';
 import config from '../objectstack.config';
 
-const seeded = (object: string, language: string) => config.data!.filter((seed) => seed.object === object && seed.locale?.includes(language)).flatMap((seed) => seed.records);
+/** What `pnpm dev` loads, or what comes with an install. */
+const seeded = (object: string, language: string, env: 'dev' | 'prod' = 'dev') =>
+  config.data!.filter((seed) => seed.object === object && seed.locale?.includes(language) && (seed.env ?? [env]).includes(env)).flatMap((seed) => seed.records);
 
 it('the demo company has three companies, a person without one, three ticket types, thirty tickets, and replies and notes on them, in both languages', () => {
   for (const language of ['en', 'zh-Hans']) {
@@ -18,6 +20,17 @@ it('the demo company has three companies, a person without one, three ticket typ
     expect(seeded('svc_note', language)).toHaveLength(6);
   }
   expect(config.demoStaff!.map(({ position }) => position).sort()).toEqual(['svc_agent', 'svc_agent', 'svc_team_lead']);
+});
+
+it('what comes with an install is the same, and names nobody of the demo staff', () => {
+  const staff = new RegExp(config.demoStaff!.map(({ name }) => name).join('|'));
+  for (const language of ['en', 'zh-Hans']) {
+    for (const object of ['svc_customer', 'svc_contact', 'svc_ticket_type', 'svc_ticket', 'svc_reply', 'svc_note']) {
+      const rows = seeded(object, language, 'prod');
+      expect(rows, object).toEqual(seeded(object, language).map(({ owner_id, created_by, ...row }) => row));
+      expect(JSON.stringify(rows), object).not.toMatch(staff);
+    }
+  }
 });
 
 // A name that no row has loads as an empty field, and only the log says so. The other tests run on the English set.

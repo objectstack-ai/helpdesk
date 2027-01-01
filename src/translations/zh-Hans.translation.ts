@@ -15,10 +15,10 @@ export const zhHans: TranslationData = {
   apps: {
     svc_app: {
       label: 'HotService',
-      description: '客服团队的工单、客户和帮助文章',
+      description: '客服团队的工单、客户和联系人',
       navigation: {
         nav_tickets: { label: '工单' },
-        nav_customers: { label: '客户公司' },
+        nav_customers: { label: '客户' },
         nav_contacts: { label: '联系人' },
         nav_settings: { label: '设置' },
         nav_ticket_types: { label: '工单类型' },
@@ -36,7 +36,7 @@ export const zhHans: TranslationData = {
         subject: { label: '标题' },
         description: { label: '问题' },
         contact: { label: '联系人' },
-        customer: { label: '客户公司', help: '保存时随联系人自动更新。保存之前，这里显示的还是原来的公司。' },
+        customer: { label: '客户', help: '保存时随联系人自动更新。保存之前，这里显示的还是原来的客户。' },
         ticket_type: { label: '类型' },
         priority: { label: '优先级', options: { low: '低', normal: '普通', high: '高', urgent: '紧急' } },
         status: { label: '状态', options: { open: '待处理', waiting: '等客户回复', solved: '已解决', closed: '已关闭' } },
@@ -157,23 +157,23 @@ export const zhHans: TranslationData = {
       _views: { default: { label: '全部备注' } },
     },
     svc_customer: {
-      label: '客户公司',
-      pluralLabel: '客户公司',
+      label: '客户',
+      pluralLabel: '客户',
       description: '有人向客服提问的公司。',
       fields: {
         name: { label: '名称' },
         remarks: { label: '备注' },
         active: { label: '启用', help: '不再是客户时关闭。关闭后，填写联系人时不再列出它。' },
       },
-      _views: { default: { label: '全部客户公司' } },
+      _views: { default: { label: '全部客户' } },
     },
     svc_contact: {
       label: '联系人',
       pluralLabel: '联系人',
-      description: '向客服提问的人，可以不属于任何公司。',
+      description: '向客服提问的人，可以不属于任何客户。',
       fields: {
         name: { label: '姓名' },
-        customer: { label: '客户公司', help: '不属于任何公司的人，这里留空。' },
+        customer: { label: '客户', help: '不属于任何客户的人，这里留空。' },
         phone: { label: '电话', help: '只填数字，国家区号前加 +，例如 +12025550112。这样才能搜到。' },
         chat_account: { label: '聊天账号', help: '对方聊天时使用的名称或号码。' },
         email: { label: '邮箱' },
@@ -196,7 +196,7 @@ export const zhHans: TranslationData = {
   },
   permissions: {
     svc_everybody: { label: '所有人', description: '不给任何权限。在客服团队工作的人另外获得“客服”或“组长”岗位。' },
-    svc_agent: { label: '客服', description: '登记、认领、答复、解决和关闭工单，维护客户公司和联系人，查看工单类型。' },
+    svc_agent: { label: '客服', description: '登记、认领、答复、解决和关闭工单，维护客户和联系人，查看工单类型。' },
     svc_team_lead: { label: '组长', description: '能做客服能做的事，还能把工单转给别人或其他队列、以“已解决”关闭工单、重新打开已关闭的工单。' },
   },
   positions: {
@@ -209,10 +209,10 @@ export const zhHans: TranslationData = {
   hooks: {
     svc_reply_create: { refusals: { TICKET_CLOSED: { message: TICKET_CLOSED } } },
     svc_reply_first_answer: { refusals: { TICKET_CLOSED: { message: TICKET_CLOSED } } },
-    svc_ticket_create: { refusals: { COMPANY_NOT_OF_CONTACT: { message: '这不是联系人所属的公司。请把客户公司留空，保存时会随联系人自动填写。' } } },
+    svc_ticket_create: { refusals: { COMPANY_NOT_OF_CONTACT: { message: '这不是联系人所属的客户。请把客户留空，保存时会随联系人自动填写。' } } },
     svc_ticket_change: {
       refusals: {
-        COMPANY_NOT_OF_CONTACT: { message: '这不是联系人所属的公司。请把客户公司留空，保存时会随联系人自动填写。' },
+        COMPANY_NOT_OF_CONTACT: { message: '这不是联系人所属的客户。请把客户留空，保存时会随联系人自动填写。' },
         TICKET_NOT_IN_WORK: { message: '只有待处理或等客户回复的工单可以放回队列。' },
       },
     },

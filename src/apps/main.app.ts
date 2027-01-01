@@ -4,7 +4,7 @@ import { defineApp } from '@objectstack/spec/ui';
 export default defineApp({
   name: 'svc_app',
   label: 'HotService',
-  description: 'Tickets, customers and help articles of the support team',
+  description: 'Tickets, companies and contacts of the support team',
   icon: 'life-buoy',
   navigation: [
     { id: 'nav_tickets', type: 'object', objectName: 'svc_ticket', label: 'Tickets', icon: 'life-buoy' },

@@ -25,6 +25,8 @@ await app.stop();
 - `app.owner` is the administrator: prepare data as the owner, ⛔ never do the work under test as the owner.
 - To show what happens when several do the same at once, send the calls of many people in one `Promise.all`. Two callers miss most races.
 - `await app.startAnother()` starts a second server on the same build and database.
+- The app starts without the sample data (`OS_SEED_LOCALE=none`). `startApp(…, { installed: true })` starts a server without the app, and `app.install()`
+  puts the build in as a customer does, with the sample data.
 - `app.serverLog()` is what the servers printed: look there when a call fails and its answer does not say why.
 - `app.database.query` reads the database directly. ⛔ Never write through it.
 - A test that fails once and passes again is a finding, not noise: note the commit on a card before you run it again.
