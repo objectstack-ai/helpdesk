@@ -6,6 +6,7 @@ import defaultMdxComponents from 'fumadocs-ui/mdx';
 import Link from 'next/link';
 import { version } from '@/.collected/version.json';
 import { baseOptions } from '@/lib/layout';
+import { site } from '@/lib/site';
 import { chineseSource, source } from '@/lib/source';
 
 type Props = { params: Promise<{ slug?: string[] }> };
@@ -48,7 +49,9 @@ export function documentation(language: 'en' | 'zh') {
     if (!page) notFound();
     const english = source.getPage(slug)!.url;
     const languages = { en: english, 'zh-Hans': chineseSource.getPage(slug)!.url, 'x-default': english };
-    return { title: page.data.title, description: page.data.description, alternates: { canonical: page.url, languages } };
+    return { title: page.data.title, description: page.data.description, alternates: { canonical: page.url, languages },
+      // Next replaces the picture and the name of the whole site with what stands here, so both are repeated.
+      openGraph: { siteName: site.name, type: 'website', locale: language === 'zh' ? 'zh_CN' : 'en_US', images: [language === 'zh' ? '/og-zh.png' : '/og.png'] } };
   }
 
   return { Layout, Page, generateMetadata, generateStaticParams: () => pages.generateParams() };

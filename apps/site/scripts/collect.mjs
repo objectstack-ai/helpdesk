@@ -6,7 +6,8 @@
 //   CHANGELOG.md                  what each version brings    → /docs/release-notes
 //   content/                      what only the site has, and the Chinese of the README and the changelog
 //
-// The same pages in Simplified Chinese → /zh-Hans/docs/…. It stops with a message when a page has no Chinese or a file no longer has the shape it reads.
+// The same pages in Simplified Chinese → /zh-Hans/docs/…. It stops with a message when a page has no Chinese, when the README has changed and its Chinese has not, or when a file no longer has the shape it reads.
+import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -76,8 +77,12 @@ const section = (heading) => {
 const [english, chinese] = LANGUAGES;
 const content = 'apps/site/content';
 const fromReadme = (folder, name, title, description, heading) => {
-  page(english, `(${folder})/${name}`, title, description, section(heading), 'README.md');
-  whole(chinese, `(${folder})/${name}`, `${content}/readme/${name}.zh-Hans.md`);
+  const text = section(heading);
+  const from = `${content}/readme/${name}.zh-Hans.md`;
+  page(english, `(${folder})/${name}`, title, description, text, 'README.md');
+  // The Chinese names the English it was written from, so that a change of the README cannot leave it behind.
+  const now = createHash('sha256').update(text).digest('hex').slice(0, 12);
+  if (key(whole(chinese, `(${folder})/${name}`, from), 'of', from) !== now) fail(`"${heading}" in README.md has changed. Bring ${from} up to date, then write "of: ${now}" there`);
 };
 fromReadme('start', 'try', 'Try It', 'Start HotService on your own computer, with thirty sample tickets in it.', 'Try it');
 fromReadme('install', 'install', 'Install', 'Into an ObjectStack server of your own, and how to remove the sample data.', 'Install it');

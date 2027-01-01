@@ -3,11 +3,14 @@
 @import 'fumadocs-ui/css/preset.css';
 
 @theme {
+  /* Grey text on the grey of the page and of the sidebar: 4.5 to 1 and more. */
+  --color-fd-muted-foreground: hsl(0, 0%, 40%);
   --font-sans: 'Archivo Variable', ui-sans-serif, system-ui, sans-serif;
   --color-fd-primary: #0f766e;
   --color-brand: #0f766e;
 }
 .dark {
+  --color-fd-muted-foreground: hsl(0, 0%, 70%);
   --color-fd-primary: #2dd4bf;
   --color-brand: #2dd4bf;
 }

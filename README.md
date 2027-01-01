@@ -27,12 +27,18 @@ Open <http://localhost:4022/_console/>. The terminal shows how to sign in. The s
 The development server has loaded three made-up companies with their contacts, three ticket types, and thirty tickets with answers and notes.
 `OS_SEED_LOCALE=zh-Hans pnpm dev` loads them in Chinese, on an empty database. Besides the administrator you can sign in as an agent,
 `maya.collins@example.com` or `ben.archer@example.com`, and as the team lead, `ruth.delaney@example.com`, with the password the terminal shows.
+The tickets that nobody has are with the administrator at first. The team lead can put them back into the queue.
 
 On a computer the manual is behind the question mark at the top right: *This app's docs*.
 
 ## Install it
 
-`pnpm build` writes the app into one file, `dist/objectstack.json`. Install it into an ObjectStack server of yours:
+HotService is not in the ObjectStack marketplace yet, so you install it from [its repository](https://github.com/objectstack-ai/helpdesk). You need two things first:
+
+- An ObjectStack server of yours, in version 19. [Self-hosting](https://objectstack.ai/docs/deployment/self-hosting) says how to run one.
+- The repository with its packages, on your computer: `git clone`, `cd helpdesk` and `pnpm install`, as under *Try it*.
+
+`pnpm build` writes the app into one file, `dist/objectstack.json`. Install that into your server, as its administrator:
 
 ```bash
 pnpm exec objectstack package install dist/objectstack.json --url https://your-server.example.com --email you@example.com --password …

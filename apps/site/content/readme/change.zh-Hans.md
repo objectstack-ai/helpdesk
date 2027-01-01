@@ -1,6 +1,7 @@
 ---
 title: 修改
 description: 检查改动的命令，以及怎样把改动交给我们。
+of: 5c6ded05da36
 ---
 
 先读 [`AGENTS.md`](https://github.com/objectstack-ai/helpdesk/blob/main/AGENTS.md)（英文）：人和 AI 代理都按其中的规则工作。

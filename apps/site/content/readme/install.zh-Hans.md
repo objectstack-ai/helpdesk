@@ -1,9 +1,15 @@
 ---
 title: 安装
 description: 装到你自己的 ObjectStack 服务器上，以及怎样清除示例数据。
+of: 0b3d976110fb
 ---
 
-`pnpm build` 把整个应用写成一个文件 `dist/objectstack.json`。把它安装到你自己的 ObjectStack 服务器：
+HotService 还没有上架 ObjectStack 应用市场，所以要从[代码仓库](https://github.com/objectstack-ai/helpdesk)安装。先准备好两样东西：
+
+- 你自己的 ObjectStack 服务器，版本 19。怎样运行，见[自行部署（英文）](https://objectstack.ai/docs/deployment/self-hosting)。
+- 在你的电脑上下载代码并装好依赖：`git clone`、`cd helpdesk` 和 `pnpm install`，与[试用](/zh-Hans/docs/try)的前几步相同。
+
+`pnpm build` 把整个应用写成一个文件 `dist/objectstack.json`。再以管理员身份把它安装到服务器：
 
 ```bash
 pnpm exec objectstack package install dist/objectstack.json --url https://your-server.example.com --email you@example.com --password …

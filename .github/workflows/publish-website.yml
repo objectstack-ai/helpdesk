@@ -1,8 +1,9 @@
 name: Publish the website
 
-# Puts hotservice.ai live from main: builds the files, follows every link, and uploads them to Cloudflare.
+# Puts hotservice.ai live from main: one job builds the files and follows every link, the other uploads them to Cloudflare.
 #
 # Only by hand. The product owner decides what is published, and when: apps/site/README.md, "Publishing".
+# The actions are pinned by commit, because the second job holds the key to the website.
 on:
   workflow_dispatch: {}
 
@@ -12,18 +13,17 @@ permissions:
 concurrency:
   group: publish-website
 
+defaults:
+  run:
+    working-directory: apps/site
+
 jobs:
-  publish:
-    name: Publish
+  build:
+    name: Build
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    # Holds the two secrets and gives them to main alone. The step below is only a message: a branch can carry a copy without it.
-    environment: website
-    defaults:
-      run:
-        working-directory: apps/site
     steps:
-      # The button offers every branch.
+      # The button offers every branch. This is only a message: a branch can carry a copy without it. What holds is the environment below.
       - name: Only main is published
         if: github.ref != 'refs/heads/main'
         working-directory: .
@@ -31,17 +31,45 @@ jobs:
           echo "::error::hotservice.ai is published from main, and this run is on $GITHUB_REF. Start it again with main."
           exit 1
 
-      - uses: actions/checkout@v7
-      - uses: pnpm/action-setup@v6
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
-          cache: pnpm
-          cache-dependency-path: apps/site/pnpm-lock.yaml
-
+          package-manager-cache: false
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
       - run: pnpm check
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: website
+          path: apps/site/out
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    name: Publish
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # Holds the two secrets and gives them to main alone. No code of the site runs in this job, and no script of a package.
+    environment: website
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: website
+          path: apps/site/out
 
       # The secrets reach this one step. Without them Wrangler stops with an error.
       - run: pnpm release

@@ -18,7 +18,7 @@ It is a project of its own, with its own lockfile. HotService is installed and b
 installing from the [README](../../README.md), and the release notes from the [changelog](../../CHANGELOG.md). Only the home page (`lib/home/`), the first page
 of the documentation (`content/index.md`), and the Chinese of the README and the changelog (`content/`) are written in this directory.
 After a new page in `src/docs/` nothing has to be done here. Whoever changes *Try it*, *Install it* or *Work on it* in the README, or the changelog, changes the Chinese here too:
-the build stops when a page or a version has none, and ⛔ does not notice one that is out of date.
+the build stops when a page or a version has none, and when the README has changed since its Chinese was written. ⛔ It does not notice a changed text of the changelog, of the home page or an old picture.
 
 **The home page** has one layout, `components/home.tsx`, and its texts in `lib/home/en.tsx` and `lib/home/zh.tsx`. A change of one is a change of both. It says only what the app
 does today. What it does not do yet stands under *What it covers*; a feature moves from there with the release that brings it. The call it follows is that of the
@@ -38,6 +38,16 @@ product owner*).
 
 The documentation is that of `main`. So publish when the version that people can install is the one on `main`, ⛔ not while the manual describes something that is not released.
 
-The workflow reads `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`, a token made from the template *Edit Cloudflare Workers* and limited to this one account and to hotservice.ai.
-Both belong to the environment `website` of the repository (Settings, Environments), whose *Deployment branches* allow `main` alone. ⛔ Not to the secrets of the
-repository: a workflow on any branch can read those.
+**Set up once, in this order:**
+
+1. In the repository, *Settings* → *Environments*: create the environment `website`.
+2. Under *Deployment branches and tags* choose *Selected branches and tags* and add the branch `main`. ⛔ Not *Protected branches only*: that looks at branch protection rules,
+   and `main` is under a ruleset.
+3. Under *Required reviewers* add the product owner.
+4. In Cloudflare, add hotservice.ai to the account, and make an API token for this site alone: *Workers Scripts: Edit* on this one account, *Workers Routes: Edit* on the zone
+   hotservice.ai, and an expiry date. The template *Edit Cloudflare Workers* gives more than that. A role for this one Worker is
+   not enough yet: the first upload creates the Worker, and Cloudflare has no such role for its own domains. ⚠️ Nobody has uploaded with this token yet: when Cloudflare refuses, add
+   only the permission it names.
+5. Only now add `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`, to the environment. ⛔ Not to the secrets of the repository: a workflow on any branch can read those.
+
+The workflow builds and checks in a job that sees no secret, and uploads in a second one that runs no code of the site.

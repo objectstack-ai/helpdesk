@@ -19,7 +19,10 @@ function Section({ title, children, id }: { title: string; children: React.React
 export function Home({ text }: { text: HomeText }) {
   const { url, docs, other, story, waits, claim, closed, start, covers, yours, footer } = text;
   const Screen = ({ name, alt }: { name: string; alt: string }) => (
-    <img className="screen" src={`/images/${text.images}${name}`} alt={alt} {...sizeOf(text.images + name)} loading="lazy" />
+    // A screen of a computer is small on a phone. Pressing it opens the picture alone, where it can be made larger.
+    <a href={`/images/${text.images}${name}`} title={text.enlarge} className="block">
+      <img className="screen" src={`/images/${text.images}${name}`} alt={alt} {...sizeOf(text.images + name)} loading="lazy" />
+    </a>
   );
   const Steps = ({ steps }: { steps: string[][] }) => (
     <ol>
@@ -58,11 +61,9 @@ export function Home({ text }: { text: HomeText }) {
         <header className="pt-16 pb-14 md:pt-24">
           <h1 className="display max-w-4xl text-[2.6rem] md:text-7xl">{text.title}</h1>
           <p className="mt-7 max-w-2xl text-lg text-fd-muted-foreground md:text-xl">{text.intro}</p>
-          {text.notice && (
-            <p className="mt-6 max-w-2xl border-l-2 border-brand pl-4 text-fd-muted-foreground">
-              {text.notice.short} <a className={more} href="#covers">{text.notice.more}</a>
-            </p>
-          )}
+          <p className="mt-6 max-w-2xl border-l-2 border-brand pl-4 text-fd-muted-foreground">
+            {text.notice.short} <a className={more} href="#covers">{text.notice.more}</a>
+          </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link href={`${docs}/try`} className="rounded-md bg-fd-foreground px-5 py-3 font-semibold text-fd-background hover:opacity-90">
               {text.run}

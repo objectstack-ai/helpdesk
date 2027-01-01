@@ -1,4 +1,4 @@
-// Every link inside the built site leads to a page, a file and a heading that exist.
+// Every link inside the built site leads to a page, a file and a heading that exist, and no page shows the ** of Markdown as text.
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -9,6 +9,8 @@ const html = (path) => readFileSync(join(out, path), 'utf8').replace(/<script[\s
 const wrong = [];
 let links = 0;
 for (const file of files) {
+  const text = html(file).replace(/<(pre|code)\b[\s\S]*?<\/\1>/g, '').replace(/<[^>]+>/g, '');
+  for (const [around] of text.matchAll(/.{0,15}\*\*.{0,15}/g)) wrong.push(`${file}: ** stands in the text: ${around}`);
   const url = new URL(file.replace(/(index)?\.html$/, ''), 'https://hotservice.ai/');
   for (const [, , raw] of html(file).matchAll(/\s(href|src)="([^"]*)"/g)) {
     const target = new URL(raw.replaceAll('&amp;', '&'), url);
