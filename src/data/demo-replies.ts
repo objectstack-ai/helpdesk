@@ -55,7 +55,7 @@ const IN_ENGLISH = [
   'Only label printers with the driver of this year. The size of the sheet is read wrongly since Monday.',
   'The repair is in place since this morning. Please load the page again and print one label. It should fill the whole sheet.',
   'One of the two payments goes back to your card today. It takes three to five working days until you see it.',
-  'The bank shows only one of them so far. Is it still on its way?',
+  'The bank still shows both of them. Is the money on its way?',
   'Yes, we checked: it left us yesterday. The number of the refund is R-2291, in case your bank asks.',
   'Advertising. The same text came to our own mailbox last week.',
   'Choose Export above the list of orders, and under Group by choose Department. You get one sheet for each.',

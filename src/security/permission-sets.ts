@@ -11,9 +11,18 @@ const keep = { allowRead: true, allowCreate: true, allowEdit: true };
 /** What everybody in the support team may do. A set that may do more with one of these says so after it. */
 const team = { hd_ticket: keep, hd_reply: change, hd_note: change, hd_customer: keep, hd_contact: keep, hd_ticket_type: read };
 
-/** Everybody in the team changes and deletes only the replies and notes they logged themselves. */
+/** Who administers the platform or the organization. The platform gives these names. */
+const ADMINISTRATORS = ['platform_admin', 'org_owner', 'org_admin'];
+
+/**
+ * Everybody in the team changes and deletes only the replies and notes they logged themselves. An administrator who takes a position as well keeps those of
+ * everybody: a rule for rows holds for whoever has the set, whatever their other rights.
+ */
 const ownOnly = (['hd_reply', 'hd_note'] as const).flatMap((object) =>
-  (['update', 'delete'] as const).map((operation) => ({ name: `${object}_${operation}_own`, object, operation, using: 'created_by == current_user.id' })),
+  (['update', 'delete'] as const).flatMap((operation) => [
+    { name: `${object}_${operation}_own`, object, operation, using: 'created_by == current_user.id' },
+    { name: `${object}_${operation}_administrator`, object, operation, positions: ADMINISTRATORS, using: 'id != null' },
+  ]),
 );
 
 /** What the sender of the public form typed is read and never written: a ticket that carries it needs no contact (src/objects/ticket.object.ts). */

@@ -280,9 +280,10 @@ const offered = async (page: Page, id: string) => {
 test('the page of a ticket offers the buttons that work on it, and none to an administrator without a position', async ({ page, browser }) => {
   const ids: Record<string, string> = {};
   for (const status of ['nobody', 'open', 'waiting', 'solved', 'closed']) ids[status] = await logged(agent, `Offers, ${status}`);
-  await app.database.query(`update hd_ticket set owner_id = null where id = '${ids.nobody}'`);
-  await app.database.query(`update hd_ticket set status = 'waiting' where id = '${ids.waiting}'`);
-  await app.database.query(`update hd_ticket set status = 'solved', solved_at = now() where id = '${ids.solved}'`);
+  await agent.action('hd_ticket', 'hd_put_back', {}, ids.nobody);
+  await agent.action('hd_ticket', 'hd_log_answer', { body: 'Please try another socket.', channel: 'telephone' }, ids.waiting);
+  await agent.action('hd_ticket', 'hd_mark_solved', {}, ids.solved);
+  // Only a later card brings the button that closes.
   await app.database.query(`update hd_ticket set status = 'closed', closed_at = now(), close_reason = 'solved' where id = '${ids.closed}'`);
 
   await openAs(page, app, agent);

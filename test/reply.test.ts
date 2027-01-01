@@ -39,11 +39,15 @@ const BUTTONS = {
 };
 type Button = keyof typeof BUTTONS;
 
-/** The app itself: only a later card brings the buttons that close. */
+/** The app itself, as later the portal and mail. Only a later card brings the buttons that close. */
+const theApp = async () => [await stack.kernel.getServiceAsync<any>('objectql'), { context: { isSystem: true, tenantId: (await stack.contextFor(admin.token)).tenantId } }] as const;
 const asApp = async (values: { id: string } & Record<string, unknown>) => {
-  const data = await stack.kernel.getServiceAsync<any>('objectql');
-  const { tenantId } = await stack.contextFor(admin.token);
-  await data.update('hd_ticket', values, { context: { isSystem: true, tenantId } });
+  const [data, options] = await theApp();
+  await data.update('hd_ticket', values, options);
+};
+const arrives = async (values: { ticket: string } & Record<string, unknown>) => {
+  const [data, options] = await theApp();
+  return data.insert('hd_reply', { body: 'Without a button', channel: 'mail', ...values }, options);
 };
 const close = (id: string) => asApp({ id, status: 'closed', closed_at: new Date().toISOString(), close_reason: 'solved' });
 const log = async (who: Person = agent) => {
@@ -76,7 +80,7 @@ beforeAll(async () => {
 });
 afterAll(() => stack?.stop());
 
-// The table *What moves a ticket* of docs/phases/01/README.md, as far as its buttons exist: the status after each button that works, and the refusal of the rest.
+// The table *States of a ticket* of docs/phases/01/README.md, as far as its buttons exist: the status after each button that works, and the refusal of the rest.
 const NOT_SOLVED = { status: 409, code: 'TICKET_NOT_SOLVED' };
 const SOLVED = { status: 409, code: 'TICKET_SOLVED' };
 const TABLE: [status: string, has: 'owner' | 'nobody', Record<Button, string | object>][] = [
@@ -178,6 +182,45 @@ it('the first answer is the earliest one left, no message of the customer, and d
   expect(await read(id)).toMatchObject({ status: 'open', first_replied_at: null });
 });
 
+it('a reply that no button brings moves the ticket too, and a closed ticket refuses it', async () => {
+  const open = await ticketThat('solved', 'owner');
+  await arrives({ ticket: open, direction: 'customer' });
+  expect(await read(open)).toMatchObject({ status: 'open', solved_at: null });
+  const closed = await ticketThat('closed', 'owner');
+  for (const direction of ['customer', 'team']) await expect(arrives({ ticket: closed, direction })).rejects.toMatchObject({ code: 'TICKET_CLOSED' });
+  expect(await replies(closed)).toEqual([]);
+});
+
+it('an answer that arrives later and was given earlier is the first answer', async () => {
+  const id = await log();
+  await press(agent, 'hd_log_answer', id, ANSWER);
+  const earlier = '2026-06-01T10:00:00.000Z';
+  await arrives({ ticket: id, direction: 'team', happened_at: earlier });
+  expect((await read(id)).first_replied_at).toBe(earlier);
+  await arrives({ ticket: id, direction: 'team', happened_at: '2026-06-02T10:00:00.000Z' });
+  expect((await read(id)).first_replied_at).toBe(earlier);
+});
+
+it('an answer that the administrator restores is the first answer again, and moves no status', async () => {
+  const id = await log();
+  for (const body of ['First', 'Second']) await press(agent, 'hd_log_answer', id, { ...ANSWER, body });
+  await press(agent, 'hd_log_message', id, BUTTONS.hd_log_message); // open again
+  const [first, second] = await replies(id);
+  const { recycleBinEntryId } = (await ask(agent, 'DELETE', `/data/hd_reply/${first.id}`)).data;
+  expect((await read(id)).first_replied_at).toBe(second.happened_at);
+  const restore = (who: Person) => ask(who, 'POST', `/data/hd_reply/recycle-bin/${recycleBinEntryId}/restore`);
+  for (const who of [agent, lead, nobody]) expect((await restore(who)).status).toBe(403);
+  expect((await restore(admin)).status).toBe(200);
+  expect(await read(id)).toMatchObject({ status: 'open', first_replied_at: first.happened_at });
+});
+
+it('no button is open to AI, and one that names no ticket does nothing', async () => {
+  for (const button of Object.keys(BUTTONS) as Button[]) {
+    expect(config.actions!.find(({ name }) => name === button)!.ai?.exposed ?? false, button).toBe(false);
+    expect((await ask(agent, 'POST', `/actions/hd_ticket/${button}`, { params: BUTTONS[button] })).status, button).toBe(400);
+  }
+});
+
 describe('a reply and a note, once logged', () => {
   const both = async (who: Person) => {
     const id = await log();
@@ -209,14 +252,33 @@ describe('a reply and a note, once logged', () => {
     }
   });
 
-  it('are changed and deleted by the administrator too, whoever logged them', async () => {
-    const made = await both(agent);
-    for (const object of OBJECTS) {
-      const path = `/data/${object}/${made[object].id}`;
-      expect((await ask(admin, 'PATCH', path, { body: 'Without the address' })).status, object).toBe(200);
-      expect((await ask(admin, 'GET', path)).data.record, object).toMatchObject({ body: 'Without the address', created_by: agent.id });
-      expect((await ask(admin, 'DELETE', path)).status, object).toBe(200);
-    }
+  // The set of a position narrows what its holder does with the rows of others, and an administrator who takes one may not lose by it.
+  describe.each(['none', 'hd_agent', 'hd_team_lead'])('with the position %s', (position) => {
+    it.each(['the platform', 'the organization'])('are changed and deleted by who administers %s, whoever logged them', async (what) => {
+      const token = await stack.signUp(`${what === 'the platform' ? 'platform' : 'organization'}-${position}@example.com`);
+      const who = { token, id: (await stack.contextFor(token)).userId! };
+      const until = new Date(Date.now() + 86_400_000).toISOString();
+      if (what === 'the platform') {
+        const grant = { user_id: who.id, permission_set: 'admin_full_access', valid_until: until, reason: 'Helps out today' };
+        expect((await ask(admin, 'POST', '/data/sys_user_permission_set', grant)).status).toBe(201);
+      } else {
+        const [member] = await list(admin, 'sys_member', `?user_id=${who.id}`);
+        expect((await ask(admin, 'POST', '/auth/organization/update-member-role', { memberId: member.id, role: 'admin', organizationId: member.organization_id })).status).toBe(200);
+      }
+      if (position !== 'none') expect((await ask(admin, 'POST', '/data/sys_user_position', { user_id: who.id, position })).status).toBe(201);
+
+      const made = await both(agent);
+      for (const object of OBJECTS) {
+        const path = `/data/${object}/${made[object].id}`;
+        expect((await ask(who, 'PATCH', path, { body: 'Without the address' })).status, object).toBe(200);
+        expect((await ask(admin, 'GET', path)).data.record, object).toMatchObject({ body: 'Without the address', created_by: agent.id });
+        expect((await ask(who, 'DELETE', path)).status, object).toBe(200);
+      }
+      // The platform lets its administrator delete a ticket of somebody else, and that of the organization not. What is logged on it changes neither.
+      for (const ticket of [await log(), (await both(agent)).ticket]) {
+        expect((await ask(who, 'DELETE', `/data/hd_ticket/${ticket}`)).status).toBe(what === 'the platform' ? 200 : 403);
+      }
+    });
   });
 
   it('keep everything but the text and the way', async () => {

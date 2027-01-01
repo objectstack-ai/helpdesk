@@ -64,6 +64,37 @@ test.each([['hd_reply', () => reply], ['hd_note', () => note]] as const)('the hi
   for (const who of [agent, nobody]) expect(await who.call('POST', '/data/sys_comment', { thread_id: `${object}:${id()}`, body: 'Hello' })).toMatchObject({ status: 403 });
 });
 
+test('an administrator who takes a position keeps the right to change and delete what others logged, and whole tickets', async () => {
+  const { records } = (await app.owner.call('GET', `/data/sys_user?email=${app.owner.email}`)).data;
+  for (const position of ['hd_agent', 'hd_team_lead']) {
+    await app.owner.create('sys_user_position', { user_id: records[0].id, position });
+    const { id } = await agent.create('hd_ticket', { subject: 'Logged by an agent', description: 'The headset has no sound.', contact });
+    const logged = async () => {
+      await agent.action('hd_ticket', 'hd_log_answer', { body: 'Please try another socket.', channel: 'telephone' }, id);
+      await agent.action('hd_ticket', 'hd_add_note', { body: 'Her headset is four years old.' }, id);
+    };
+    await logged();
+    for (const object of ['hd_reply', 'hd_note']) {
+      const [row] = (await agent.call('GET', `/data/${object}?ticket=${id}`)).data.records;
+      expect(await app.owner.call('PATCH', `/data/${object}/${row.id}`, { body: 'Without the address' }), position).toMatchObject({ ok: true });
+      expect(await app.owner.call('DELETE', `/data/${object}/${row.id}`), position).toMatchObject({ ok: true });
+    }
+    await logged();
+    expect(await app.owner.call('DELETE', `/data/hd_ticket/${id}`), position).toMatchObject({ ok: true });
+  }
+});
+
+test('no button of a ticket is a tool of an AI', async () => {
+  const buttons = ['hd_log_answer', 'hd_log_message', 'hd_add_note', 'hd_mark_solved', 'hd_open_again'];
+  const before = JSON.stringify((await agent.call('GET', `/data/hd_ticket/${ticket}`)).data);
+  const offered = JSON.stringify(await agent.tool('list_actions', {}));
+  for (const button of buttons) {
+    expect(offered).not.toContain(button);
+    await agent.tool('run_action', { actionName: button, objectName: 'hd_ticket', recordId: ticket, params: { body: 'From an AI', channel: 'chat' } });
+  }
+  expect(JSON.stringify((await agent.call('GET', `/data/hd_ticket/${ticket}`)).data)).toBe(before);
+});
+
 const ASKED = [
   ['hd_contact', () => contact, 'Clara Whitmore'],
   ['hd_ticket', () => ticket, 'No sound'],

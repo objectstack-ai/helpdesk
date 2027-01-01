@@ -31,9 +31,9 @@ export async function replyCreated(ctx: HookContext<'hd_reply', 'afterInsert'>) 
   await ctx.api.object('hd_ticket').update({ id: ticket, solved_at: null, ...moved });
 }
 
-/** The status stays when an answer is deleted. The time of the first one is then that of the earliest left. */
-export async function replyDeleted(ctx: HookContext<'hd_reply', 'afterDelete'>) {
-  const { ticket, direction } = ctx.previous;
+/** The status stays when an answer is deleted, or comes back from the recycle bin. The time of the first one is then that of the earliest there is. */
+export async function replyDeletedOrRestored(ctx: HookContext<'hd_reply', 'afterDelete'> | HookContext<'hd_reply', 'afterRestore'>) {
+  const { ticket, direction } = ctx.event === 'afterRestore' ? ctx.result : ctx.previous;
   if (direction !== 'team') return;
   const held = await ctx.api.object('hd_ticket').findOne({ where: { id: ticket }, fields: ['id'], lockRows: true });
   if (held) await ctx.api.object('hd_ticket').update({ id: ticket, first_replied_at: await firstAnswer(ctx.api, ticket) });

@@ -1,6 +1,6 @@
 import type { TranslationData } from '@objectstack/spec/system';
 
-const TICKET_CLOSED = '工单已关闭，不能再添加内容。';
+const TICKET_CLOSED = '工单已关闭，不能再做任何改动。';
 const NOBODY_HAS_TICKET = '工单还没有负责人，请先认领。';
 
 /**
