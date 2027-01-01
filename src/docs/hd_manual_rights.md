@@ -12,10 +12,15 @@ Everybody in the support team holds one of two positions. Somebody without a pos
 |---|---|---|---|
 | Tickets | reads, adds, edits | reads, adds, edits | also deletes |
 | Who has a ticket | claims one that nobody has, puts back their own | also gives any ticket to a person or a queue | |
+| Answer, note, solve, open again | any ticket that is not closed | any ticket that is not closed | only with one of the two positions |
+| Replies and notes | reads all, changes and deletes their own | reads all, changes and deletes their own | changes and deletes all |
 | Companies and contacts | reads, adds, edits | reads, adds, edits | also deletes |
 | Ticket types | reads | reads | adds, edits, deletes |
 
 The administrator is the one who administers the whole installation. A team lead has no right over people, positions or settings.
+
+An administrator who also answers customers gives themselves the position **Agent** or **Team Lead**. Without one, the buttons of a ticket are not there.
+Replies and notes of a closed ticket are changed by nobody.
 
 ## Give Somebody a Position
 

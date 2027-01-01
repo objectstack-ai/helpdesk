@@ -40,6 +40,6 @@ export const ChangeTicket = defineHook({
     TICKET_NOT_IN_WORK: { message: 'Only an open ticket, or one that waits for the customer, can be put back.', status: 409 },
   },
   handler: ticketChanged,
-  capabilities: ['api.read'],
+  capabilities: ['api.read', 'api.write'], // it writes nothing: holding a ticket needs the right to
   timeoutMs: 5_000,
 });

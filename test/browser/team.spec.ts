@@ -32,9 +32,10 @@ for (const { screen, use, locale, person, number, ...words } of WALKS) {
       const form = page.getByRole('dialog', { name: words.title });
       await form.getByLabel(words.name, { exact: false }).first().fill(person);
       await form.getByRole('button', { name: words.company, exact: true }).click();
-      await expect(page.getByText('Birchwood Trading').last()).toBeVisible();
+      const company = page.getByRole('option', { name: 'Birchwood Trading' }); // the name stands in the list behind the form too
+      await expect(company).toBeVisible();
       await expect(page.getByText('Closed Down')).toBeHidden();
-      await page.getByText('Birchwood Trading').last().click();
+      await company.click();
       await form.getByLabel(words.phone).fill(number);
       await form.getByLabel(words.chat).fill('on.chat');
       await form.getByRole('button', { name: words.create }).click();

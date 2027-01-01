@@ -22,7 +22,15 @@ export const Ticket = ObjectSchema.create({
   enable: { files: true, feeds: false },
   highlightFields: ['ticket_number', 'subject', 'status', 'owner_id'],
   searchableFields: ['ticket_number', 'subject', 'description'],
-  actionLayout: { record: { pinned: [], more: ['hd_put_back'] } },
+  // ⛔ No `actionLayout`: a button it pins stands before the platform's *Claim*, which has to be the first. The `order` of the buttons places them (src/actions/).
+  // PLATFORM-GAP objectstack-ai/objectstack#47644: a related list takes names of columns only, no width and no wrapped lines. The text of a reply is cut to
+  // one line, and the columns after *From* need scrolling sideways at 1280.
+  relatedLists: [
+    { list: 'hd_reply', columns: ['body', 'direction', 'happened_at', 'channel', 'created_by'] },
+    { list: 'hd_note', columns: ['body', 'created_by', 'created_at'] },
+    'sys_attachment',
+    'sys_activity',
+  ],
   // The order of a new ticket too, which leaves out what nobody enters there: contact and question come first.
   fieldGroups: [
     { key: 'question', label: 'Question', fields: ['status', 'contact', 'customer', 'subject', 'description'] },

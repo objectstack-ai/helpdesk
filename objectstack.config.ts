@@ -8,7 +8,7 @@ import * as dashboards from './src/dashboards/index.js';
 import * as apps from './src/apps/index.js';
 import * as skills from './src/skills/index.js';
 import * as picklists from './src/picklists/index.js';
-import { assignmentRules, permissionSets, positions, queues } from './src/security/index.js';
+import { assignmentRules, capabilities, permissionSets, positions, queues } from './src/security/index.js';
 import * as datasets from './src/datasets/index.js';
 import * as pages from './src/pages/index.js';
 import * as books from './src/books/index.js';
@@ -90,6 +90,7 @@ export default defineStack({
   apps: exportsOf(apps),
   skills: exportsOf(skills),
   picklists: exportsOf(picklists),
+  capabilities: exportsOf(capabilities),
   permissions: exportsOf(permissionSets),
   positions: exportsOf(positions),
   queues: exportsOf(queues),
