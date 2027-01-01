@@ -11,12 +11,12 @@ type Course = {
   /** The hours since it was logged, then until the first answer, the solution and the closing, as far as they came. */
   hours: [since: number, answered?: number, solved?: number, closed?: number];
   owner?: 'Maya Collins' | 'Ben Archer' | 'Ruth Delaney';
-  /** The place of the contact and of the type in the lists of the language. One from the web form has no contact. */
-  contact?: 0 | 1 | 2 | 3 | 4;
+  /** The place of the contact and of the type in the lists of the language. */
+  contact: 0 | 1 | 2 | 3 | 4;
   type?: 0 | 1 | 2;
   status?: 'waiting' | 'solved' | 'closed';
   priority?: 'low' | 'high' | 'urgent';
-  source?: 'chat' | 'mail' | 'visit' | 'web_form';
+  source?: 'chat' | 'mail' | 'visit';
   close_reason?: 'solved' | 'duplicate' | 'invalid';
   /** The ticket this one repeats, or the closed one before it, by its place in the list. */
   duplicate_of?: number;
@@ -30,7 +30,7 @@ export const COURSE: Course[] = [
   { hours: [912, 1, 3, 72], owner: 'Maya Collins', contact: 0, type: QUESTION, status: 'closed', close_reason: 'solved' },
   { hours: [870, 2, 26, 98], owner: 'Ben Archer', contact: 2, type: FAULT, status: 'closed', close_reason: 'solved', priority: 'high' },
   { hours: [820, 4, 30, 101], owner: 'Maya Collins', contact: 3, type: REFUND, status: 'closed', close_reason: 'solved', source: 'chat' },
-  { hours: [745, undefined, undefined, 1], owner: 'Ruth Delaney', status: 'closed', close_reason: 'invalid', source: 'web_form' },
+  { hours: [745, undefined, undefined, 1], owner: 'Ruth Delaney', contact: 4, status: 'closed', close_reason: 'invalid' },
   { hours: [640, 1, 5], owner: 'Ben Archer', contact: 1, type: QUESTION, status: 'solved' },
   { hours: [590, 3, 50], owner: 'Maya Collins', contact: 4, type: REFUND, status: 'solved', source: 'mail' },
   { hours: [505, 1, 2], owner: 'Ruth Delaney', contact: 2, type: FAULT, status: 'solved', priority: 'urgent' },
@@ -52,28 +52,25 @@ export const COURSE: Course[] = [
   { hours: [30], contact: 0, type: QUESTION, source: 'chat', priority: 'low' },
   { hours: [28], owner: 'Maya Collins', contact: 2, type: QUESTION, previous_ticket: 1 },
   { hours: [26], contact: 3, type: FAULT },
-  { hours: [22], source: 'web_form' },
+  { hours: [22], contact: 2, type: FAULT, source: 'chat' },
   { hours: [7], owner: 'Ben Archer', contact: 1, type: FAULT, priority: 'urgent' },
-  { hours: [5], source: 'web_form' },
+  { hours: [5], contact: 0, type: QUESTION, source: 'mail' },
   { hours: [3], contact: 2, type: FAULT, priority: 'urgent' },
-  { hours: [1], source: 'web_form' },
+  { hours: [1], contact: 3, type: REFUND },
 ];
 
-/** The subject and the question, in the order of COURSE. One from the web form also has what its sender typed about themselves. */
-type Words = [subject: string, question: string, sender?: [name: string, company: string, contact: string]];
+/** In the order of COURSE. */
+type Words = [subject: string, question: string];
 
 const inWords = (words: Words[], contacts: string[], types: string[]) =>
   COURSE.map(({ hours: [since, ...later], owner, contact, type, duplicate_of, previous_ticket, ...course }, place) => {
-    const [subject, description, sender] = words[place];
+    const [subject, description] = words[place];
     const [answered, solved, closed] = later.map((hours) => hours && cel`now() - duration("${since - hours}h")`);
     return {
       subject,
       description,
-      contact: contact !== undefined ? contacts[contact] : undefined,
+      contact: contacts[contact],
       ticket_type: type !== undefined ? types[type] : undefined,
-      submitted_name: sender?.[0],
-      submitted_company: sender?.[1],
-      submitted_contact: sender?.[2],
       duplicate_of: duplicate_of !== undefined ? words[duplicate_of][0] : undefined,
       previous_ticket: previous_ticket !== undefined ? words[previous_ticket][0] : undefined,
       owner_id: owner,
@@ -89,7 +86,7 @@ export const ENGLISH: Words[] = [
   ['How do I add a second user?', 'We have a new colleague in the office. How does she get a sign-in of her own, and does that cost extra?'],
   ['Labels print on half the page', 'Since the update on Monday the shipping labels come out on the lower half of the sheet only. We print about sixty a day.'],
   ['Charged twice for March', 'The card was charged twice on the 3rd. Please send one of the two payments back.'],
-  ['Top rankings for your website', 'We bring your website to the first page of every search engine. Reply today for a special price.', ['Growth Team', 'Rank Rocket', 'promo@rank-rocket.example.com']],
+  ['Parcel from another shop is missing', 'I ordered a lamp from a lighting shop, and the parcel has not come. Where is it?'],
   ['Can orders be exported by department?', 'I need the orders of last month as a table, split by department. I only find one file with everything in it.'],
   ['Cancel the yearly plan', 'I closed my shop at the end of the month and do not need the program any more. Is the rest of the year paid back?'],
   ['Nobody can sign in this morning', 'All twelve of us get "service unavailable" after entering the password. Two trucks are waiting for their papers.'],
@@ -111,18 +108,18 @@ export const ENGLISH: Words[] = [
   ['Can we hide articles we no longer sell?', 'The list is full of old articles, and we do not want to delete them because of the old invoices.'],
   ['Labels again: now the barcode is missing', 'The position on the page is right since your repair. But on the small labels there is no barcode any more.'],
   ['Cash drawer does not open', 'In the shop on the corner the cash drawer stays shut after a sale. The printer beside it works.'],
-  ['Three colleagues do not get the code', 'Three of us wait for the sign-in code by text message since this morning, and it does not come. The others can work.', ['Jonas Reed', 'Farhill Logistics', '+12025550171']],
+  ['Three colleagues do not get the code', 'Three of us wait for the sign-in code by text message since this morning, and it does not come. The others can work.'],
   ['Order disappeared after saving', 'I saved an order of 42 lines, and it is not in the list. I do not want to type it again. Can you find it?'],
-  ['How long do you keep my data?', 'I am thinking about leaving at the end of the year. How long can I still get my invoices from you after that?', ['Mara Ellison', 'Ellison Ceramics', 'mara.ellison.studio']],
+  ['How long do you keep my data?', 'I am thinking about leaving at the end of the year. How long can I still get my invoices from you after that?'],
   ['Truck waits, customs papers do not open', 'The customs papers of today open as a white page. The truck should have left at ten.'],
-  ['Bought two seats too many', 'I bought two seats too many last week and nobody has used them yet. Can I give them back?', ['Tom Ashby', 'Ashby & Daughters', '+12025550184']],
+  ['Bought two seats too many', 'I bought two seats too many last week and nobody has used them yet. Can I give them back?'],
 ];
 
 export const CHINESE: Words[] = [
   ['怎么再加一个用户？', '办公室来了新同事，她怎么才能有自己的登录账号？要另外收费吗？'],
   ['面单只打在半张纸上', '周一更新以后，快递面单只打在纸的下半部分。我们每天要打六十张左右。'],
   ['三月份扣了两次款', '3 号那天银行卡被扣了两次，请把其中一笔退回来。'],
-  ['帮您的网站排到第一页', '我们能让您的网站在所有搜索引擎排到第一页，今天回复有优惠。', ['推广小组', '火箭排名', 'promo@rank-rocket.example.com']],
+  ['别家店的包裹没到', '我在一家灯具店买了台灯，包裹一直没到。现在到哪里了？'],
   ['订单能按部门导出吗？', '我要上个月的订单，做成表格，按部门分开。现在只找到一个把全部订单放在一起的文件。'],
   ['取消年度套餐', '我的店月底关了，不再需要这个软件。剩下几个月的钱能退吗？'],
   ['今天早上所有人都登录不了', '我们十二个人输完密码都提示“服务不可用”，两辆货车在等单据。'],
@@ -144,11 +141,11 @@ export const CHINESE: Words[] = [
   ['不再卖的商品能隐藏吗？', '列表里全是旧商品，因为以前的发票还要用，我们不想删掉。'],
   ['面单又有问题：条码没了', '你们修好以后，位置是对的。但是小面单上的条码不见了。'],
   ['钱箱打不开', '街角那家店，收款以后钱箱不弹开，旁边的打印机是好的。'],
-  ['三个同事收不到验证码', '从今天早上开始，我们有三个人一直收不到登录短信验证码，其他人可以正常工作。', ['何俊', '远山物流', '+12025550171']],
+  ['三个同事收不到验证码', '从今天早上开始，我们有三个人一直收不到登录短信验证码，其他人可以正常工作。'],
   ['保存后订单不见了', '我保存了一张 42 行的订单，列表里却没有。不想再录一遍，能帮我找回来吗？'],
-  ['我的数据会保留多久？', '我考虑年底不再续费。之后还有多长时间可以从你们这里取发票？', ['苏曼', '苏曼陶艺', 'suman-studio']],
+  ['我的数据会保留多久？', '我考虑年底不再续费。之后还有多长时间可以从你们这里取发票？'],
   ['货车在等，报关单打不开', '今天的报关单打开是一张白页，货车十点就该出发了。'],
-  ['多买了两个席位', '上周多买了两个席位，还没有人用过，可以退吗？', ['唐安', '唐记食品', '+12025550184']],
+  ['多买了两个席位', '上周多买了两个席位，还没有人用过，可以退吗？'],
 ];
 
 const ENGLISH_ROWS = inWords(ENGLISH, ['Clara Whitmore', 'Owen Tate', 'Priya Raman', 'Hugo Lindqvist', 'Nora Bellamy'], ['Fault', 'Question', 'Refund']);

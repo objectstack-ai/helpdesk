@@ -2,7 +2,7 @@ import { P } from '@objectstack/spec';
 import { defineAction } from '@objectstack/spec/ui';
 import { openAgain } from '../logic/close.js';
 
-/** A solved ticket by everybody in the team, a closed one by a team lead alone. What solving and closing wrote is cleared, and the history keeps it. */
+/** A solved ticket by everybody in the team, a closed one by a team lead alone. What solving and closing wrote is cleared, and the activity shows it for 14 days. */
 export const OpenAgain = defineAction({
   name: 'svc_open_again',
   label: 'Open Again',

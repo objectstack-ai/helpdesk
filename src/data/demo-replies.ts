@@ -57,7 +57,7 @@ const IN_ENGLISH = [
   'One of the two payments goes back to your card today. It takes three to five working days until you see it.',
   'The bank still shows both of them. Is the money on its way?',
   'Yes, we checked: it left us yesterday. The number of the refund is R-2291, in case your bank asks.',
-  'Advertising. The same text came to our own mailbox last week.',
+  'Not for us: the lamp is from another shop. I gave her the number to call.',
   'Choose Export above the list of orders, and under Group by choose Department. You get one sheet for each.',
   'We are working out how much of the year is left. You will hear from us in two days.',
   'The plan ran for seven of the twelve months. Accounting has to agree to the amount.',
@@ -95,7 +95,7 @@ const IN_CHINESE = [
   '其中一笔今天退回您的银行卡，三到五个工作日到账。',
   '银行里目前还是两笔，是还在路上吗？',
   '是的，我们查过，昨天已经退出。银行如果问起，退款编号是 R-2291。',
-  '广告。同样的内容上周也发到了我们自己的邮箱。',
+  '不归我们管：台灯是在别家店买的，已经把那家店的电话告诉她。',
   '在订单列表上方点“导出”，分组选“部门”，每个部门会有单独一张表。',
   '我们在算这一年还剩多少，两天内给您答复。',
   '十二个月用了七个月。金额要财务同意。',
@@ -131,8 +131,7 @@ const inWords = (said: string[], tickets: [subject: string, ...rest: unknown[]][
     const at = cel`now() - duration("${since - hours}h")`;
     const row = { ticket: tickets[place][0], body: said[n], created_by: owner, created_at: at };
     if (notes) return [row];
-    const channel = source === 'web_form' ? 'telephone' : source;
-    return [{ ...row, direction: what === 'message' ? 'customer' : 'team', channel, happened_at: at, still_ours: what === 'answer, still ours' }];
+    return [{ ...row, direction: what === 'message' ? 'customer' : 'team', channel: source, happened_at: at, still_ours: what === 'answer, still ours' }];
   });
 
 const ofNobody = (rows: ReturnType<typeof inWords>) => rows.map(({ created_by: _, ...row }) => row);

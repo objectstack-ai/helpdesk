@@ -33,7 +33,8 @@ either, until a team lead opens the duplicate again.
 Only the administrator can do this.
 
 1. Press the name of the app at the top left and choose **Setup**.
-2. For somebody new: under **Users & Organization** open **Users**, press **Create User**, and choose **Agent** or **Team Lead** as the position.
+2. For somebody new: under **Users & Organization** open **Users**, press **Create User**, and choose **Agent** or **Team Lead** in the field
+   **Position**. Leave **Permission Set** empty, though it has entries of the same names: it lets somebody see the tickets, and not claim one.
 3. For somebody who has an account: under **Access & Sharing** open **Positions**, then **Agent** or **Team Lead**, then **Members**, and press
    **Add members**.
 

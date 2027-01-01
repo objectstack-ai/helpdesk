@@ -15,7 +15,8 @@ it('the demo company has three companies, a person without one, three ticket typ
     expect(tickets).toHaveLength(30);
     expect([...new Set(tickets.map(({ status }) => status ?? 'open'))].sort()).toEqual(['closed', 'open', 'solved', 'waiting']);
     expect(tickets.filter(({ owner_id, status }) => !owner_id && !status)).toHaveLength(6); // to claim
-    expect(tickets.filter(({ contact }) => !contact).every(({ submitted_name, source }) => submitted_name && source === 'web_form')).toBe(true);
+    // Nothing came by a form: there is none yet.
+    expect(tickets.filter(({ contact, submitted_name }) => !contact || submitted_name)).toEqual([]);
     expect(seeded('svc_reply', language)).toHaveLength(29);
     expect(seeded('svc_note', language)).toHaveLength(6);
   }

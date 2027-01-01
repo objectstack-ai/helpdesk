@@ -6,7 +6,7 @@ import config from '../objectstack.config';
 // a row to OBJECTS, which also asks for it as somebody without a position. `search` finds a demo record, and `valid` is enough to create one. More on a
 // ticket is in test/ticket.test.ts, and on a reply or a note, which only the buttons of a ticket make, in test/reply.test.ts.
 const OBJECTS = {
-  svc_ticket: { agent: 'read, create, edit', lead: 'read, create, edit', search: 'Rankings', valid: { subject: 'Made in a test', description: 'Is it?', contact: '' } },
+  svc_ticket: { agent: 'read, create, edit', lead: 'read, create, edit', search: 'Parcel', valid: { subject: 'Made in a test', description: 'Is it?', contact: '' } },
   svc_customer: { agent: 'read, create, edit', lead: 'read, create, edit', search: 'Birchwood', valid: { name: 'Made in a test' } },
   svc_contact: { agent: 'read, create, edit', lead: 'read, create, edit', search: 'Clara', valid: { name: 'Made in a test' } },
   svc_reply: { agent: 'read', lead: 'read', search: 'sign-in', valid: { body: 'Made in a test' } },
