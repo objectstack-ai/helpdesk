@@ -1,8 +1,10 @@
 # HotService
 
-**An open-source support app: your customers ask in one place, your team answers there, and nothing gets lost.**
+**An open-source support app: your team keeps every question of a customer in one place until it is answered.**
 
-> **Not ready to use yet.** The app is being built: today it holds companies, contacts and ticket types, and no tickets.
+> **This is a beta.** Your support team logs tickets, shares them, writes down each answer and closes them. Customers cannot sign in yet, the app sends and
+> receives no mail, and there are no help articles. What it does, for the administrator who installs it: [English](docs/marketplace/listing.md),
+> [简体中文](docs/marketplace/listing.zh-CN.md).
 
 Built on [ObjectStack](https://github.com/objectstack-ai/objectstack). The whole application is readable definitions, so you, or your AI agent, can
 change it. It stands alone and needs no other app.
@@ -22,11 +24,44 @@ pnpm dev
 
 Open <http://localhost:4022/_console/>. The terminal shows how to sign in. The screens are in English or Simplified Chinese, as your browser is.
 
-The development server has loaded three made-up companies with their contacts, and three ticket types. `OS_SEED_LOCALE=zh-Hans pnpm dev` loads them in
-Chinese, on an empty database. Besides the administrator you can sign in as an agent, `maya.collins@example.com` or `ben.archer@example.com`, and as the
-team lead, `ruth.delaney@example.com`, with the password the terminal shows. A company that installs the built app starts empty, without these people.
+The development server has loaded three made-up companies with their contacts, three ticket types, and thirty tickets with answers and notes.
+`OS_SEED_LOCALE=zh-Hans pnpm dev` loads them in Chinese, on an empty database. Besides the administrator you can sign in as an agent,
+`maya.collins@example.com` or `ben.archer@example.com`, and as the team lead, `ruth.delaney@example.com`, with the password the terminal shows.
 
 On a computer the manual is behind the question mark at the top right: *This app's docs*.
+
+## Install it
+
+`pnpm build` writes the app into one file, `dist/objectstack.json`. Install it into an ObjectStack server of yours:
+
+```bash
+pnpm exec objectstack package install dist/objectstack.json --url https://your-server.example.com --email you@example.com --password …
+```
+
+The sample data comes with it, without the people above: every ticket belongs to who installed it. It is in Simplified Chinese if that is the
+default language of your company before you install (**Setup** → **Company Settings** → **Language & Region**, then **Save changes**).
+
+To remove the sample data, open **Setup** → **Browse Marketplace** and the page of the app, and choose **Purge sample data** under the three dots. An app
+that is not in the marketplace has no page there, and no screen leads to this. Send the request yourself then, as the administrator:
+
+```bash
+TOKEN=$(curl -s https://your-server.example.com/api/v1/auth/sign-in/email -H "Content-Type: application/json" \
+  -d '{"email":"you@example.com","password":"…"}' | jq -r .token)
+curl -X POST https://your-server.example.com/api/v1/marketplace/install-local/app.objectstack.hotservice/purge-sample-data \
+  -H "Authorization: Bearer $TOKEN"
+```
+
+Do this before your team starts its real work. What your team added stays. What you only changed in a sample can go with it: enter what you want to keep
+as a record of your own, with a name that no sample has. If you changed the **Default language** since the install, a later version can bring removed
+sample data back in the new language. Remove it again then.
+
+To uninstall the app, open **Setup** → **Installed Apps**. Every record stays in the database, the samples too: remove the sample data first.
+
+A server that starts the file by itself (`pnpm start`) loads the sample data too, and there it cannot be removed. Start it with `OS_SEED_LOCALE=none` each
+time, and it stays empty. Every start then prints *Boot seed refused* and tells you to unset the setting. That is expected: leave it set, or the sample
+data loads.
+
+What to do after that is on the page *First Steps* of the manual.
 
 ## Work on it
 

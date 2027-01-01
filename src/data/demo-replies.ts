@@ -2,7 +2,7 @@ import { cel } from '@objectstack/spec';
 import { defineSeed } from '@objectstack/spec/data';
 import { Note, Reply } from '../objects/index.js';
 import { CHINESE, COURSE, ENGLISH } from './demo-tickets.js';
-import { chinese, english } from './languages.js';
+import { chinese, english, withoutStaff, withStaff } from './languages.js';
 
 // What was said on the demo tickets, and the notes of the team. The hook that moves a ticket leaves these alone (src/logic/reply.ts), so each exchange has to
 // end where COURSE says its ticket stands: an answer comes first at the hour noted there, and test/demo.test.ts looks at both.
@@ -135,10 +135,18 @@ const inWords = (said: string[], tickets: [subject: string, ...rest: unknown[]][
     return [{ ...row, direction: what === 'message' ? 'customer' : 'team', channel, happened_at: at, still_ours: what === 'answer, still ours' }];
   });
 
+const ofNobody = (rows: ReturnType<typeof inWords>) => rows.map(({ created_by: _, ...row }) => row);
+
 /** In any order: the platform loads the tickets first. */
 export const demoReplies = [
-  defineSeed(Reply, { ...english, externalId: 'body', records: inWords(IN_ENGLISH, ENGLISH, false) }),
-  defineSeed(Note, { ...english, externalId: 'body', records: inWords(IN_ENGLISH, ENGLISH, true) }),
-  defineSeed(Reply, { ...chinese, externalId: 'body', records: inWords(IN_CHINESE, CHINESE, false) }),
-  defineSeed(Note, { ...chinese, externalId: 'body', records: inWords(IN_CHINESE, CHINESE, true) }),
-];
+  { language: english, said: IN_ENGLISH, tickets: ENGLISH },
+  { language: chinese, said: IN_CHINESE, tickets: CHINESE },
+].flatMap(({ language, said, tickets }) =>
+  [Reply, Note].flatMap((object) => {
+    const rows = inWords(said, tickets, object === Note);
+    return [
+      defineSeed(object, { ...language, ...withStaff, externalId: 'body', records: rows }),
+      defineSeed(object, { ...language, ...withoutStaff, externalId: 'body', records: ofNobody(rows) }),
+    ];
+  }),
+);

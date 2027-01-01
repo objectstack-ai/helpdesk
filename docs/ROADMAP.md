@@ -20,6 +20,10 @@ each ends in a version that can be used for real work.
 **AI search** finds an article by its meaning. For that the administrator sets up a provider of embeddings. Without one the articles are found by the
 ordinary search, and on the community edition, which has no AI chat, no conclusion is written.
 
+**The first release** is a beta in the marketplace, before phase 1 is complete: companies and contacts, and tickets from logging to closing, with answers and
+internal notes. It has no public form, no articles and no AI search. Those complete phase 1 in a later release. The portal, mail and the help center follow
+with their phases, and phase 5 ends the beta.
+
 In every phase: who may see what, use on a phone, demo data, and a manual in both languages.
 
 **Later:** AI that suggests type and priority.

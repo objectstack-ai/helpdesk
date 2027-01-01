@@ -15,7 +15,7 @@ test.afterAll(() => app?.stop());
 
 const { defaultBrowserType: _, ...iPhone } = devices['iPhone 13'];
 const ENGLISH = { locale: 'en-US', add: 'New Contact', title: 'Create Contact', name: 'Name', company: 'Company', phone: 'Telephone', chat: 'Chat Account', create: /^Create(?! more)/, search: 'Search', help: 'Help & Documentation', docs: "This app's docs", manual: 'Companies and Contacts' };
-const CHINESE = { locale: 'zh-CN', add: '新建联系人', title: '新建联系人', name: '姓名', company: '客户公司', phone: '电话', chat: '聊天账号', create: /^创建/, search: '搜索', help: '帮助与文档', docs: '本应用文档', manual: '客户公司和联系人' };
+const CHINESE = { locale: 'zh-CN', add: '新建联系人', title: '新建联系人', name: '姓名', company: '客户', phone: '电话', chat: '聊天账号', create: /^创建/, search: '搜索', help: '帮助与文档', docs: '本应用文档', manual: '客户和联系人' };
 const WALKS = [
   { ...ENGLISH, screen: 'a computer', use: {}, person: 'Clara Whitmore', number: '+12025550112' },
   { ...CHINESE, screen: 'a computer', use: {}, person: '陈雨', number: '+12025550127' },

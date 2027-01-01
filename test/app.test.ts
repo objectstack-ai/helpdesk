@@ -30,11 +30,12 @@ describe('the app boots and is served to a signed-in user', () => {
     expect(items.filter((app) => app._packageId === config.manifest?.id).map(({ name }) => name)).toEqual(['svc_app']);
   });
 
-  it('has its name in English and in Simplified Chinese', async () => {
+  it('has the name of the product in both languages, and inside the app a name of its own', async () => {
     const id = config.manifest!.id;
     expect(config.manifest?.name).toBe('HotService');
     const { translations } = await read('/i18n/translations/zh-Hans');
     expect(translations.packages[id].name).toBe('HotService');
+    expect([config.apps?.[0].label, translations.apps.svc_app.label]).toEqual(['Customer Service', '客服中心']);
   });
 });
 

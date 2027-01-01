@@ -1,6 +1,6 @@
 import { execFile, spawn, type ChildProcess } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
-import { mkdtemp } from 'node:fs/promises';
+import { mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
@@ -34,8 +34,8 @@ export class User {
     return new User(origin, this.email, this.password, this.token);
   }
 
-  async call(method: string, path: string, body?: unknown): Promise<Answer> {
-    const response = await fetch(`${this.origin}/api/v1${path}`, {
+  async call(method: string, path: string, body?: unknown, base = '/api/v1'): Promise<Answer> {
+    const response = await fetch(`${this.origin}${base}${path}`, {
       method,
       // `origin` as the Console sends it: the server may refuse a sign-in without one.
       headers: { 'content-type': 'application/json', origin: this.origin, ...(this.token && { authorization: `Bearer ${this.token}` }) },
@@ -98,6 +98,8 @@ export interface RunningApp {
    * config file, as a customer does who upgrades.
    */
   startAnother(configFile?: string): Promise<string>;
+  /** Installs the build into the running server, as an administrator does with a file, or the same under a higher `version`. For `{ installed: true }`. */
+  install(version?: string): Promise<void>;
   /** Ends one of the servers at once, as a power cut does: nothing it was doing is finished. */
   kill(origin: string): Promise<void>;
   /** What the servers have printed so far, to look into a call that failed. */
@@ -129,9 +131,9 @@ export const build = async (file: string, output: string, cli = CLI) => {
 /** One pair for each database: with another one nobody stays signed in, and the server cannot read what it encrypted. */
 export const newSecrets = () => ({ OS_AUTH_SECRET: randomBytes(32).toString('hex'), OS_SECRET_KEY: randomBytes(32).toString('hex') });
 
-/** Starts a built artifact as a customer does. `healthy` says when it answers. Another version of the app has a command line of its own. */
-export const spawnServer = (directory: string, artifact: string, origin: string, settings: Record<string, string>, cli = CLI) =>
-  spawn(cli, ['start', '--artifact', artifact, '--port', new URL(origin).port], {
+/** Starts a built artifact as a customer does, or an empty server. `healthy` says when it answers. Another version of the app has a command line of its own. */
+export const spawnServer = (directory: string, artifact: string | undefined, origin: string, settings: Record<string, string>, cli = CLI) =>
+  spawn(cli, ['start', ...(artifact ? ['--artifact', artifact] : []), '--port', new URL(origin).port], {
     cwd: directory,
     detached: true, // a process group of its own, so that stopping it leaves no child behind
     stdio: ['ignore', 'pipe', 'pipe'],
@@ -142,15 +144,19 @@ export const spawnServer = (directory: string, artifact: string, origin: string,
       OS_AUTOMATION_SCHEDULED_WORK_ENABLED: 'true',
       // Sign-ins are limited per IP address, and here everyone signs in from one machine.
       OS_AUTH_RATE_LIMIT_MAX: '1000',
+      // No sample data: the platform loads none for a language that no set names, and prints an error for it. What an install brings is in
+      // test/postgres/install.test.ts. PLATFORM-GAP objectstack-ai/objectstack#47864: no setting says that a server starts without sample data.
+      OS_SEED_LOCALE: 'none',
       ...settings,
     },
   });
 
 /**
  * Builds the app a config file describes and starts it the way a customer runs it : the built
- * artifact alone, in production mode, on an empty PostgreSQL database of its own.
+ * artifact alone, in production mode, on an empty PostgreSQL database of its own. With `installed` the server starts without the app, and
+ * `install` puts it in.
  */
-export const startApp = async (configFile: string): Promise<RunningApp> => {
+export const startApp = async (configFile: string, { installed = false } = {}): Promise<RunningApp> => {
   // Outside the repository: the server reads an objectstack.config.ts it finds where it is started.
   const home = await mkdtemp(join(tmpdir(), 'helpdesk-test-'));
   const artifact = join(home, 'objectstack.json');
@@ -165,7 +171,7 @@ export const startApp = async (configFile: string): Promise<RunningApp> => {
     const secrets = newSecrets();
     let log = '';
     const servers = new Map<string, ChildProcess>();
-    const serve = async (directory: string, artifact: string) => {
+    const serve = async (directory: string, artifact?: string) => {
       const origin = `http://localhost:${await freePort()}`;
       const server = spawnServer(directory, artifact, origin, { ...secrets, OS_DATABASE_URL: database.url });
       servers.set(origin, server);
@@ -174,7 +180,7 @@ export const startApp = async (configFile: string): Promise<RunningApp> => {
       await healthy(origin, server, () => log);
       return origin;
     };
-    const origin = await serve(home, artifact);
+    const origin = await serve(home, installed ? undefined : artifact);
 
     const enter = async (path: '/auth/sign-up/email' | '/auth/sign-in/email', name: string) => {
       const email = `${name}@example.com`;
@@ -201,6 +207,18 @@ export const startApp = async (configFile: string): Promise<RunningApp> => {
         const itsArtifact = configFile ? join(directory, 'objectstack.json') : artifact;
         if (configFile) await build(configFile, itsArtifact);
         return serve(directory, itsArtifact);
+      },
+      install: async (version) => {
+        let file = artifact;
+        if (version) {
+          const built = JSON.parse(await readFile(artifact, 'utf8'));
+          file = join(home, `${version}.json`);
+          await writeFile(file, JSON.stringify({ ...built, manifest: { ...built.manifest, version } }));
+        }
+        const signIn = ['--email', owner.email, '--password', owner.password];
+        await promisify(execFile)(CLI, ['package', 'install', file, '--url', origin, ...signIn], { cwd: home, env: ownSettings() }).catch((error) => {
+          throw new Error(`The install failed:\n${error.stdout}${error.stderr}`);
+        });
       },
       kill: async (origin) => {
         const server = servers.get(origin)!;

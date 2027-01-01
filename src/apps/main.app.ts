@@ -1,10 +1,10 @@
 import { defineApp } from '@objectstack/spec/ui';
 
-/** The one app of this package: the workspace of the support team. A card adds its entries to `navigation`. */
+/** The one app of this package: the workspace of the support team. Who works in it reads what it is for; *HotService* is the name of the product. A card adds its entries to `navigation`. */
 export default defineApp({
   name: 'svc_app',
-  label: 'HotService',
-  description: 'Tickets, customers and help articles of the support team',
+  label: 'Customer Service',
+  description: 'Tickets, companies and contacts of the support team',
   icon: 'life-buoy',
   navigation: [
     { id: 'nav_tickets', type: 'object', objectName: 'svc_ticket', label: 'Tickets', icon: 'life-buoy' },

@@ -1,10 +1,10 @@
 import { cel } from '@objectstack/spec';
 import { defineSeed } from '@objectstack/spec/data';
 import { Ticket } from '../objects/index.js';
-import { chinese, english } from './languages.js';
+import { chinese, english, withoutStaff, withStaff } from './languages.js';
 
 // Thirty invented tickets, the oldest first. Who asks is a maker of a program for orders and stock. What happened to a ticket is the same in both
-// languages, and its words stand below. The owners are the demo staff of objectstack.config.ts, which only `pnpm dev` creates.
+// languages, and its words stand below. The owners are the demo staff of objectstack.config.ts, which only `pnpm dev` creates (languages.ts).
 // PLATFORM-GAP objectstack-ai/objectstack#47605: the platform gives every seeded row without an owner to its first
 // administrator, also one that waits in a queue. Until then the tickets without an owner belong to *Dev Admin* in `pnpm dev`, and *To Claim* starts empty.
 type Course = {
@@ -151,15 +151,13 @@ export const CHINESE: Words[] = [
   ['多买了两个席位', '上周多买了两个席位，还没有人用过，可以退吗？', ['唐安', '唐记食品', '+12025550184']],
 ];
 
+const ENGLISH_ROWS = inWords(ENGLISH, ['Clara Whitmore', 'Owen Tate', 'Priya Raman', 'Hugo Lindqvist', 'Nora Bellamy'], ['Fault', 'Question', 'Refund']);
+const CHINESE_ROWS = inWords(CHINESE, ['陈雨', '王磊', '周明', '林晓', '赵宁'], ['故障', '咨询', '退款']);
+const ofNobody = (rows: typeof ENGLISH_ROWS) => rows.map(({ owner_id: _, ...row }) => row);
+
 export const demoTickets = [
-  defineSeed(Ticket, {
-    ...english,
-    externalId: 'subject',
-    records: inWords(ENGLISH, ['Clara Whitmore', 'Owen Tate', 'Priya Raman', 'Hugo Lindqvist', 'Nora Bellamy'], ['Fault', 'Question', 'Refund']),
-  }),
-  defineSeed(Ticket, {
-    ...chinese,
-    externalId: 'subject',
-    records: inWords(CHINESE, ['陈雨', '王磊', '周明', '林晓', '赵宁'], ['故障', '咨询', '退款']),
-  }),
+  defineSeed(Ticket, { ...english, ...withStaff, externalId: 'subject', records: ENGLISH_ROWS }),
+  defineSeed(Ticket, { ...english, ...withoutStaff, externalId: 'subject', records: ofNobody(ENGLISH_ROWS) }),
+  defineSeed(Ticket, { ...chinese, ...withStaff, externalId: 'subject', records: CHINESE_ROWS }),
+  defineSeed(Ticket, { ...chinese, ...withoutStaff, externalId: 'subject', records: ofNobody(CHINESE_ROWS) }),
 ];
