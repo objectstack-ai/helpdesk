@@ -33,7 +33,7 @@ These may come in later versions. Please do not install this version for one of 
 | Answer, add notes, mark as solved | yes | yes | with one of the two positions |
 | Claim a ticket | when nobody has it | any ticket | with one of the two positions |
 | Give a ticket to somebody else | no | yes | yes |
-| Close a ticket | as duplicate or invalid | for any reason | with one of the two positions |
+| Close a ticket | as duplicate or invalid | for any reason | with one of the two positions, as solved only with Team Lead |
 | Open a closed ticket again | no | yes | with the position Team Lead |
 | Ticket types, people and positions | no | no | yes |
 
@@ -53,9 +53,14 @@ The manual leads you through it: on a computer, press the question mark at the t
 The installation suggests granting *Everybody* to all signed-in users. It gives no right to anything, so you can dismiss it.
 
 **With sample data** you get three invented companies, five contacts, three ticket types and thirty tickets in every state, with answers and notes. All
-tickets belong to you at first. The data is in Simplified Chinese where that is the language of your company or your own, and in English everywhere else. An
-install on a server of your own always brings it. You can remove it again with **Purge sample data** under the three dots on the page of the app in
-the marketplace. What you and your colleagues entered stays.
+tickets belong to you at first. An install on a server of your own always brings it.
+
+- **Its language** is fixed when you install. For Simplified Chinese, set that first as the **Default language** of your company, under **Setup** →
+  **Language & Region**. As long as nobody has saved one there, the one saved in your own preferences counts. In all other cases the data is in
+  English, whatever the language of your browser.
+- **To remove it**, open **Setup** → **Browse Marketplace** and the page of this app, and choose **Purge sample data** under the three dots. What you and
+  your colleagues entered stays, also the samples it needs. Samples that you changed, solved or closed go, unless you gave them another subject or name.
+  Do not give an entry of your own the name of a sample: it may go with it.
 
 **Without sample data** every list is empty, and there are no ticket types yet.
 

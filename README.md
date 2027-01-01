@@ -38,12 +38,27 @@ On a computer the manual is behind the question mark at the top right: *This app
 pnpm exec objectstack package install dist/objectstack.json --url https://your-server.example.com --email you@example.com --password …
 ```
 
-The sample data comes with it, without the people above: every ticket belongs to who installed it. To remove the sample data, open the page of the app in the
-marketplace and choose **Purge sample data** under the three dots. On a server without the marketplace, send a `POST` to
-`/api/v1/marketplace/install-local/app.objectstack.hotservice/purge-sample-data` as the administrator. What your team entered stays.
+The sample data comes with it, without the people above: every ticket belongs to who installed it. It is in Simplified Chinese if that is the
+default language of your company before you install (**Setup** → **Language & Region**).
+
+To remove the sample data, open **Setup** → **Browse Marketplace** and the page of the app, and choose **Purge sample data** under the three dots. An app
+that is not in the marketplace has no page there, and no screen leads to this. Send the request yourself then, as the administrator:
+
+```bash
+TOKEN=$(curl -s https://your-server.example.com/api/v1/auth/sign-in/email -H "Content-Type: application/json" \
+  -d '{"email":"you@example.com","password":"…"}' | jq -r .token)
+curl -X POST https://your-server.example.com/api/v1/marketplace/install-local/app.objectstack.hotservice/purge-sample-data \
+  -H "Authorization: Bearer $TOKEN"
+```
+
+What your team entered stays, also the samples it needs. Samples that you changed, solved or closed go, unless you gave them another subject or name. Do not
+give an entry of your own the name of a sample: it may go with it.
+
+To uninstall the app, open **Setup** → **Installed Apps**. Every record stays in the database, the samples too: remove the sample data first.
 
 A server that starts the file by itself (`pnpm start`) loads the sample data too, and there it cannot be removed. Start it with `OS_SEED_LOCALE=none` each
-time, and it stays empty.
+time, and it stays empty. Every start then prints *Boot seed refused* and tells you to unset the setting. That is expected: leave it set, or the sample
+data loads.
 
 What to do after that is on the page *First Steps* of the manual.
 

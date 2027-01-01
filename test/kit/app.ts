@@ -1,6 +1,6 @@
 import { execFile, spawn, type ChildProcess } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
-import { mkdtemp } from 'node:fs/promises';
+import { mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
@@ -98,8 +98,8 @@ export interface RunningApp {
    * config file, as a customer does who upgrades.
    */
   startAnother(configFile?: string): Promise<string>;
-  /** Installs the build into the running server, as an administrator does with a file. For `startApp(…, { installed: true })`. */
-  install(): Promise<void>;
+  /** Installs the build into the running server, as an administrator does with a file, or the same under a higher `version`. For `{ installed: true }`. */
+  install(version?: string): Promise<void>;
   /** Ends one of the servers at once, as a power cut does: nothing it was doing is finished. */
   kill(origin: string): Promise<void>;
   /** What the servers have printed so far, to look into a call that failed. */
@@ -144,7 +144,8 @@ export const spawnServer = (directory: string, artifact: string | undefined, ori
       OS_AUTOMATION_SCHEDULED_WORK_ENABLED: 'true',
       // Sign-ins are limited per IP address, and here everyone signs in from one machine.
       OS_AUTH_RATE_LIMIT_MAX: '1000',
-      // No sample data: the platform loads none for a language that no set names. What an install brings is in test/postgres/install.test.ts.
+      // No sample data: the platform loads none for a language that no set names, and prints an error for it. What an install brings is in
+      // test/postgres/install.test.ts. PLATFORM-GAP objectstack-ai/objectstack#47864: no setting says that a server starts without sample data.
       OS_SEED_LOCALE: 'none',
       ...settings,
     },
@@ -207,9 +208,15 @@ export const startApp = async (configFile: string, { installed = false } = {}): 
         if (configFile) await build(configFile, itsArtifact);
         return serve(directory, itsArtifact);
       },
-      install: async () => {
+      install: async (version) => {
+        let file = artifact;
+        if (version) {
+          const built = JSON.parse(await readFile(artifact, 'utf8'));
+          file = join(home, `${version}.json`);
+          await writeFile(file, JSON.stringify({ ...built, manifest: { ...built.manifest, version } }));
+        }
         const signIn = ['--email', owner.email, '--password', owner.password];
-        await promisify(execFile)(CLI, ['package', 'install', artifact, '--url', origin, ...signIn], { cwd: home, env: ownSettings() }).catch((error) => {
+        await promisify(execFile)(CLI, ['package', 'install', file, '--url', origin, ...signIn], { cwd: home, env: ownSettings() }).catch((error) => {
           throw new Error(`The install failed:\n${error.stdout}${error.stderr}`);
         });
       },

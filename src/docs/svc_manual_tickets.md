@@ -82,8 +82,8 @@ and **Duplicate Of** are empty. They can still be read under **Activity**.
 
 ## Give a Ticket to Somebody Else
 
-Only a team lead can do this. Choose **Change Owner** under the three dots, then **A person** or **A queue**. **Support Team** is the queue of everybody in
-the team. Queues of your own are listed in the field **Queue**.
+Only a team lead or the administrator can do this. Choose **Change Owner** under the three dots, then **A person** or **A queue**. **Support Team** is the
+queue of everybody in the team. Queues of your own are listed in the field **Queue**.
 
 ## The Lists
 
@@ -106,5 +106,3 @@ subject or the question. All tickets of a company or a contact are on its page.
 - **A closed ticket** is changed by nobody, and takes no reply and no note. Only a team lead can open it again.
 - **Who a reply is from, and its time**, are written when you log it.
 - **The company** is always that of the contact. When you choose another contact, it changes as soon as you save.
-- **What the sender of the web form entered** about themselves is under **From the Web Form, Not Verified**. Nobody checked it. Find the contact yourself,
-  or add one, and choose it in the ticket.

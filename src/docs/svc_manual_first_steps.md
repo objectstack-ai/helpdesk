@@ -10,8 +10,9 @@ This page is for the administrator. It takes you from the new app to the first c
 
 ## 1. Set the Time Zone
 
-Press the name of the app at the top left and choose **Setup**. Under **Company Settings** open **Language & Region** and choose the **Default timezone**.
-Until then the times in a ticket may be hours off.
+Press the name of the app at the top left and choose **Setup**. Under **Company Settings** open **Language & Region**. Type the name of your
+time zone in **Default timezone**, such as `America/Chicago` or `Europe/Paris`, and press **Save changes**. Until then the times in a ticket may be hours
+off.
 
 ## 2. Give Positions
 
@@ -27,8 +28,8 @@ What each position may do is on the page *Who May Do What*.
 
 ## 3. Add Ticket Types
 
-Go back to the app and open **Settings** → **Ticket Types**. Three or four types are enough to begin with, such as *Fault*, *Question* and *Refund*. With
-the sample data these three are already there.
+Go back to the app and open **Settings** → **Ticket Types**. Three or four types are enough to begin with, such as *Delivery*, *Invoice* and *Repair*.
+With the sample data three are already there.
 
 ## 4. Log the First Ticket
 
@@ -43,6 +44,10 @@ The ticket is locked now and stands in the list **Closed**.
 
 ## 5. Remove the Sample Data
 
-Did you install the app with sample data? Open the page of the app in the marketplace, and choose **Purge sample data** under the three dots. What you and
-your colleagues entered stays. A sample stays too when one of your own records needs it, or when you gave it another subject or name. Other changes to a
-sample are lost with it.
+Did you install the app with sample data? In **Setup**, under **Apps & AI**, open **Browse Marketplace** and then the page of the app. Choose **Purge sample
+data** under the three dots. If the app was installed from its file and is not in that list, no screen leads to this: its
+[page on GitHub](https://github.com/objectstack-ai/helpdesk#install-it) says how to do it.
+
+- What you and your colleagues entered stays, also the samples it needs. A follow-up of a sample ticket stays, and no longer names the ticket before it.
+- Samples that you changed, solved or closed go, with the files you added to them. One that has another subject or name now stays.
+- Do not give an entry of your own the name of a sample. It may be taken for the sample and go with it.

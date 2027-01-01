@@ -2,16 +2,18 @@ import { expect, test } from '@playwright/test';
 import { expectOk, startApp, type RunningApp } from '../kit/app';
 import { openAs } from './sign-in';
 
-// The page *First Steps* of the manual, as the administrator of a new install follows it. Each word below stands on that page: change both together.
+// The page *First Steps* of the manual, as the administrator of a new install follows it. The words of `read` stand on that page in bold: change both together.
 const ENGLISH = {
-  locale: 'en-US', app: 'Customer Service', setup: 'Setup', company: 'Company Settings', region: 'Language & Region', zone: 'Default timezone', positions: 'Positions', lead: 'Team Lead', members: /^Members/,
+  locale: 'en-US', help: 'Help & Documentation', docs: "This app's docs", page: 'First Steps', timeZone: 'America/Chicago', city: /Chicago/, save: 'Save changes',
+  app: 'Customer Service', setup: 'Setup', company: 'Company Settings', region: 'Language & Region', zone: 'Default timezone', positions: 'Positions', lead: 'Team Lead', members: /^Members/,
   addMembers: 'Add members', add: 'Add', settings: 'Settings', types: 'Ticket Types', newType: 'New Ticket Type', typeName: 'Name', tickets: 'Tickets', newTicket: 'New Ticket', ticketForm: 'Create Ticket',
   contact: 'Contact', createNew: /^Create new/, newContact: 'Create Contact', phone: 'Telephone', create: /^Create(?! more)/, subject: 'Subject', question: 'Question', answer: 'Log an Answer', text: 'Text',
   sendAnswer: 'Log the Answer', waiting: 'Waiting for Customer', solve: 'Mark as Solved', more: /^More/, close: 'Close', reason: 'Reason for Closing', solved: 'Solved', sendClose: 'Close the Ticket',
   locked: 'Locked', closed: 'Closed', mine: 'Mine',
 };
 const CHINESE: typeof ENGLISH = {
-  locale: 'zh-CN', app: '客服中心', setup: '系统设置', company: '公司设置', region: '语言与区域', zone: '默认时区', positions: '岗位', lead: '组长', members: /^成员/,
+  locale: 'zh-CN', help: '帮助与文档', docs: '本应用文档', page: '上手步骤', timeZone: 'Asia/Shanghai', city: /上海/, save: '保存更改',
+  app: '客服中心', setup: '系统设置', company: '公司设置', region: '语言与区域', zone: '默认时区', positions: '岗位', lead: '组长', members: /^成员/,
   addMembers: '添加成员', add: '添加', settings: '设置', types: '工单类型', newType: '新建工单类型', typeName: '名称', tickets: '工单', newTicket: '新建工单', ticketForm: '新建工单',
   contact: '联系人', createNew: /^新建/, newContact: '新建联系人', phone: '电话', create: /^创建/, subject: '标题', question: '问题', answer: '登记答复', text: '内容',
   sendAnswer: '登记答复', waiting: '等客户回复', solve: '标记为已解决', more: /^更多/, close: '关闭', reason: '关闭原因', solved: '已解决', sendClose: '关闭工单',
@@ -42,11 +44,24 @@ for (const { locale, samples, ...words } of [
       };
       await openAs(page, app, app.owner);
 
+      await button(words.help).click();
+      await page.getByText(words.docs).click();
+      await page.getByRole('link', { name: words.page, exact: true }).first().click();
+      await expect(page.getByRole('heading', { name: words.page, exact: true })).toBeVisible();
+      const bold = await page.getByRole('main').locator('strong').allInnerTexts();
+      const read = [words.setup, words.company, words.region, words.zone, words.save, words.positions, words.lead, words.addMembers, words.add, words.settings,
+        words.types, words.tickets, words.newTicket, words.contact, words.answer, words.solve, words.close, words.solved, words.closed];
+      expect(read.filter((word) => !bold.includes(word))).toEqual([]);
+
       // 1. Set the Time Zone
       await fromMenu(words.setup);
       await button(words.company).click();
       await page.getByRole('link', { name: words.region, exact: true }).click();
-      await expect(page.getByText(words.zone, { exact: true })).toBeVisible();
+      await page.getByLabel(words.zone).fill(words.timeZone);
+      await button(words.save).click();
+      await expect(button(words.save)).toBeHidden();
+      await page.reload();
+      await expect(page.getByLabel(words.zone)).toHaveValue(words.city);
 
       // 2. Give Positions
       await page.getByRole('link', { name: words.positions, exact: true }).click();

@@ -27,10 +27,13 @@ describe.each([
     expect([...new Set((await rows('svc_ticket')).map(({ owner_id }) => owner_id))]).toEqual([id]);
   });
 
-  test('loaded again, the sample data reports no error and is there once', async () => {
+  test('loaded again, the sample data reports no error, is there once, and keeps what somebody changed in it', async () => {
+    const changed = (await rows('svc_ticket')).find(({ status }) => status === 'open')!;
+    expectOk(await app.owner.call('PATCH', `/data/svc_ticket/${changed.id}`, { description: 'Ours now.' }), 'change a sample');
     const { data } = expectOk(await app.owner.call('POST', `${INSTALLED}/reseed-sample-data`, {}), 'load again');
     expect(data).toMatchObject({ inserted: 0, errors: 0 });
     expect(await counted()).toEqual(SAMPLES);
+    expect((await rows('svc_ticket')).find(({ id }) => id === changed.id)!.description).toBe('Ours now.');
   });
 
   test('the sample data is removed, and what the team entered stays, with the samples it needs', async () => {
@@ -45,6 +48,14 @@ describe.each([
     expect((await rows('svc_ticket')).map(({ id }) => id).sort()).toEqual([ours.id, theirs.id].sort());
     expect((await rows('svc_contact')).map(({ id }) => id).sort()).toEqual([contact.id, sample.id].sort());
     expect(await counted()).toEqual({ svc_customer: 1, svc_contact: 2, svc_ticket_type: 0, svc_ticket: 2, svc_reply: 0, svc_note: 0 });
+  });
+
+  test('once it is removed, a higher version does not bring it back', async () => {
+    const before = await counted();
+    await app.install('99.0.0');
+    const { items } = expectOk(await app.owner.call('GET', '/marketplace/install-local'), 'list what is installed').data;
+    expect(items.map(({ version }: { version: string }) => version)).toEqual(['99.0.0']);
+    expect(await counted()).toEqual(before);
   });
 
   test('without the sample data, the first type is added and a ticket goes from the call to closed', async () => {

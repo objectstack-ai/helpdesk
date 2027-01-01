@@ -4,21 +4,23 @@
 
 ### Minor Changes
 
-- This is the first beta. In the list of apps it is called Customer Service, in Chinese 客服中心. An install brings sample data in English or Simplified Chinese: three companies, five contacts, three ticket types and thirty tickets
-  with answers and notes. Remove it with Purge sample data on the page of the app in the marketplace; what your team entered stays. The manual begins with
-  *First Steps*, which leads the administrator from the new app to the first closed ticket.
+- This is the first beta. In the list of apps it is called Customer Service, in Chinese 客服中心. An install brings sample data in English or Simplified
+  Chinese: three companies, five contacts, three ticket types and thirty tickets with answers and notes. For Chinese, set the default language of your
+  company before you install. Remove the sample data with Purge sample data on the page of the app in the marketplace: what your team entered stays, samples
+  that you changed go. The manual begins with *First Steps*, which leads the administrator from the new app to the first closed ticket.
 - 5748fbb: Your support team can write what was said into a ticket: log an answer or a message of the customer, add an internal note, mark the ticket as solved and
   open it again. The app moves the ticket by itself, and notes when the customer got the first answer. Everybody changes and deletes only what they logged
-  themselves. An administrator who wants to answer tickets as well needs the position Agent or Team Lead: give it under Setup → Positions. Nothing is sent to
-  the customer yet. The manual says how a ticket is answered.
-- 1a26271: Your support team can close tickets. Agents and team leads close them as a duplicate or as invalid, and only a team lead closes them as solved. In a list on
-  a computer, several are closed at once. Nobody changes a closed ticket, its replies or its notes, the administrator included; files can still be
-  added. When the customer asks again, a follow-up ticket takes over the contact. Only a team lead opens a closed ticket again. An administrator without the
-  position Agent or Team Lead does not see these buttons: give the position under Setup → Positions. There is nothing else to set up. The manual has a part on
-  closing.
+  themselves. An administrator who wants to answer tickets as well needs the position Agent or Team Lead: give it under Setup → Access & Sharing →
+  Positions. Nothing is sent to the customer yet. The manual says how a ticket is answered.
+- 1a26271: Your support team can close tickets. Agents and team leads close them as a duplicate or as invalid, and only a team lead closes them as solved. In a
+  list on a computer, several are closed at once. Nobody changes a closed ticket, its replies or its notes, the administrator included; files can still be
+  added. When the customer asks again, a follow-up ticket takes over the contact. Only a team lead opens a closed ticket again. An administrator without
+  the position Agent or Team Lead does not see these buttons: give the position under Setup → Access & Sharing → Positions. There is nothing else to set
+  up. The manual has a part on closing.
 - d9a1e2d: Your support team can keep companies and contacts, and finds who is calling by name, telephone number or chat account. Give each person in the team the
-  position Agent or Team Lead under Setup → Positions: without one, an account finds nothing in HotService. The administrator keeps the ticket types. On a
-  computer the manual is behind the question mark at the top right, in English and Simplified Chinese.
-- 23d63bf: Your support team can log tickets, claim the ones nobody has, put them back, and work from lists of their own, waiting, solved and closed tickets. Everybody
-  with the position Agent or Team Lead is in the queue Support Team, so there is nothing to set up. Only a team lead gives a ticket to another person or
-  queue. To keep some tickets for a smaller group, add a queue under Setup → Access & Sharing → Work Queues. The manual has a page on tickets.
+  position Agent or Team Lead under Setup → Access & Sharing → Positions: without one, an account finds nothing in the app. The administrator keeps the
+  ticket types. On a computer the manual is behind the question mark at the top right, in English and Simplified Chinese.
+- 23d63bf: Your support team can log tickets, claim the ones nobody has, put them back, and work from lists of their own, waiting, solved and closed tickets.
+  Everybody with the position Agent or Team Lead is in the queue Support Team, so there is nothing to set up. Only a team lead or the administrator gives
+  a ticket to another person or queue. To keep some tickets for a smaller group, add a queue under Setup → Access & Sharing → Work Queues. The manual has
+  a page on tickets.
