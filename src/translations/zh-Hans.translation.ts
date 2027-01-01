@@ -13,6 +13,7 @@ export const zhHans: TranslationData = {
       label: '客服中心',
       description: '客服团队的工单、客户和帮助文章',
       navigation: {
+        nav_tickets: { label: '工单' },
         nav_customers: { label: '客户公司' },
         nav_contacts: { label: '联系人' },
         nav_settings: { label: '设置' },
@@ -21,6 +22,49 @@ export const zhHans: TranslationData = {
     },
   },
   objects: {
+    hd_ticket: {
+      label: '工单',
+      pluralLabel: '工单',
+      description: '客户提出的一个问题，从提出到解决。',
+      fields: {
+        ticket_number: { label: '工单号' },
+        display_title: { label: '工单' },
+        subject: { label: '标题' },
+        description: { label: '问题' },
+        contact: { label: '联系人' },
+        customer: { label: '客户公司', help: '随联系人自动填写。改选其他公司的联系人后，请清空这里。' },
+        ticket_type: { label: '类型' },
+        priority: { label: '优先级', options: { low: '低', normal: '普通', high: '高', urgent: '紧急' } },
+        status: { label: '状态', options: { open: '待处理', waiting: '等客户回复', solved: '已解决', closed: '已关闭' } },
+        source: { label: '来源', options: { telephone: '电话', chat: '聊天', mail: '邮件', visit: '当面', web_form: '网页表单' } },
+        first_replied_at: { label: '首次答复时间' },
+        solved_at: { label: '解决时间' },
+        closed_at: { label: '关闭时间' },
+        close_reason: { label: '关闭原因', options: { solved: '已解决', duplicate: '重复', invalid: '无效' } },
+        duplicate_of: { label: '重复于' },
+        previous_ticket: { label: '上一张工单' },
+        submitted_name: { label: '填写的姓名' },
+        submitted_company: { label: '填写的公司' },
+        submitted_contact: { label: '填写的电话或聊天账号' },
+      },
+      _sections: {
+        question: { label: '问题' },
+        handling: { label: '处理' },
+        sender: { label: '网页表单填写的内容（未核实）' },
+        course: { label: '过程' },
+      },
+      _views: {
+        default: { label: '我的' },
+        to_claim: { label: '待领取' },
+        unsolved: { label: '全部未解决' },
+        waiting: { label: '等客户回复' },
+        solved: { label: '已解决' },
+        closed: { label: '已关闭' },
+      },
+      _actions: {
+        hd_put_back: { label: '放回队列', successMessage: '这张工单现在没有负责人，等待领取。' },
+      },
+    },
     hd_customer: {
       label: '客户公司',
       pluralLabel: '客户公司',
@@ -61,12 +105,24 @@ export const zhHans: TranslationData = {
   },
   permissions: {
     hd_everybody: { label: '所有人', description: '不给任何权限。在客服团队工作的人另外获得“客服”或“组长”岗位。' },
-    hd_agent: { label: '客服', description: '维护客户公司和联系人，查看工单类型。' },
-    hd_team_lead: { label: '组长', description: '能做客服能做的事。' },
+    hd_agent: { label: '客服', description: '登记、领取和编辑工单，维护客户公司和联系人，查看工单类型。' },
+    hd_team_lead: { label: '组长', description: '能做客服能做的事，还能把工单转给别人或其他队列。' },
   },
   positions: {
     hd_agent: { label: '客服', description: '答复客户。' },
     hd_team_lead: { label: '组长', description: '答复客户，并管理团队的工作。' },
+  },
+  queues: {
+    hd_support: { label: '客服团队', description: '所有客服和组长。没有负责人的工单在这里等待领取。' },
+  },
+  hooks: {
+    hd_ticket_create: { refusals: { COMPANY_NOT_OF_CONTACT: { message: '这不是联系人所属的公司。请清空客户公司，它会随联系人自动填写。' } } },
+    hd_ticket_change: {
+      refusals: {
+        COMPANY_NOT_OF_CONTACT: { message: '这不是联系人所属的公司。请清空客户公司，它会随联系人自动填写。' },
+        TICKET_NOT_IN_WORK: { message: '只有待处理或等客户回复的工单可以放回队列。' },
+      },
+    },
   },
   books: {
     hd_user_manual: { label: '客服中心用户手册', description: '客服团队如何使用客服中心。', groups: { manual: { label: '用户手册' } } },

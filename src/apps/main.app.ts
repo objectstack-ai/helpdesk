@@ -7,6 +7,7 @@ export default defineApp({
   description: 'Tickets, customers and help articles of the support team',
   icon: 'life-buoy',
   navigation: [
+    { id: 'nav_tickets', type: 'object', objectName: 'hd_ticket', label: 'Tickets', icon: 'life-buoy' },
     { id: 'nav_customers', type: 'object', objectName: 'hd_customer', label: 'Companies', icon: 'building-2' },
     { id: 'nav_contacts', type: 'object', objectName: 'hd_contact', label: 'Contacts', icon: 'contact' },
     {

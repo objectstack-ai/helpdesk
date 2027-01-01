@@ -1,6 +1,6 @@
 import { ObjectSchema } from '@objectstack/spec/data';
 
-/** A company whose people ask. The tickets of the company and of each contact are added with the ticket. */
+/** A company whose people ask. */
 export const Customer = ObjectSchema.create({
   name: 'hd_customer',
   label: 'Company',
@@ -13,7 +13,10 @@ export const Customer = ObjectSchema.create({
   nameField: 'name',
   highlightFields: ['name'],
   searchableFields: ['name'],
-  relatedLists: [{ list: 'hd_contact', columns: ['name', 'phone', 'chat_account', 'active'] }],
+  relatedLists: [
+    { list: 'hd_contact', columns: ['name', 'phone', 'chat_account', 'active'] },
+    { list: 'hd_ticket', columns: ['ticket_number', 'subject', 'contact', 'status', 'owner_id'] },
+  ],
   fields: {
     name: { type: 'text', label: 'Name', required: true, maxLength: 200 },
     remarks: { type: 'textarea', label: 'Remarks' },

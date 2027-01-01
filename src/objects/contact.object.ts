@@ -12,6 +12,7 @@ export const Contact = ObjectSchema.create({
   ownership: 'none',
   nameField: 'name',
   highlightFields: ['name', 'customer', 'phone', 'chat_account'],
+  relatedLists: [{ list: 'hd_ticket', columns: ['ticket_number', 'subject', 'status', 'owner_id'] }],
   // What a caller says or a screen shows of them, so that nobody is entered twice.
   searchableFields: ['name', 'phone', 'chat_account', 'email'],
   fields: {
