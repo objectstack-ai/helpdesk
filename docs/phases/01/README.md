@@ -51,7 +51,7 @@ People, notices, files and the history of changes are the platform's. **Teams ar
 | open | created; the customer said something new; opened again | an answer makes it wait for the customer; it can be solved at once |
 | waiting for the customer | an answer was logged | the customer comes back: open. Silence: an agent marks it solved |
 | solved | *Mark as solved* | the customer comes back: open |
-| closed | closed from any status, with a reason: solved, duplicate, invalid | content is locked. A new question makes a follow-up ticket. A team lead can open it again; closing time and reason are then cleared, and the history keeps them |
+| closed | closed from any status, with a reason: solved, duplicate, invalid | content is locked. A new question makes a follow-up ticket. A team lead can open it again; closing time and reason are then cleared, and the activity of the ticket shows them for 14 days |
 
 Nothing closes by itself.
 
