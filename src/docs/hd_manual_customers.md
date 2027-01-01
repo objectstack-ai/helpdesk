@@ -34,5 +34,5 @@ Found them? Open the contact and go on from there. Do not add the same person ag
 
 ## When Somebody Is No Longer a Customer
 
-Press **Edit** and switch **Active** off. The record stays, and a company that is not active is no longer offered for a contact. Only the
-administrator can delete one, and a company only when it has no contacts.
+Press **Edit** and switch **Active** off. On a phone **Edit** is under the three dots. The record stays, and a company that is not active is no longer
+offered for a contact. Only the administrator can delete one, and a company only when it has no contacts.

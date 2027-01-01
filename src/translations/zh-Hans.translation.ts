@@ -54,7 +54,7 @@ export const zhHans: TranslationData = {
       fields: {
         name: { label: '名称' },
         description: { label: '说明' },
-        sort_order: { label: '排序', help: '数字最小的排在最前。' },
+        sort_order: { label: '顺序', help: '数字最小的排在最前。' },
       },
       _views: { default: { label: '全部工单类型' } },
     },

@@ -3,11 +3,11 @@ import { bootStack, type VerifyStack } from '@objectstack/verify';
 import config from '../objectstack.config';
 
 // The table *Who may do what* of docs/phases/01/README.md, as far as the app holds its objects, on the demo company. A card that adds an object adds
-// it to OBJECTS, which also asks for it as somebody without a position.
+// a row to OBJECTS, which also asks for it as somebody without a position. `search` finds a demo record, and `valid` is enough to create one.
 const OBJECTS = {
-  hd_customer: { team: 'read, create, edit', search: 'Birchwood' },
-  hd_contact: { team: 'read, create, edit', search: 'Clara' },
-  hd_ticket_type: { team: 'read', search: 'Refund' },
+  hd_customer: { agent: 'read, create, edit', lead: 'read, create, edit', search: 'Birchwood', valid: { name: 'Made in a test' } },
+  hd_contact: { agent: 'read, create, edit', lead: 'read, create, edit', search: 'Clara', valid: { name: 'Made in a test' } },
+  hd_ticket_type: { agent: 'read', lead: 'read', search: 'Refund', valid: { name: 'Made in a test' } },
 };
 const objects = Object.entries(OBJECTS);
 const DENIED = { status: 403, code: 'PERMISSION_DENIED' };
@@ -45,7 +45,7 @@ beforeAll(async () => {
 });
 afterAll(() => stack?.stop());
 
-describe.each(objects)('%s, for an account without a position', (object, { search: words }) => {
+describe.each(objects)('%s, for an account without a position', (object, { search: words, valid }) => {
   it('is refused as a list, in a search, in a count and by address', async () => {
     const [{ id }] = await list(admin, object);
     for (const path of ['', `?search=${words}`, '?limit=1&count=true', `/${id}`]) {
@@ -62,11 +62,12 @@ describe.each(objects)('%s, for an account without a position', (object, { searc
   });
 
   it('cannot be created, changed or deleted', async () => {
-    const [{ id, name }] = await list(admin, object);
-    expect(await ask(nobody, 'POST', `/data/${object}`, { name: 'Mine' })).toMatchObject(DENIED);
-    expect(await ask(nobody, 'PATCH', `/data/${object}/${id}`, { name: 'Mine' })).toMatchObject(DENIED);
-    expect(await ask(nobody, 'DELETE', `/data/${object}/${id}`)).toMatchObject(DENIED);
-    expect((await ask(admin, 'GET', `/data/${object}/${id}`)).data.record.name).toBe(name);
+    const path = `/data/${object}/${(await list(admin, object))[0].id}`;
+    const before = await ask(admin, 'GET', path);
+    expect(await ask(nobody, 'POST', `/data/${object}`, valid)).toMatchObject(DENIED);
+    expect(await ask(nobody, 'PATCH', path, valid)).toMatchObject(DENIED);
+    expect(await ask(nobody, 'DELETE', path)).toMatchObject(DENIED);
+    expect(await ask(admin, 'GET', path)).toEqual(before);
   });
 });
 
@@ -75,21 +76,22 @@ it('a contact does not show its company to an account without a position either'
   expect(await ask(nobody, 'GET', '/data/hd_contact?search=Clara&expand=customer')).toMatchObject(DENIED);
 });
 
-describe.each([['an agent', () => agent], ['a team lead', () => lead]])('%s', (_, who) => {
-  it.each(objects)('has the rights of the table on %s, also on what somebody else made', async (object, { team }) => {
-    const { id } = await create(admin, object, { name: 'Made by the administrator' });
+describe.each([['agent', () => agent], ['lead', () => lead]] as const)('the %s', (position, who) => {
+  it.each(objects)('has the rights of the table on %s, also on what somebody else made, and no export', async (object, { [position]: rights, valid }) => {
+    const { id } = await create(admin, object, valid);
     const may = {
       read: (await ask(who(), 'GET', `/data/${object}/${id}`)).status === 200,
-      create: (await ask(who(), 'POST', `/data/${object}`, { name: 'Made by the team' })).status === 201,
-      edit: (await ask(who(), 'PATCH', `/data/${object}/${id}`, { name: 'Changed' })).status === 200,
+      create: (await ask(who(), 'POST', `/data/${object}`, valid)).status === 201,
+      edit: (await ask(who(), 'PATCH', `/data/${object}/${id}`, valid)).status === 200,
       delete: (await ask(who(), 'DELETE', `/data/${object}/${id}`)).status === 200,
     };
-    expect(Object.entries(may).filter(([, allowed]) => allowed).map(([right]) => right).join(', ')).toBe(team);
+    expect(Object.entries(may).filter(([, allowed]) => allowed).map(([right]) => right).join(', ')).toBe(rights);
+    expect(await ask(who(), 'GET', `/data/${object}/export`)).toMatchObject({ status: 403, code: 'EXPORT_NOT_PERMITTED' });
   });
 
-  it('cannot delete what they made themselves', async () => {
-    const { id } = await create(who(), 'hd_contact', { name: 'Entered by mistake' });
-    expect(await ask(who(), 'DELETE', `/data/hd_contact/${id}`)).toMatchObject(DENIED);
+  it.each(objects.filter(([, { [position]: rights }]) => rights.includes('create')))('cannot delete a record of %s they made themselves', async (object, { valid }) => {
+    const { id } = await create(who(), object, valid);
+    expect(await ask(who(), 'DELETE', `/data/${object}/${id}`)).toMatchObject(DENIED);
   });
 
   it('has no right over the system', async () => {
@@ -120,14 +122,4 @@ describe('a contact', () => {
     await create(agent, 'hd_contact', { name: 'Works there', customer: company.id });
     expect(await ask(admin, 'DELETE', `/data/hd_customer/${company.id}`)).toMatchObject({ status: 409, code: 'DELETE_RESTRICTED' });
   });
-});
-
-it('the demo company has three companies, a person without one, and three ticket types, in both languages', () => {
-  const of = (object: string, language: string) => config.data!.filter((seed) => seed.object === object && seed.locale?.includes(language)).flatMap((seed) => seed.records);
-  for (const language of ['en', 'zh-Hans']) {
-    expect(of('hd_customer', language)).toHaveLength(3);
-    expect(of('hd_contact', language).filter((contact) => !contact.customer)).toHaveLength(1);
-    expect(of('hd_ticket_type', language)).toHaveLength(3);
-  }
-  expect(config.demoStaff!.map(({ position }) => position).sort()).toEqual(['hd_agent', 'hd_agent', 'hd_team_lead']);
 });

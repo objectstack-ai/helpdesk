@@ -7,7 +7,7 @@ import { Contact, Customer, TicketType } from '../objects/index.js';
 const english = { env: ['dev'], locale: ['en'], fallback: true } satisfies Partial<Seed>;
 const chinese = { env: ['dev'], locale: ['zh-Hans', 'zh-CN'] } satisfies Partial<Seed>;
 
-/** In the order in which a row names one before it. */
+/** In any order: the platform loads a company before the contacts that name it. */
 export const demoCompany = [
   defineSeed(Customer, {
     ...english,

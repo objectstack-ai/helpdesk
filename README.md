@@ -26,7 +26,7 @@ The development server has loaded three made-up companies with their contacts, a
 Chinese, on an empty database. Besides the administrator you can sign in as an agent, `maya.collins@example.com` or `ben.archer@example.com`, and as the
 team lead, `ruth.delaney@example.com`, with the password the terminal shows. A company that installs the built app starts empty, without these people.
 
-The manual is behind the question mark at the top right: *This app's docs*.
+On a computer the manual is behind the question mark at the top right: *This app's docs*.
 
 ## Work on it
 
