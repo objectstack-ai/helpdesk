@@ -119,6 +119,12 @@ for (const { screen, use, locale, person, ...words } of WALKS) {
       await colleague.action('hd_ticket', 'hd_put_back', {}, id);
       const button = (name: string) => page.getByRole('button', { name, exact: true });
       const status = async () => (await ticketAbout(subject)).status;
+      /** What the app says after each button lies over the buttons of a narrow page, and stays while the mouse is on it. So it is closed, as a person would. */
+      const closeMessage = async () => {
+        const message = page.locator('[data-sonner-toast]');
+        await message.locator('[data-close-button]').first().click();
+        await expect(message).toHaveCount(0);
+      };
       /** Fills the dialog of a button in and sends it. The dialog asks for no time. */
       const fill = async (title: string, text: string, way?: string) => {
         const dialog = page.getByRole('dialog', { name: title });
@@ -130,6 +136,7 @@ for (const { screen, use, locale, person, ...words } of WALKS) {
         await expect(dialog.locator('input[type^=date], input[type=time]')).toHaveCount(0);
         await dialog.getByRole('button').filter({ hasText: /^(Log|Add|登记|添加)/ }).click();
         await expect(dialog).toBeHidden();
+        await closeMessage();
       };
 
       await openAs(page, app, agent, 'hd_ticket/view/hd_ticket.to_claim');
@@ -142,6 +149,7 @@ for (const { screen, use, locale, person, ...words } of WALKS) {
       expect(ours[0]).toBe(words.claim);
       await expect(button(words.logAnswer)).toBeHidden(); // nobody has it
       await button(words.claim).click();
+      await closeMessage();
 
       await button(words.logAnswer).click();
       await fill(words.logAnswer, 'Please try another socket.');
