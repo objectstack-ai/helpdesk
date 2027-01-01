@@ -32,5 +32,5 @@ else.
 ## Queues
 
 Everybody with one of the two positions is in the queue **Support Team**, and every new ticket belongs to it. To keep some tickets for a smaller group,
-the administrator adds a queue under **Setup** → **Access & Sharing** → **Work Queues**. A team lead can then give tickets to it, and only its members can
-claim them.
+the administrator adds a queue under **Setup** → **Access & Sharing** → **Work Queues**. A team lead can then give tickets to it. Of the
+agents only its members can claim them; a team lead can take any ticket.

@@ -51,7 +51,7 @@ export const Ticket = ObjectSchema.create({
     customer: {
       type: 'lookup', label: 'Company', reference: 'hd_customer', deleteBehavior: 'restrict',
       showOnCreate: false,
-      inlineHelpText: 'Follows from the contact. Clear it after choosing a contact of another company.',
+      inlineHelpText: 'Follows from the contact when you save. The form shows the company from before until then.',
     },
     ticket_type: { type: 'lookup', label: 'Type', reference: 'hd_ticket_type', deleteBehavior: 'restrict' },
     priority: {

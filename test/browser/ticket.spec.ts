@@ -123,3 +123,64 @@ for (const { screen, use, locale, person, ...words } of WALKS) {
     });
   });
 }
+
+// Who is in a list and in which order, as its name says. `age` is in hours; the lists that end show the latest first.
+type Row = { status: 'open' | 'waiting' | 'solved' | 'closed'; owner?: 'me' | 'colleague'; priority?: string; age: number };
+const ROWS: Record<string, Row> = {
+  'mine, old': { status: 'open', owner: 'me', age: 50 },
+  'mine, waits': { status: 'waiting', owner: 'me', age: 40 },
+  'mine, urgent': { status: 'open', owner: 'me', priority: 'urgent', age: 10 },
+  'theirs, high': { status: 'waiting', owner: 'colleague', priority: 'high', age: 30 },
+  'free, low': { status: 'open', priority: 'low', age: 90 },
+  'free, high': { status: 'open', priority: 'high', age: 20 },
+  'free, waits': { status: 'waiting', age: 60 },
+  'solved before': { status: 'solved', owner: 'me', age: 70 },
+  'solved last': { status: 'solved', age: 5 },
+  'closed before': { status: 'closed', owner: 'me', age: 80 },
+  'closed last': { status: 'closed', owner: 'colleague', age: 4 },
+};
+const LISTS: Record<string, string[]> = {
+  default: ['mine, urgent', 'mine, old', 'mine, waits'],
+  to_claim: ['free, high', 'free, waits', 'free, low'],
+  unsolved: ['mine, urgent', 'theirs, high', 'free, high', 'free, waits', 'mine, old', 'mine, waits', 'free, low'],
+  waiting: ['theirs, high', 'free, waits', 'mine, waits'],
+  solved: ['solved last', 'solved before'],
+  closed: ['closed last', 'closed before'],
+};
+test('each list shows what its name says, in its order', async ({ page }) => {
+  const idOf = async ({ email }: User) => (await app.database.query<{ id: string }>(`select id from sys_user where email = '${email}'`))[0].id;
+  const owners = { me: await idOf(agent), colleague: await idOf(colleague) };
+  for (const [name, { status, owner, priority = 'normal', age }] of Object.entries(ROWS)) {
+    const id = await logged(agent, `Row ${name}.`);
+    const at = `now() - interval '${age} hours'`;
+    // Only later cards bring the buttons that solve and close.
+    await app.database.query(
+      `update hd_ticket set status = '${status}', owner_id = ${owner ? `'${owners[owner]}'` : 'null'}, priority = '${priority}', created_at = ${at}` +
+        `${status === 'solved' ? `, solved_at = ${at}` : ''}${status === 'closed' ? `, closed_at = ${at}, close_reason = 'solved'` : ''} where id = '${id}'`,
+    );
+  }
+  await openAs(page, app, agent, 'hd_ticket');
+  for (const [list, expected] of Object.entries(LISTS)) {
+    await page.goto(`${app.origin}/${PAGE}/view/hd_ticket.${list}`);
+    // The tickets of the other tests stand between them.
+    const shown = async () => (await page.getByRole('row').allInnerTexts()).flatMap((text) => text.match(/Row ([^.]+)\./)?.[1] ?? []);
+    await expect.poll(shown, { message: list }).toEqual(expected);
+  }
+});
+
+test('a form that changes the contact sends the contact alone, and the company follows', async ({ page }) => {
+  const other = await agent.create('hd_customer', { name: 'Farhill Logistics' });
+  await agent.create('hd_contact', { name: 'Priya Raman', customer: other.id });
+  const id = await logged(agent, 'Asks for a colleague');
+  await openAs(page, app, agent, `hd_ticket/record/${id}`);
+  await page.getByRole('main').getByRole('button', { name: 'Edit', exact: true }).click();
+  const form = page.getByRole('dialog', { name: 'Edit Ticket' });
+  await form.getByRole('button', { name: 'Contact', exact: true }).click();
+  await page.getByPlaceholder(/^Search/).last().fill('Priya');
+  await page.getByRole('option', { name: 'Priya Raman' }).click();
+  const sent = page.waitForRequest((request) => request.method() === 'PATCH' && request.url().includes('/hd_ticket/'));
+  await form.getByRole('button', { name: /^Update/ }).click();
+  expect(Object.keys((await sent).postDataJSON())).toEqual(['contact']);
+  await expect(form).toBeHidden();
+  expect(await ticketAbout('Asks for a colleague')).toMatchObject({ contact: { name: 'Priya Raman' }, customer: { name: 'Farhill Logistics' } });
+});

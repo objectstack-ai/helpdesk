@@ -3,7 +3,7 @@ import { defineHook } from '@objectstack/spec/data';
 import { ticketChanged, ticketCreated, ticketWithoutQueue } from '../logic/ticket.js';
 
 const COMPANY_NOT_OF_CONTACT = {
-  message: 'This is not the company of the contact. Clear the company: it then follows from the contact.',
+  message: 'This is not the company of the contact. Leave the company empty: it follows from the contact when you save.',
 };
 
 export const CreateTicket = defineHook({

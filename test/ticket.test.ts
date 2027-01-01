@@ -44,6 +44,14 @@ const waiting = async () => {
   return id as string;
 };
 
+/** One from the web form. Nobody signed in can log it: it belongs to them then. So this is the app itself. */
+const arrives = async (subject: string) => {
+  const data = await stack.kernel.getServiceAsync<any>('objectql');
+  const { tenantId } = await stack.contextFor(admin.token);
+  const { id } = await data.insert('hd_ticket', { subject, description: 'Please call me.', submitted_name: 'Mara Ellison', source: 'web_form' }, { context: { isSystem: true, tenantId } });
+  return read(id);
+};
+
 beforeAll(async () => {
   stack = await bootStack(config, { artifact: 'dist/objectstack.json' });
   const person = async (token: string) => ({ token, id: (await stack.contextFor(token)).userId! });
@@ -111,11 +119,15 @@ describe('what only a button or the app writes', () => {
   it('is what the sender of the web form typed, too: no agent or lead gets around the contact with it', async () => {
     const { contact: _, ...withoutContact } = question();
     for (const who of [agent, lead]) {
-      expect(await ask(who, 'POST', '/data/hd_ticket', { ...withoutContact, submitted_name: 'Jonas Reed' })).toMatchObject(DENIED);
       const { id } = await log(who);
+      for (const field of ['submitted_name', 'submitted_company', 'submitted_contact']) {
+        expect(await ask(who, 'POST', '/data/hd_ticket', { ...question(), [field]: 'Jonas Reed' }), field).toMatchObject(DENIED);
+        expect(await change(who, id, { [field]: 'Jonas Reed' }), field).toMatchObject(DENIED);
+      }
+      expect(await ask(who, 'POST', '/data/hd_ticket', { ...withoutContact, submitted_name: 'Jonas Reed' })).toMatchObject(DENIED);
       expect(await change(who, id, { submitted_name: 'Jonas Reed', contact: null })).toMatchObject(DENIED);
       expect(await change(who, id, { contact: null })).toMatchObject({ status: 400, code: 'VALIDATION_FAILED' });
-      expect(await read(id)).toMatchObject({ contact: clara.id, submitted_name: null });
+      expect(await read(id)).toMatchObject({ contact: clara.id, submitted_name: null, submitted_company: null, submitted_contact: null });
     }
   });
 
@@ -138,13 +150,35 @@ describe('the company of a ticket', () => {
     expect(await ask(agent, 'POST', '/data/hd_ticket', { ...question(), contact: nora.id, customer: priya.customer })).toMatchObject(WRONG);
   });
 
-  it('is refused on an edit when it is not the contact\'s, also when only the contact changes', async () => {
+  it('is refused on an edit that brings one which is not the contact\'s', async () => {
+    const other = await add(agent, 'hd_customer', { name: 'Somewhere else' });
     const { id } = await log(agent);
     expect(await change(agent, id, { customer: priya.customer })).toMatchObject(WRONG);
-    expect(await change(agent, id, { contact: priya.id })).toMatchObject(WRONG);
+    expect(await change(agent, id, { contact: priya.id, customer: other.id })).toMatchObject(WRONG);
+    expect(await change(agent, id, { contact: nora.id, customer: other.id })).toMatchObject(WRONG);
     expect(await read(id)).toMatchObject({ contact: clara.id, customer: clara.customer });
-    expect((await change(agent, id, { contact: priya.id, customer: null })).status).toBe(200);
-    expect(await read(id)).toMatchObject({ contact: priya.id, customer: priya.customer });
+    const without = await log(agent, { contact: nora.id });
+    expect(await change(agent, without.id, { customer: priya.customer })).toMatchObject(WRONG);
+  });
+
+  it('follows when only the contact changes, also when the company from before is sent along or cleared', async () => {
+    for (const sent of [{}, { customer: clara.customer }, { customer: null }]) {
+      for (const contact of [priya, nora]) {
+        const { id } = await log(agent);
+        expect((await change(agent, id, { contact: contact.id, ...sent })).status).toBe(200);
+        expect(await read(id), JSON.stringify(sent)).toMatchObject({ contact: contact.id, customer: contact.customer ?? null });
+      }
+    }
+  });
+
+  it('is chosen by hand on a ticket without a contact, stays when the contact is taken away, and gives way to that of a contact chosen later', async () => {
+    const { id } = await arrives('Who is it');
+    expect((await change(agent, id, { customer: priya.customer })).status).toBe(200);
+    expect(await read(id)).toMatchObject({ contact: null, customer: priya.customer });
+    expect((await change(agent, id, { contact: clara.id })).status).toBe(200);
+    expect(await read(id)).toMatchObject({ contact: clara.id, customer: clara.customer });
+    expect((await change(agent, id, { contact: null })).status).toBe(200);
+    expect(await read(id)).toMatchObject({ contact: null, customer: clara.customer });
   });
 
   it('stays on old tickets when the contact moves to another company, and they can still be edited', async () => {
@@ -237,14 +271,6 @@ it('no agent logs a ticket for somebody else or into another queue, also not by 
 });
 
 describe('a ticket that arrives without an owner, as one from the web form', () => {
-  const arrives = async (subject: string) => {
-    // Nobody signed in can log one: it belongs to them then. So this is the app itself.
-    const data = await stack.kernel.getServiceAsync<any>('objectql');
-    const { tenantId } = await stack.contextFor(admin.token);
-    const { id } = await data.insert('hd_ticket', { subject, description: 'Please call me.', submitted_name: 'Mara Ellison', source: 'web_form' }, { context: { isSystem: true, tenantId } });
-    return read(id);
-  };
-
   it('waits in the default queue, with no contact', async () => {
     expect(await arrives('From the form')).toMatchObject({ owner_id: null, queue: 'hd_support', status: 'open', contact: null, submitted_name: 'Mara Ellison' });
   });
@@ -264,7 +290,27 @@ describe('a ticket that arrives without an owner, as one from the web form', () 
   });
 });
 
-it('a solved ticket is not put back, and a closed one is changed by nobody', async () => {
+it('both positions are in the default queue', () => {
+  // A lead may take a ticket without being in its queue, so no claim would show that they are missing.
+  const queue = config.queues!.find(({ name }) => name === 'hd_support')!;
+  expect(queue.members).toEqual([{ type: 'position', value: 'hd_agent' }, { type: 'position', value: 'hd_team_lead' }]);
+});
+
+it('a ticket whose queue is emptied goes to the default queue', async () => {
+  const { id } = await log(agent);
+  expect((await give(lead, id, { queue: 'second_line' })).status).toBe(200);
+  expect((await change(lead, id, { queue: null })).status).toBe(200);
+  expect((await read(id)).queue).toBe('hd_support');
+});
+
+it('a ticket that waits for the customer is put back', async () => {
+  const [ticket] = await list(admin, 'hd_ticket', '?status=waiting&limit=1');
+  expect((await give(lead, ticket.id, { ownerId: agent.id })).status).toBe(200);
+  expect((await putBack(agent, ticket.id)).status).toBe(200);
+  expect(await read(ticket.id)).toMatchObject({ owner_id: null, queue: 'hd_support', status: 'waiting' });
+});
+
+it('a solved ticket is not put back but can be given to another queue, and a closed one is changed by nobody', async () => {
   const [[solved], [closed]] = await Promise.all(['solved', 'closed'].map((status) => list(admin, 'hd_ticket', `?status=${status}&limit=1`)));
   expect((await give(lead, solved.id, { ownerId: agent.id })).status).toBe(200);
   for (const who of [agent, lead]) {
@@ -273,6 +319,8 @@ it('a solved ticket is not put back, and a closed one is changed by nobody', asy
     expect(await give(who, solved.id, { queue: 'hd_support' })).toMatchObject({ status: 409, code: 'TICKET_NOT_IN_WORK' });
   }
   expect((await read(solved.id)).owner_id).toBe(agent.id);
+  expect((await give(lead, solved.id, { queue: 'second_line' })).status).toBe(200);
+  expect(await read(solved.id)).toMatchObject({ owner_id: null, queue: 'second_line', status: 'solved' });
 
   for (const who of [agent, lead, admin]) expect(await change(who, closed.id, { subject: 'Changed' })).toMatchObject({ status: 409, code: 'RECORD_LOCKED' });
   expect(await give(lead, closed.id, { ownerId: agent.id })).toMatchObject({ status: 409, code: 'RECORD_LOCKED' });
@@ -292,7 +340,8 @@ it('a company, a contact and a type stay while a ticket names them', async () =>
   const contact = await add(admin, 'hd_contact', { name: 'Asks', customer: company.id });
   const type = await add(admin, 'hd_ticket_type', { name: 'Praise' });
   await log(agent, { contact: contact.id, ticket_type: type.id });
-  for (const [object, { id }] of [['hd_contact', contact], ['hd_ticket_type', type]] as const) {
+  await ask(admin, 'PATCH', `/data/hd_contact/${contact.id}`, { customer: null }); // the ticket alone names the company then
+  for (const [object, { id }] of [['hd_customer', company], ['hd_contact', contact], ['hd_ticket_type', type]] as const) {
     expect(await ask(admin, 'DELETE', `/data/${object}/${id}`), object).toMatchObject({ status: 409, code: 'DELETE_RESTRICTED' });
   }
 });

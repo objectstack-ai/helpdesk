@@ -61,6 +61,21 @@ test('a lead gives a ticket away while two agents claim it: it ends with one of 
   }
 });
 
+// PLATFORM-GAP objectstack-ai/objectstack#47606: for whoever may give tickets away, *Claim* never loses. It takes the ticket from the agent who was faster, and
+// the manual says so. With the repair one of the two is refused: then a lead belongs to the claimants of the first test.
+test('an agent and a lead claim a ticket at once: exactly one of them has it', async () => {
+  for (let round = 0; round < 10; round++) {
+    const ticket = await waiting();
+    const claimants = [agents[1], lead];
+    const answers = await Promise.all(claimants.map((who) => claim(who, ticket)));
+    const { owner_id, queue, status } = await stored(ticket);
+    const owners = claimants.filter((who) => ids.get(who) === owner_id);
+    expect(owners, JSON.stringify(answers)).toHaveLength(1);
+    expect(answers[claimants.indexOf(owners[0])]).toMatchObject({ ok: true });
+    expect({ queue, status }).toEqual({ queue: 'hd_support', status: 'open' });
+  }
+});
+
 test('nobody outside the queue claims a ticket, also not with the rights of an agent', async () => {
   const ticket = await waiting();
   const [nobody, outside] = await app.users(2);

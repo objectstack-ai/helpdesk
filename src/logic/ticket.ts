@@ -33,9 +33,13 @@ export async function ticketWithoutQueue(ctx: HookContext<'hd_ticket', 'afterIns
 export async function ticketChanged(ctx: HookContext<'hd_ticket', 'beforeUpdate'>) {
   const { input, previous } = ctx;
   const given = <Field extends 'contact' | 'customer'>(field: Field) => (field in input ? input[field] : previous[field]) ?? null;
-  // A form sends back what it did not change. A contact who moved to another company since does not lock their old tickets.
-  if (given('contact') !== (previous.contact ?? null) || given('customer') !== (previous.customer ?? null)) {
-    input.customer = await companyOf(ctx, given('contact'), given('customer'));
+  const contact = given('contact');
+  const company = given('customer');
+  const sameCompany = company === (previous.customer ?? null);
+  // A write may send back what it did not change. Then nothing follows: a contact who moved to another company since leaves their old tickets as they are.
+  if (contact !== (previous.contact ?? null) || !sameCompany) {
+    // The company of the contact before gives way to that of a new one. Without a contact there is nothing to follow, and the company stays.
+    input.customer = await companyOf(ctx, contact, contact && sameCompany ? null : company);
   }
   if ('queue' in input && !input.queue) input.queue = DEFAULT_QUEUE;
   // A ticket that stays in its queue and loses its owner is put back. Into another queue it is given, which a team lead may do with a solved one too.

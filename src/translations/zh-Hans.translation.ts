@@ -32,7 +32,7 @@ export const zhHans: TranslationData = {
         subject: { label: '标题' },
         description: { label: '问题' },
         contact: { label: '联系人' },
-        customer: { label: '客户公司', help: '随联系人自动填写。改选其他公司的联系人后，请清空这里。' },
+        customer: { label: '客户公司', help: '保存时随联系人自动更新。保存之前，这里显示的还是原来的公司。' },
         ticket_type: { label: '类型' },
         priority: { label: '优先级', options: { low: '低', normal: '普通', high: '高', urgent: '紧急' } },
         status: { label: '状态', options: { open: '待处理', waiting: '等客户回复', solved: '已解决', closed: '已关闭' } },
@@ -116,10 +116,10 @@ export const zhHans: TranslationData = {
     hd_support: { label: '客服团队', description: '所有客服和组长。没有负责人的工单在这里等待认领。' },
   },
   hooks: {
-    hd_ticket_create: { refusals: { COMPANY_NOT_OF_CONTACT: { message: '这不是联系人所属的公司。请清空客户公司，它会随联系人自动填写。' } } },
+    hd_ticket_create: { refusals: { COMPANY_NOT_OF_CONTACT: { message: '这不是联系人所属的公司。请把客户公司留空，保存时会随联系人自动填写。' } } },
     hd_ticket_change: {
       refusals: {
-        COMPANY_NOT_OF_CONTACT: { message: '这不是联系人所属的公司。请清空客户公司，它会随联系人自动填写。' },
+        COMPANY_NOT_OF_CONTACT: { message: '这不是联系人所属的公司。请把客户公司留空，保存时会随联系人自动填写。' },
         TICKET_NOT_IN_WORK: { message: '只有待处理或等客户回复的工单可以放回队列。' },
       },
     },

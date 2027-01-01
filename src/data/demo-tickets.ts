@@ -5,7 +5,7 @@ import { chinese, english } from './languages.js';
 
 // Thirty invented tickets, the oldest first. Who asks is a maker of a program for orders and stock. What happened to a ticket is the same in both
 // languages, and its words stand below. The owners are the demo staff of objectstack.config.ts, which only `pnpm dev` creates.
-// PLATFORM-GAP objectstack-ai/objectstack (reported with card #2, its number to follow): the platform gives every seeded row without an owner to its first
+// PLATFORM-GAP objectstack-ai/objectstack#47605: the platform gives every seeded row without an owner to its first
 // administrator, also one that waits in a queue. Until then the tickets without an owner belong to *Dev Admin* in `pnpm dev`, and *To Claim* starts empty.
 type Course = {
   /** The hours since it was logged, then until the first answer, the solution and the closing, as far as they came. */

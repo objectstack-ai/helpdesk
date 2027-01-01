@@ -22,8 +22,10 @@ ticket where you were.
 
 ## Claim a Ticket
 
-The list **To Claim** holds the tickets that nobody has. Open one and press **Claim**. When a colleague was faster, you are told so, and the ticket is
-theirs.
+The list **To Claim** holds the tickets that nobody has. Open one and press **Claim**. When a colleague was faster, an agent is told so, and the ticket
+stays with the colleague. For a team lead **Claim** always works: it takes the ticket, also from somebody who was faster.
+
+The list also shows tickets that wait in the queue of a smaller group. An agent outside that group cannot claim them.
 
 Cannot go on with it? Choose **Put Back into the Queue** under the three dots. Nobody has the ticket then, and a colleague can claim it. Only the one who
 has a ticket can put it back, and only while it is open or waits for the customer. A team lead can do it for everybody.
@@ -52,6 +54,6 @@ subject or the question. All tickets of a company or a contact are on its page.
 
 - **Status, times and the reason for closing** are written by the app.
 - **A closed ticket** is changed by nobody.
-- **The company** is always that of the contact. When you choose a contact of another company, clear the company, and it follows.
+- **The company** is always that of the contact. When you choose another contact, it changes as soon as you save.
 - **What the sender of the web form entered** about themselves is under **From the Web Form, Not Verified**. Nobody checked it. Find the contact yourself,
   or add one, and choose it in the ticket.
