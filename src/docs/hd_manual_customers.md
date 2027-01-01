@@ -1,7 +1,7 @@
 ---
 title: Companies and Contacts
 description: How to find who is calling, and how to add a company or a contact.
-order: 2
+order: 3
 ---
 
 # Companies and Contacts
@@ -16,7 +16,7 @@ Open **Contacts** and press the magnifying glass. Search looks at the name, the 
   found only by its last digits, or typed the same way.
 - **By name:** a part of it is enough.
 
-Found them? Open the contact and go on from there. Do not add the same person again.
+Found them? Open the contact: their tickets are listed there, and **New** adds one. Do not add the same person again.
 
 ## Add a Contact
 
@@ -30,9 +30,9 @@ Found them? Open the contact and go on from there. Do not add the same person ag
 
 1. Open **Companies** and press **New Company**.
 2. Enter the name, and under **Remarks** what a colleague should know before they answer.
-3. Press **Create**. Its contacts are then listed on the page of the company, and **New** there adds one.
+3. Press **Create**. Its contacts and its tickets are then listed on the page of the company.
 
 ## When Somebody Is No Longer a Customer
 
 Press **Edit** and switch **Active** off. On a phone **Edit** is under the three dots. The record stays, and a company that is not active is no longer
-offered for a contact. Only the administrator can delete one, and a company only when it has no contacts.
+offered for a contact. Only the administrator can delete one, and only when no contact and no ticket belongs to it.

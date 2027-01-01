@@ -2,4 +2,5 @@
 // index does not export is never loaded.
 export { Contact } from './contact.object.js';
 export { Customer } from './customer.object.js';
+export { Ticket } from './ticket.object.js';
 export { TicketType } from './ticket-type.object.js';

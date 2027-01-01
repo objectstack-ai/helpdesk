@@ -2,12 +2,13 @@ import { defineStack } from '@objectstack/spec';
 import * as objects from './src/objects/index.js';
 import * as views from './src/views/index.js';
 import * as actions from './src/actions/index.js';
+import * as hooks from './src/hooks/index.js';
 import * as flows from './src/flows/index.js';
 import * as dashboards from './src/dashboards/index.js';
 import * as apps from './src/apps/index.js';
 import * as skills from './src/skills/index.js';
 import * as picklists from './src/picklists/index.js';
-import { permissionSets, positions } from './src/security/index.js';
+import { assignmentRules, permissionSets, positions, queues } from './src/security/index.js';
 import * as datasets from './src/datasets/index.js';
 import * as pages from './src/pages/index.js';
 import * as books from './src/books/index.js';
@@ -82,6 +83,7 @@ export default defineStack({
   // `objectstack validate` neither counts nor checks what it holds.
   objects: exportsOf(objects),
   views: exportsOf(views),
+  hooks: exportsOf(hooks),
   actions: exportsOf(actions),
   flows: exportsOf(flows),
   dashboards: exportsOf(dashboards),
@@ -90,6 +92,8 @@ export default defineStack({
   picklists: exportsOf(picklists),
   permissions: exportsOf(permissionSets),
   positions: exportsOf(positions),
+  queues: exportsOf(queues),
+  assignmentRules: exportsOf(assignmentRules),
   datasets: exportsOf(datasets),
   forms: exportsOf(forms),
   pages: exportsOf(pages),

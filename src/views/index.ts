@@ -2,4 +2,5 @@
 // does not export is never loaded.
 export { ContactViews } from './contact.view.js';
 export { CustomerViews } from './customer.view.js';
+export { TicketViews } from './ticket.view.js';
 export { TicketTypeViews } from './ticket-type.view.js';

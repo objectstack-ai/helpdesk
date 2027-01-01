@@ -1,11 +1,9 @@
-import { defineSeed, type Seed } from '@objectstack/spec/data';
+import { defineSeed } from '@objectstack/spec/data';
 import { Contact, Customer, TicketType } from '../objects/index.js';
+import { chinese, english } from './languages.js';
 
 // Everybody and everything here is made up. The telephone numbers are of +1 202 555 0100 to 0199, which are kept for fiction. China keeps none, so the
-// Chinese set takes them too. Only the development server loads it (`env`): a customer's company starts empty. One set for each language: an app in
-// another language takes the English one.
-const english = { env: ['dev'], locale: ['en'], fallback: true } satisfies Partial<Seed>;
-const chinese = { env: ['dev'], locale: ['zh-Hans', 'zh-CN'] } satisfies Partial<Seed>;
+// Chinese set takes them too.
 
 /** In any order: the platform loads a company before the contacts that name it. */
 export const demoCompany = [

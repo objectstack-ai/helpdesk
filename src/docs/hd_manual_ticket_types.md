@@ -1,7 +1,7 @@
 ---
 title: Ticket Types
 description: What a ticket is about, and how the administrator adds a type.
-order: 3
+order: 4
 ---
 
 # Ticket Types
@@ -15,3 +15,5 @@ them, and only the administrator changes them.
 2. Enter the name, and a description that says when to choose it.
 3. Enter a **Sort Order**. The lowest number comes first. Leave gaps, such as 10, 20, 30, and a new type fits in between.
 4. Press **Create**.
+
+A type that a ticket has cannot be deleted. Change its name instead.

@@ -6,6 +6,7 @@ let app: RunningApp;
 let agent: User;
 let nobody: User;
 let contact: string;
+let ticket: string;
 
 beforeAll(async () => {
   app = await startApp('objectstack.config.ts');
@@ -14,11 +15,13 @@ beforeAll(async () => {
   contact = (await agent.create('hd_contact', { name: 'Clara Whitmore' })).id;
   await agent.call('PATCH', `/data/hd_contact/${contact}`, { remarks: 'Moves in May' });
   await agent.create('sys_comment', { thread_id: `hd_contact:${contact}`, body: 'Calls again on Monday' });
+  ticket = (await agent.create('hd_ticket', { subject: 'No sound', description: 'The headset has no sound.', contact })).id;
+  await agent.call('PATCH', `/data/hd_ticket/${ticket}`, { priority: 'high' });
 });
 afterAll(() => app?.stop());
 
-const about = async (who: User, object: string) =>
-  (await who.call('GET', `/data/${object}?filter=${encodeURIComponent(JSON.stringify({ object_name: 'hd_contact', record_id: contact }))}`)).data.records.length;
+const about = async (who: User, object: string, on: object = { object_name: 'hd_contact', record_id: contact }) =>
+  (await who.call('GET', `/data/${object}?filter=${encodeURIComponent(JSON.stringify(on))}`)).data.records.length;
 
 test('comments and history of a contact are for the team, and an account without a position finds none', async () => {
   expect([await about(agent, 'sys_comment'), await about(agent, 'sys_activity')]).toEqual([1, 2]);
@@ -26,12 +29,32 @@ test('comments and history of a contact are for the team, and an account without
   expect(await nobody.call('POST', '/data/sys_comment', { thread_id: `hd_contact:${contact}`, body: 'Hello' })).toMatchObject({ status: 403, code: 'RECORD_NOT_ACCESSIBLE' });
 });
 
-test('an AI that asks as an account without a position finds nothing', async () => {
-  const asks = async (who: User, tool: string, args: object) => JSON.stringify(await who.tool(tool, { objectName: 'hd_contact', ...args }));
-  for (const [tool, args] of [['query_records', {}], ['get_record', { recordId: contact }]] as const) {
-    expect(await asks(agent, tool, args), tool).toContain('Clara Whitmore');
+test('a ticket has no comments, and its history and files are for the team alone', async () => {
+  for (const who of [agent, nobody]) expect(await who.call('POST', '/data/sys_comment', { thread_id: `hd_ticket:${ticket}`, body: 'Hello' })).toMatchObject({ status: 403 });
+
+  const attach = async (who: User) => {
+    const { fileId, uploadUrl, headers } = (await who.call('POST', '/storage/upload/presigned', { filename: 'log.txt', mimeType: 'text/plain', size: 5, scope: 'attachments' })).data;
+    expect((await fetch(new URL(uploadUrl, app.origin), { method: 'PUT', headers, body: 'hello' })).ok).toBe(true);
+    return { fileId, answer: await who.call('POST', '/storage/upload/complete', { fileId, attachTo: { parentObject: 'hd_ticket', parentId: ticket } }) };
+  };
+  const { fileId, answer } = await attach(agent);
+  expect(answer).toMatchObject({ ok: true });
+  expect((await attach(nobody)).answer).toMatchObject({ status: 403 });
+
+  const history = { object_name: 'hd_ticket', record_id: ticket };
+  const files = { parent_object: 'hd_ticket', parent_id: ticket };
+  expect([await about(agent, 'sys_activity', history), await about(agent, 'sys_attachment', files)]).toEqual([2, 1]);
+  expect([await about(nobody, 'sys_activity', history), await about(nobody, 'sys_attachment', files)]).toEqual([0, 0]);
+  expect((await agent.download(`/api/v1/storage/files/${fileId}`)).status).toBe(200);
+  expect((await nobody.download(`/api/v1/storage/files/${fileId}`)).status).toBe(403);
+});
+
+test.each([['hd_contact', () => contact, 'Clara Whitmore'], ['hd_ticket', () => ticket, 'No sound']] as const)('an AI that asks for %s as an account without a position finds nothing', async (objectName, recordId, words) => {
+  const asks = async (who: User, tool: string, args: object) => JSON.stringify(await who.tool(tool, { objectName, ...args }));
+  for (const [tool, args] of [['query_records', {}], ['get_record', { recordId: recordId() }]] as const) {
+    expect(await asks(agent, tool, args), tool).toContain(words);
     expect(await asks(nobody, tool, args), tool).toContain('PERMISSION_DENIED');
-    expect(await asks(nobody, tool, args), tool).not.toContain('Clara');
+    expect(await asks(nobody, tool, args), tool).not.toContain(words);
   }
   expect(await asks(nobody, 'aggregate_records', { aggregations: [{ function: 'count', alias: 'n' }] })).toContain('PERMISSION_DENIED');
 });
