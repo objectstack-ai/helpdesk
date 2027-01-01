@@ -6,3 +6,6 @@ allowBuilds:
   sharp: true
 # Its script only checks the downloaded program, which works without it.
 ignoredBuiltDependencies: [workerd]
+overrides:
+  # wrangler asks for exactly 8.23.1, which has known faults. Remove this when wrangler asks for a later one.
+  miniflare>ws: ^8.23.4
