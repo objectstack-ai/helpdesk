@@ -50,11 +50,8 @@ copyright, and ObjectStack AI LLC may offer your change under its commercial lic
 
 ## License
 
-Helpdesk is licensed under [AGPL-3.0 only](LICENSE), with the [Helpdesk Exception](LICENSE-EXCEPTION.md). Copyright (C) 2026 ObjectStack AI LLC.
-You may run it in your own company and change it for your own business without offering its source to those who use it. Whoever hands Helpdesk to
-others, changed or not, does so under the AGPL, source included, and whoever hosts a changed one for unrelated customers offers its source to its
-users. Your own apps beside it stay yours, as long as nothing in them is copied, translated or adapted from Helpdesk and they replace none of its
-items. The two texts decide. For other terms there is a commercial licence: [sales@objectstack.ai](mailto:sales@objectstack.ai). Helpdesk comes
-without any warranty, to the extent the law permits (AGPL sections 15 and 16).
+Helpdesk is licensed under [AGPL-3.0 only](LICENSE). Copyright (C) 2026 ObjectStack AI LLC. The text of the licence decides. For other terms there is a
+commercial licence: [sales@objectstack.ai](mailto:sales@objectstack.ai). Helpdesk comes without any warranty, to the extent the law permits (AGPL
+sections 15 and 16).
 
 The skills in `.claude/skills/` come from [ObjectStack](https://github.com/objectstack-ai/objectstack) and are under Apache-2.0.
