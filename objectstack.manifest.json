@@ -3,9 +3,32 @@
   "namespace": "svc",
   "manifestId": "app.objectstack.hotservice",
   "displayName": "HotService",
-  "description": "An open-source support app: tickets, a customer portal and help articles.",
+  "description": "Support tickets for your team: log every question, share the work, write down each answer, and close it. Companies, contacts, internal notes and queues included. In English and Simplified Chinese.",
+  "businessFunctions": [
+    "customer_service"
+  ],
+  "maturity": "beta",
+  "tags": [
+    "tickets",
+    "support",
+    "helpdesk",
+    "customer-service",
+    "open-source"
+  ],
   "license": "AGPL-3.0-only",
-  "readmePath": "README.md",
+  "homepageUrl": "https://hotservice.ai",
+  "iconUrl": "https://raw.githubusercontent.com/objectstack-ai/helpdesk/main/assets/icon.svg",
+  "readmePath": "docs/marketplace/listing.md",
+  "translations": {
+    "en": {
+      "tagline": "Every customer question in one place until it is answered."
+    },
+    "zh-CN": {
+      "description": "客服团队的工单应用：登记每个问题，分配给合适的人，记下每次答复，最后关闭。包含客户、联系人、内部备注和队列，界面有简体中文和英文。",
+      "tagline": "每个客户问题都记在一处，直到答复完为止",
+      "readme": "docs/marketplace/listing.zh-CN.md"
+    }
+  },
   "engines": {
     "protocol": "^19"
   }

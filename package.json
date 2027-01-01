@@ -1,8 +1,8 @@
 {
   "name": "hotservice",
-  "version": "0.1.0",
+  "version": "0.2.0-beta.0",
   "private": true,
-  "description": "HotService - an open-source support app: tickets, a customer portal and help articles, built on ObjectStack",
+  "description": "HotService - an open-source support app: a support team logs, shares, answers and closes the tickets of its customers, built on ObjectStack",
   "license": "AGPL-3.0-only",
   "type": "module",
   "engines": {

@@ -23,7 +23,7 @@ describe.each([
   test('it brings the sample data in the language of the company, and all of it belongs to who installed it', async () => {
     expect(await counted()).toEqual(SAMPLES);
     expect((await rows('svc_customer')).map(({ name }) => name)).toContain(company);
-    const [{ id }] = await app.database.query(`select id from sys_user where email = '${app.owner.email}'`);
+    const [{ id }] = await app.database.query<{ id: string }>(`select id from sys_user where email = '${app.owner.email}'`);
     expect([...new Set((await rows('svc_ticket')).map(({ owner_id }) => owner_id))]).toEqual([id]);
   });
 

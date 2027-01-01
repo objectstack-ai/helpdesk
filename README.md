@@ -1,8 +1,10 @@
 # HotService
 
-**An open-source support app: your customers ask in one place, your team answers there, and nothing gets lost.**
+**An open-source support app: your team keeps every question of a customer in one place until it is answered.**
 
-> **Not ready to use yet.** The app is being built: today it holds companies, contacts and ticket types, and no tickets.
+> **This is a beta.** Your support team logs tickets, shares them, writes down each answer and closes them. Customers cannot sign in yet, the app sends and
+> receives no mail, and there are no help articles. What it does, for the administrator who installs it: [English](docs/marketplace/listing.md),
+> [简体中文](docs/marketplace/listing.zh-CN.md).
 
 Built on [ObjectStack](https://github.com/objectstack-ai/objectstack). The whole application is readable definitions, so you, or your AI agent, can
 change it. It stands alone and needs no other app.
@@ -22,11 +24,28 @@ pnpm dev
 
 Open <http://localhost:4022/_console/>. The terminal shows how to sign in. The screens are in English or Simplified Chinese, as your browser is.
 
-The development server has loaded three made-up companies with their contacts, and three ticket types. `OS_SEED_LOCALE=zh-Hans pnpm dev` loads them in
-Chinese, on an empty database. Besides the administrator you can sign in as an agent, `maya.collins@example.com` or `ben.archer@example.com`, and as the
-team lead, `ruth.delaney@example.com`, with the password the terminal shows. A company that installs the built app starts empty, without these people.
+The development server has loaded three made-up companies with their contacts, three ticket types, and thirty tickets with answers
+and notes. `OS_SEED_LOCALE=zh-Hans pnpm dev` loads them in Chinese, on an empty database. Besides the administrator you can sign in as an agent, `maya.collins@example.com` or `ben.archer@example.com`, and as the
+team lead, `ruth.delaney@example.com`, with the password the terminal shows.
 
 On a computer the manual is behind the question mark at the top right: *This app's docs*.
+
+## Install it
+
+`pnpm build` writes the app into one file, `dist/objectstack.json`. Install it into an ObjectStack server of yours:
+
+```bash
+pnpm exec objectstack package install dist/objectstack.json --url https://your-server.example.com --email you@example.com --password …
+```
+
+The sample data comes with it, without the people above: every ticket belongs to who installed it. To remove the sample data, open the page of the app in the
+marketplace and choose **Purge sample data** under the three dots. On a server without the marketplace, send a `POST` to
+`/api/v1/marketplace/install-local/app.objectstack.hotservice/purge-sample-data` as the administrator. What your team entered stays.
+
+A server that starts the file by itself (`pnpm start`) loads the sample data too, and there it cannot be removed. Start it with `OS_SEED_LOCALE=none` each
+time, and it stays empty.
+
+What to do after that is on the page *First Steps* of the manual.
 
 ## Work on it
 
