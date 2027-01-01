@@ -10,6 +10,8 @@ Everybody in the support team holds one of two positions. Somebody without a pos
 
 | | Agent | Team Lead | Administrator |
 |---|---|---|---|
+| Tickets | reads, adds, edits | reads, adds, edits | also deletes |
+| Who has a ticket | claims one that nobody has, puts back their own | also gives any ticket to a person or a queue | |
 | Companies and contacts | reads, adds, edits | reads, adds, edits | also deletes |
 | Ticket types | reads | reads | adds, edits, deletes |
 
@@ -24,4 +26,11 @@ Only the administrator can do this.
 3. For somebody who has an account: under **Access & Sharing** open **Positions**, then **Agent** or **Team Lead**, then **Members**, and press
    **Add members**.
 
-Take the position away when somebody leaves the team. What they entered stays.
+Take the position away when somebody leaves the team. What they entered stays. Their tickets stay with them too, until a team lead gives them to somebody
+else.
+
+## Queues
+
+Everybody with one of the two positions is in the queue **Support Team**, and every new ticket belongs to it. To keep some tickets for a smaller group,
+the administrator adds a queue under **Setup** → **Access & Sharing** → **Work Queues**. A team lead can then give tickets to it, and only its members can
+claim them.
