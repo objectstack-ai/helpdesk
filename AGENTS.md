@@ -33,8 +33,8 @@ opening a PR or bumping `@objectstack/*`. Its last section names the skill for e
 
 ## Other products, and our licence
 
-Helpdesk is AGPL-3.0-only ([`LICENSE`](LICENSE)) with the [Helpdesk Exception](LICENSE-EXCEPTION.md), and ObjectStack AI LLC also offers it
-under a commercial licence. So everything in it has to be our own:
+Helpdesk is AGPL-3.0-only ([`LICENSE`](LICENSE)), without additional permissions (the product owner, 2027-01-01:
+「许可证也按照 hoterp，使用标准许可证，没有例外」, #32), and ObjectStack AI LLC also offers it under a commercial licence. So everything in it has to be our own:
 
 - ⛔ **Nothing is copied, translated or adapted from Frappe Helpdesk or any other support product**: no code, comment, message, test data,
   picture, or list of tables and fields. What such a product does for its users may be studied, by using it and by reading its public
