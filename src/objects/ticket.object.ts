@@ -82,7 +82,7 @@ export const Ticket = ObjectSchema.create({
     },
     source: {
       type: 'select', label: 'Source', required: true, defaultValue: 'telephone',
-      // A web form is not among them until there is one (#19): the server refuses an option that is not offered from the sample data too.
+      // A web form is not among them until there is one (#19). Keeping it and not offering it does not work: the server refuses it from the sample data too.
       options: [
         { value: 'telephone', label: 'Telephone' },
         { value: 'chat', label: 'Chat' },
