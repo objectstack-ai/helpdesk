@@ -24,6 +24,8 @@ const ENGLISH = {
   logAnswer: 'Log an Answer', logMessage: 'Log a Message of the Customer', addNote: 'Add a Note', solve: 'Mark as Solved', edit: 'Edit',
   text: 'Text', way: 'Way', chat: 'Chat', replies: /^Replies/, notes: /^Internal Notes/, columns: ['Text', 'From', 'Time', 'Way', 'Created By'],
   changeOwner: 'Change Owner', queue: 'A queue', support: /Support Team/, sender: /Name Entered|Company Entered|Telephone or Chat Entered/,
+  source: 'Source', sources: ['Telephone', 'Chat', 'Mail', 'Visit'], date: 'Dec 20, 2026', time: '10:48 pm', created: 'Created At',
+  addContact: 'New Contact', company: 'Company', newCompany: 'Create Company', phone: 'Telephone',
 };
 const CHINESE = {
   locale: 'zh-CN', add: '新建工单', title: '新建工单', contact: '联系人', subject: '标题', question: '问题', createNew: /^新建/, newContact: '新建联系人', name: '姓名',
@@ -31,6 +33,8 @@ const CHINESE = {
   logAnswer: '登记答复', logMessage: '登记客户消息', addNote: '添加备注', solve: '标记为已解决', edit: '编辑',
   text: '内容', way: '方式', chat: '聊天', replies: /^回复/, notes: /^内部备注/, columns: ['内容', '来自', '时间', '方式', '创建人'],
   changeOwner: '更改负责人', queue: '队列', support: /客服团队/, sender: /填写的姓名|填写的公司|填写的电话或聊天账号/,
+  source: '来源', sources: ['电话', '聊天', '邮件', '当面'], date: '2026年12月20日', time: '下午10:48', created: '创建时间',
+  addContact: '新建联系人', company: '客户', newCompany: '新建客户', phone: '电话',
 };
 const WALKS = [
   { ...ENGLISH, screen: 'a computer', use: {}, person: 'Lena Hart' },
@@ -56,7 +60,7 @@ for (const { screen, use, locale, person, ...words } of WALKS) {
   };
 
   test.describe(`in ${locale} on ${screen}`, () => {
-    test.use({ ...use, locale });
+    test.use({ ...use, locale, timezoneId: 'UTC' });
 
     test('an agent logs a call of a known customer: new, who and what, create', async ({ page }) => {
       const subject = `Known ${locale} ${screen}`;
@@ -70,6 +74,9 @@ for (const { screen, use, locale, person, ...words } of WALKS) {
       const fields = await form.locator('label:visible').allInnerTexts();
       expect(fields.slice(0, 3).map((label) => label.replace(/\s*\*$/, ''))).toEqual([words.contact, words.subject, words.question]);
       await expect(form.getByText(words.sender)).toHaveCount(0);
+      await form.getByRole('combobox', { name: words.source }).click();
+      await expect(page.getByRole('option')).toHaveText(words.sources); // no web form: there is none yet
+      await page.keyboard.press('Escape');
 
       await form.getByLabel(words.subject).fill(subject);
       await form.getByRole('textbox', { name: words.question }).fill('There is no sound.');
@@ -93,6 +100,68 @@ for (const { screen, use, locale, person, ...words } of WALKS) {
       await form.getByRole('button', { name: words.create }).click();
       await expect(form).toBeHidden();
       await expect.poll(async () => (await ticketAbout(`First call of ${person}`))?.contact?.name).toBe(person);
+    });
+
+    // The way the manual names, because adding the company from within a new ticket loses the contact: PLATFORM-GAP objectstack-ai/objectstack#47884.
+    test('an agent adds a caller of a company that is new too, and then logs the ticket', async ({ page }) => {
+      const caller = `Caller ${locale} ${screen}`;
+      const employer = `Employer ${locale} ${screen}`;
+      await openAs(page, app, agent, 'svc_contact');
+      await page.getByRole('button', { name: onPhone ? /^(New|新建)$/ : words.addContact }).first().click();
+      const contact = page.getByRole('dialog', { name: words.newContact });
+      await contact.getByLabel(words.name, { exact: false }).first().fill(caller);
+      await contact.getByLabel(words.phone).fill('+12025550171');
+      await contact.getByRole('button', { name: words.company, exact: true }).click();
+      await page.getByPlaceholder(/^(Search|搜索)/).last().fill(employer);
+      await page.getByRole('button', { name: words.createNew }).last().click();
+      const itsCompany = page.getByRole('dialog', { name: words.newCompany });
+      await itsCompany.getByRole('button', { name: words.create }).click();
+      await expect(itsCompany).toBeHidden();
+      await contact.getByRole('button', { name: words.create }).click();
+      await expect(contact).toBeHidden();
+
+      await page.goto(`${app.origin}/${PAGE}`);
+      const form = await newTicket(page);
+      await page.getByPlaceholder(/^(Search|搜索)/).last().fill(caller);
+      await page.getByRole('option', { name: caller }).click();
+      await form.getByLabel(words.subject).fill(`Logged for ${caller}`);
+      await form.getByRole('textbox', { name: words.question }).fill('There is no sound.');
+      await form.getByRole('button', { name: words.create }).click();
+      await expect(form).toBeHidden();
+      await expect.poll(async () => (await ticketAbout(`Logged for ${caller}`))?.customer?.name).toBe(employer);
+      expect((await ticketAbout(`Logged for ${caller}`)).contact).toMatchObject({ name: caller, phone: '+12025550171' });
+    });
+
+    test('an agent reads in the lists and on its page since when a ticket waits', async ({ page }) => {
+      const subject = `Since ${locale} ${screen}, and it goes on for a while because the customer told the whole story in the first line`;
+      const mine = await logged(agent, subject);
+      const free = await logged(agent, subject);
+      await agent.action('svc_ticket', 'svc_put_back', {}, free);
+      // A date as wide as dates get. Urgent, so that it stands on the first screen.
+      await app.database.query(`update svc_ticket set created_at = '2026-12-20T22:48:00Z', priority = 'urgent' where id in ('${mine}', '${free}')`);
+      await openAs(page, app, agent);
+      for (const list of ['default', 'to_claim', 'unsolved']) {
+        await page.goto(`${app.origin}/${PAGE}/view/svc_ticket.${list}`);
+        const time = page.getByText(words.time).first();
+        await expect(time, list).toBeVisible();
+        await expect(page.getByText(words.date).first(), list).toBeVisible();
+        // Nothing around it cuts it off, neither its cell nor the screen.
+        const end = await time.evaluate((element) => {
+          const range = document.createRange();
+          range.selectNodeContents(element);
+          const { right } = range.getBoundingClientRect();
+          let edge = window.innerWidth;
+          for (let box = element.parentElement; box; box = box.parentElement) if (getComputedStyle(box).overflowX !== 'visible') edge = Math.min(edge, box.getBoundingClientRect().right);
+          return { right, edge };
+        });
+        expect(end.right, list).toBeLessThanOrEqual(end.edge);
+        if (onPhone) continue;
+        const last = (await page.getByRole('columnheader').last().boundingBox())!;
+        expect(Math.floor(last.x + last.width), `${list} fits the screen`).toBeLessThanOrEqual(1280);
+      }
+      await page.goto(`${app.origin}/${PAGE}/record/${mine}`);
+      await expect(page.getByText(words.created, { exact: true }).first()).toBeVisible();
+      await expect(page.getByText(words.time).first()).toBeVisible();
     });
 
     test('an agent claims a ticket from the list and puts it back', async ({ page }) => {

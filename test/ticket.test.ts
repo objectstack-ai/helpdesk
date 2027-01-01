@@ -45,10 +45,10 @@ const waiting = async () => {
 };
 
 /** One from the web form. Nobody signed in can log it: it belongs to them then. So this is the app itself. */
-const arrives = async (subject: string) => {
+const arrives = async (subject: string, typed = {}) => {
   const data = await stack.kernel.getServiceAsync<any>('objectql');
   const { tenantId } = await stack.contextFor(admin.token);
-  const { id } = await data.insert('svc_ticket', { subject, description: 'Please call me.', submitted_name: 'Mara Ellison', source: 'web_form' }, { context: { isSystem: true, tenantId } });
+  const { id } = await data.insert('svc_ticket', { subject, description: 'Please call me.', submitted_name: 'Mara Ellison', ...typed }, { context: { isSystem: true, tenantId } });
   return read(id);
 };
 
@@ -95,6 +95,19 @@ describe('a new ticket', () => {
   });
 });
 
+it('a ticket says by which way it came, and nobody can say that it came by a web form: there is none yet', async () => {
+  const { id } = await log(agent, { source: 'chat' });
+  const REFUSED = { status: 400, code: 'VALIDATION_FAILED' };
+  for (const who of [agent, lead, admin]) {
+    expect(await ask(who, 'POST', '/data/svc_ticket', { ...question(), subject: 'By a form', source: 'web_form' })).toMatchObject(REFUSED);
+    expect(await change(who, id, { source: 'web_form' })).toMatchObject(REFUSED);
+    await ask(who, 'POST', '/data/svc_ticket/updateMany', { records: [{ id, data: { source: 'web_form' } }] });
+    await ask(who, 'POST', '/data/svc_ticket/import', { format: 'json', rows: [{ ...question(), subject: 'By a form', source: 'web_form' }] });
+  }
+  expect((await read(id)).source).toBe('chat');
+  expect(await list(admin, 'svc_ticket', '?search=By%20a%20form')).toEqual([]);
+});
+
 describe('what only a button or the app writes', () => {
   const VALUES = { status: 'closed', first_replied_at: LONG_AGO, solved_at: LONG_AGO, closed_at: LONG_AGO, close_reason: 'invalid', ticket_number: '999999' };
   const NEW = { status: 'open', first_replied_at: null, solved_at: null, closed_at: null, close_reason: null, duplicate_of: null, previous_ticket: null };
@@ -132,8 +145,9 @@ describe('what only a button or the app writes', () => {
   });
 
   it('is read by the team', async () => {
-    const [ticket] = await list(agent, 'svc_ticket', '?search=code&source=web_form');
-    expect(ticket).toMatchObject({ contact: null, submitted_name: 'Jonas Reed', submitted_company: 'Farhill Logistics' });
+    const { id } = await arrives('Typed by its sender', { submitted_company: 'Ellison Ceramics' });
+    const [ticket] = await list(agent, 'svc_ticket', `?id=${id}`);
+    expect(ticket).toMatchObject({ contact: null, submitted_name: 'Mara Ellison', submitted_company: 'Ellison Ceramics' });
   });
 });
 

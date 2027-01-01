@@ -40,7 +40,7 @@ export const zhHans: TranslationData = {
         ticket_type: { label: '类型' },
         priority: { label: '优先级', options: { low: '低', normal: '普通', high: '高', urgent: '紧急' } },
         status: { label: '状态', options: { open: '待处理', waiting: '等客户回复', solved: '已解决', closed: '已关闭' } },
-        source: { label: '来源', options: { telephone: '电话', chat: '聊天', mail: '邮件', visit: '当面', web_form: '网页表单' } },
+        source: { label: '来源', options: { telephone: '电话', chat: '聊天', mail: '邮件', visit: '当面' } },
         first_replied_at: { label: '首次答复时间' },
         solved_at: { label: '解决时间' },
         closed_at: { label: '关闭时间' },

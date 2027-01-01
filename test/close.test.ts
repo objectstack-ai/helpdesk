@@ -43,7 +43,7 @@ const done = async (answer: ReturnType<typeof press>) => {
 const read = async (id: string) => (await ask(admin, 'GET', `/data/svc_ticket/${id}`)).data.record as Record<string, any>;
 const log = async (who: Person = agent, values: object = {}) =>
   (await add(who, 'svc_ticket', { subject: 'No sound', description: 'The headset has no sound.', contact: clara.id, ...values })).id as string;
-/** The app itself, for what no button brings about: an old solved time, and a ticket from the web form. */
+/** The app itself, for what no button brings about: an old solved time, and a ticket without a contact. */
 const theApp = async () => [await stack.kernel.getServiceAsync<any>('objectql'), { context: { isSystem: true, tenantId: (await stack.contextFor(admin.token)).tenantId } }] as const;
 const ANSWER = { body: 'Please try another socket.', channel: 'mail' };
 
@@ -325,7 +325,7 @@ describe('a follow-up ticket', () => {
       expect((await press(agent, 'svc_create_follow_up', closed, params)).status, JSON.stringify(params)).toBe(400);
     }
     const [data, options] = await theApp();
-    const form = (await data.insert('svc_ticket', { ...QUESTION, submitted_name: 'Mara Ellison', source: 'web_form' }, options)).id;
+    const form = (await data.insert('svc_ticket', { ...QUESTION, submitted_name: 'Mara Ellison' }, options)).id;
     await done(press(agent, 'svc_close', form, { close_reason: 'invalid' }));
     expect(await press(agent, 'svc_create_follow_up', form, QUESTION)).toMatchObject({ status: 409, code: 'TICKET_WITHOUT_CONTACT' });
     const others = await Promise.all((['open', 'waiting', 'solved'] as const).map((status) => ticketThat(status)));

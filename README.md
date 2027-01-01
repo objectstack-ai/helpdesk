@@ -41,19 +41,11 @@ pnpm exec objectstack package install dist/objectstack.json --url https://your-s
 The sample data comes with it, without the people above: every ticket belongs to who installed it. It is in Simplified Chinese if that is the
 default language of your company before you install (**Setup** → **Company Settings** → **Language & Region**, then **Save changes**).
 
-To remove the sample data, open **Setup** → **Browse Marketplace** and the page of the app, and choose **Purge sample data** under the three dots. An app
-that is not in the marketplace has no page there, and no screen leads to this. Send the request yourself then, as the administrator:
+To remove the sample data, open **Setup** → **Installed Apps**, press **Details** beside HotService, and choose **Purge sample data** under the three dots.
 
-```bash
-TOKEN=$(curl -s https://your-server.example.com/api/v1/auth/sign-in/email -H "Content-Type: application/json" \
-  -d '{"email":"you@example.com","password":"…"}' | jq -r .token)
-curl -X POST https://your-server.example.com/api/v1/marketplace/install-local/app.objectstack.hotservice/purge-sample-data \
-  -H "Authorization: Bearer $TOKEN"
-```
-
-Do this before your team starts its real work. What your team added stays. What you only changed in a sample can go with it: enter what you want to keep
-as a record of your own, with a name that no sample has. If you changed the **Default language** since the install, a later version can bring removed
-sample data back in the new language. Remove it again then.
+Do this before your team starts its real work. Records your team added stay. A file added to a sample goes with it. What you only changed in a sample
+can go with it: enter what you want to keep as a record of your own, with a name that no sample has. If you changed the **Default language** since the
+install, a later version can bring removed sample data back in the new language. Remove it again then.
 
 To uninstall the app, open **Setup** → **Installed Apps**. Every record stays in the database, the samples too: remove the sample data first.
 

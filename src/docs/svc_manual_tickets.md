@@ -20,6 +20,11 @@ The ticket is yours from then on. Its company follows from the contact. Priority
 **Somebody new is calling?** Type the name in **Contact** and choose **Create new**. Enter the telephone number, press **Create**, and go on with the
 ticket where you were.
 
+<!-- PLATFORM-GAP objectstack-ai/objectstack#47884: a company added from within a new ticket takes the window of the contact away. -->
+**Their company is new too?** Add the contact before the ticket. Open **Contacts**, press **New Contact**, and enter the name and the telephone number.
+Type the company in **Company**, choose **Create new** and press **Create**. Press **Create** for the contact as well, and then log the ticket. Do not add a
+company from within a new ticket: the contact would be lost.
+
 ## Claim a Ticket
 
 The list **To Claim** holds the tickets that nobody has. Open one and press **Claim**. When a colleague was faster, an agent is told so, and the ticket
@@ -97,8 +102,8 @@ Press the name of the list above the table to choose another one.
 | Waiting for Customer | What was answered and waits for the customer. |
 | Solved, Closed | What is done, the latest first. |
 
-The first lists show the most urgent first, and then the oldest. To find one ticket, press the magnifying glass and type its number, or a word of the
-subject or the question. All tickets of a company or a contact are on its page.
+The first four lists show the most urgent first, and then the oldest. **Created At** says since when a ticket waits. To find one ticket, press the
+magnifying glass and type its number, or a word of the subject or the question. All tickets of a company or a contact are on its page.
 
 ## What You Cannot Change
 

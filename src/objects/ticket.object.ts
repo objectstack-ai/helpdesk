@@ -43,7 +43,7 @@ export const Ticket = ObjectSchema.create({
     {
       key: 'course',
       label: 'Course',
-      fields: ['ticket_number', 'display_title', 'first_replied_at', 'solved_at', 'closed_at', 'close_reason', 'duplicate_of', 'previous_ticket'],
+      fields: ['ticket_number', 'display_title', 'created_at', 'first_replied_at', 'solved_at', 'closed_at', 'close_reason', 'duplicate_of', 'previous_ticket'],
     },
   ],
   fields: {
@@ -82,12 +82,12 @@ export const Ticket = ObjectSchema.create({
     },
     source: {
       type: 'select', label: 'Source', required: true, defaultValue: 'telephone',
+      // A web form is not among them until there is one (#19): the server refuses an option that is not offered from the sample data too.
       options: [
         { value: 'telephone', label: 'Telephone' },
         { value: 'chat', label: 'Chat' },
         { value: 'mail', label: 'Mail' },
         { value: 'visit', label: 'Visit' },
-        { value: 'web_form', label: 'Web Form' },
       ],
     },
     first_replied_at: { type: 'datetime', label: 'First Answer', readonly: true },
