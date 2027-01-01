@@ -43,7 +43,7 @@ Answer the customer first, by telephone, chat, mail or at the door. Then write i
 | **Open Again**, under the three dots of a solved ticket | It is not done after all. | is open |
 
 - Choose the **Way**: telephone, chat, mail or visit. The app notes the time.
-- You answered, and there is still something to do for you? Switch on **Still ours to do**. The ticket then stays open.
+- You answered, and there is still something to do for you? Tick **Still ours to do**. The ticket then stays open.
 - You can do this on the ticket of a colleague too. It stays with the colleague.
 - Somebody has to have the ticket before it is answered or solved. Press **Claim** first when nobody has it.
 - On a phone, some of these buttons are under the three dots.
