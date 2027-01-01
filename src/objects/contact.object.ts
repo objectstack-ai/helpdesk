@@ -20,6 +20,7 @@ export const Contact = ObjectSchema.create({
       type: 'lookup', label: 'Company', reference: 'hd_customer', deleteBehavior: 'restrict', lookupFilters: [{ field: 'active', operator: 'eq', value: true }],
       inlineHelpText: 'Leave it empty for a person without a company.',
     },
+    // PLATFORM-GAP objectstack-ai/objectstack#47583: search misses a number typed with dashes or brackets. This help and the manual ask for digits until then.
     phone: { type: 'phone', label: 'Telephone', inlineHelpText: 'Digits only, with + for the country: +12025550112. Search finds it then.' },
     chat_account: { type: 'text', label: 'Chat Account', maxLength: 100, inlineHelpText: 'The name or number they write from in a chat.' },
     email: { type: 'email', label: 'Mail Address' },
