@@ -2,7 +2,7 @@
 
 The team logs what customers ask by telephone and chat, answers, and finds the answer in its own articles. A public form can make a ticket too.
 No customer signs in, and the app sends and receives no mail. The product owner agreed to it on 2027-01-01;
-the words are on #14.
+the words are on #14. The product list came on 2027-01-02, with the words on #58.
 
 This is the source for the cards of the phase. Where a card and this page differ, the page holds, and the difference is a finding.
 
@@ -16,6 +16,7 @@ This is the source for the cards of the phase. Where a card and this page differ
 | `svc_ticket_type` | fault, question, refund and so on; an administrator adds more |
 | `svc_customer` | a company: name, remarks, active |
 | `svc_contact` | a person who asks: name, company (may be empty), telephone, chat account, mail address, remarks, active. No sign-in |
+| `svc_product` | what a question is about: name, description, active. Tickets and articles choose from this one list |
 | `svc_article_category` | name, description, sort order |
 | `svc_article` | an answer for the team and for AI |
 | `svc_canned_reply` | a ready text for an answer: name, body, active |
@@ -31,6 +32,7 @@ People, notices, files and the history of changes are the platform's. **Teams ar
 | `subject`, `description` | required. For a ticket from the public form the subject is the first 30 characters of the question |
 | `contact`, `customer` | the contact is required, unless the ticket carries what a sender of the form typed. The company never is: a person may have none. It follows from the contact. When both are there, the server refuses a company that is not the contact's |
 | `ticket_type`, `priority` | type is optional; priority is low, normal, high or urgent, and starts as normal |
+| `product` | optional, one of `svc_product`. Only active ones are offered; the server does not refuse another, so an old ticket and its follow-up keep theirs |
 | `status` | open, waiting for the customer, solved, closed. Starts as open |
 | `source` | telephone, chat, mail, in person (`visit`), web form. Required; starts as telephone; the form sets its own. *Mail* only notes the channel, nothing is sent |
 | owner and queue | the platform's. Every ticket carries the default queue, so that it can be put back. One an agent logs is theirs; one from the form waits to be claimed |
@@ -43,8 +45,8 @@ People, notices, files and the history of changes are the platform's. **Teams ar
 
 `svc_reply`: ticket, `direction` (customer, team), `channel`, `body`, `happened_at`, `still_ours` (an answer after which we still have work to do). `svc_note`: ticket, `body`. Both keep their author.
 
-`svc_article`: `title`, `body` (Markdown), `category`, `status` (draft, published, withdrawn), `audience` (everybody, customers, team), `product`,
-`version`, `published_at`. In phase 1 only the team reads articles; the audience takes effect with the portal.
+`svc_article`: `title`, `body` (Markdown), `category`, `status` (draft, published, withdrawn), `audience` (everybody, customers, team), `products`
+(several of `svc_product`; empty when it is about none in particular), `version` (text; with several products it says whose version it is), `published_at`. In phase 1 only the team reads articles; the audience takes effect with the portal.
 
 ## States of a ticket
 
@@ -75,7 +77,7 @@ A copy of a ticket starts as a new one: open, with a number of its own and no ti
 | Replies and notes | reads all; adds with the buttons; edits and deletes their own while the ticket is not closed | as an agent | everything |
 | Companies and contacts | reads, creates, edits | as an agent | everything |
 | Articles | reads all; creates drafts and edits drafts | also edits published ones, publishes, withdraws | everything |
-| Ready answers, article categories | reads, uses | creates, edits | everything |
+| Ready answers, article categories, products | reads, uses | creates, edits | everything |
 | Ticket types, queues, assignment rules, the public form | reads the types | reads the types | creates, edits, opens the form |
 
 **The administrator is the company's administrator of the platform.** The app has two positions of its own, agent and team lead. Queues, rules and the form are changed in the platform's own setup, and the team lead has no
@@ -90,9 +92,9 @@ The platform's standard list, record page and form, everywhere. ⛔ No page of o
 | Menu | List views | On the record |
 |---|---|---|
 | Tickets | mine, to claim, all unsolved, waiting for the customer, solved, closed | details on the left; tabs for replies, internal notes, files, duplicates, follow-up tickets and history; up to three buttons of ours in view and the others under *More* |
-| Articles | published, drafts, all; filter by category | text, where it holds, files |
+| Articles | published, drafts, all; filter by category and product | text, where it holds, files |
 | Companies, contacts | all | their contacts and tickets |
-| Settings | ticket types, article categories, ready answers | standard form |
+| Settings | ticket types, products, article categories, ready answers | standard form; a product lists its tickets and articles |
 
 The pictures are screenshots of the platform's own pages, taken from a trial of these definitions on 19.1.0. The names in them are invented.
 
@@ -113,6 +115,7 @@ Where the trial differs from the design, the design holds:
 - **In the replies of a ticket** the text comes first, in more than one line where the platform can, and the columns fit a screen of 1280. In the trial the text is cut to one line and the channel is cut off.
 - **On a published article** the trial still shows *Edit* to an agent. The server refuses to save (point 7 below).
 - **A way to talk is named *chat*,** without the name of a product, as `AGENTS.md` asks. The trial names one.
+- **A product** is chosen from the product list. In the trial it is typed text on an article, and a new ticket has none.
 - **Articles have no comments** (point 8 below); the trial still shows their icon.
 - ***Ask AI* is not in the pictures,** because the edition of the trial has no AI chat. It is the platform's button at the top of its pages.
 
@@ -132,7 +135,7 @@ standard page of the ticket does not list them.
 | Change the owner | lead | the platform's own, on a ticket and on several in the list. ⛔ No button of our own beside it |
 | Open again | agent and lead when solved, lead only when closed | |
 | Close | agent as duplicate or invalid; lead for any reason | asks for the reason, and for the ticket it repeats when that is *duplicate*. In the list several are closed at once by the same rule, never as duplicate |
-| Create a follow-up ticket | agent, lead; only on a closed ticket | takes over contact, company and the old ticket |
+| Create a follow-up ticket | agent, lead; only on a closed ticket | takes over contact, company, product and the old ticket |
 | Link a contact | agent, lead; only while a ticket from the form has none | an existing contact, or a new one from what the sender typed |
 | Publish, withdraw an article | lead | |
 
@@ -156,10 +159,10 @@ standard page of the ticket does not list them.
 
 ## AI over the articles
 
-- **What it can find:** published articles, with category, product, version and audience. Drafts and withdrawn ones are not in it.
+- **What it can find:** published articles, with category, products, version and audience. Drafts and withdrawn ones are not in it.
 - **Where it is asked:** the platform's own *Ask AI*, which is on every page. ⛔ No button, menu item or page of our own for it. The app only declares what it can
   find and what it is told about a ticket.
-- **What it is told about a ticket:** subject, question, type, company and replies. Notes and what the sender of the form typed about themselves are left out.
+- **What it is told about a ticket:** subject, question, type, product, company and replies. Notes and what the sender of the form typed about themselves are left out.
 - **How it answers** is the platform's: from the articles it found, which it names.
 - **What it cannot do:** change a ticket or answer a customer. No button of the app is opened to AI in phase 1.
 - **Who sees what:** the platform checks every hit against the rights of the person who asks. When an agent asks on, the AI reads with that
@@ -199,6 +202,10 @@ otherwise says so before it goes on.
     `type: 'form'` opens the same form for the team, so that the build does not report a form nobody uses. The source of such a ticket is set by a hook that knows a visitor
     (`ctx.session.principalKind`).
 
+12. **`svc_product`, `svc_canned_reply` and `svc_article_category` are `public_read_write`** like a company, and the permission sets decide who changes them (ran for
+    products). Under `public_read` a record without an owner is changed by its creator alone, so a lead could not correct what another lead made. The name of a product
+    is unique in the organization. One in use is switched off, not deleted, and a closed ticket keeps its product.
+
 ## Not in phase 1
 
 Customers who sign in, mail, a help center, response and solution times, an overview for the lead, ratings, merging tickets, AI that drafts an answer or
@@ -209,7 +216,7 @@ suggests a type, and the exchange in one line of time (objectstack-ai/objectstac
 1. An agent logs a call from a known customer in three steps: contact, question, save. A new contact can be made on the way.
 2. A question from the form goes from sending to solved without leaving the ticket.
 3. Two agents claim the same ticket at once on PostgreSQL: exactly one owns it. Somebody outside the queue cannot claim it.
-4. An account without a position finds no ticket, reply, note, company, contact, article or ready answer: in a list, in search, in a count, by address and over the API.
+4. An account without a position finds no ticket, reply, note, company, contact, product, article or ready answer: in a list, in search, in a count, by address and over the API.
 5. An agent cannot change a reply or note of somebody else, also not over the API.
 6. A closed ticket cannot be changed and gets no reply or note, by a button or over the API. A lead can open it again.
 7. Search by meaning is tried with a set of questions in both languages, some without an answer and some with articles that look alike. The product owner accepts the share of
