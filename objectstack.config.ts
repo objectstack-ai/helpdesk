@@ -33,7 +33,7 @@ export default defineStack({
   manifest: {
     id: 'app.objectstack.hotservice',
     namespace: 'svc',
-    version: '0.2.0-beta.0',
+    version: '0.2.0',
     type: 'app',
     name: 'HotService',
     // Protocol compatibility range: the metadata-protocol major this app is

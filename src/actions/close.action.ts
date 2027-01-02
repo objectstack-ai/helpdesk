@@ -1,7 +1,7 @@
 import { P } from '@objectstack/spec';
 import { defineAction } from '@objectstack/spec/ui';
 import { closeTicket } from '../logic/close.js';
-import { ONLY_LEAD_CLOSES_AS_SOLVED, TICKET_CLOSED } from '../messages.js';
+import { ONLY_LEAD_CLOSES_AS_SOLVED, TICKET_BUSY, TICKET_CLOSED } from '../messages.js';
 
 /** From any status. The dialog offers every reason to everybody, and the server refuses what the person may not choose. */
 export const CloseTicket = defineAction({
@@ -31,6 +31,7 @@ export const CloseTicket = defineAction({
   successMessage: 'The ticket is closed.',
   refusals: {
     TICKET_CLOSED,
+    TICKET_BUSY,
     ONLY_LEAD_CLOSES_AS_SOLVED,
     DUPLICATE_NEEDS_TICKET: { message: 'With the reason Duplicate, choose the ticket that this one repeats. With another reason, leave it empty.', status: 400 },
     DUPLICATE_OF_ITSELF: { message: 'A ticket cannot repeat itself. Choose another one.', status: 400 },

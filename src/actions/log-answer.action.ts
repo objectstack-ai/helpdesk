@@ -1,7 +1,7 @@
 import { P } from '@objectstack/spec';
 import { defineAction } from '@objectstack/spec/ui';
 import { logAnswer } from '../logic/reply.js';
-import { NOBODY_HAS_TICKET, TICKET_CLOSED } from '../messages.js';
+import { NOBODY_HAS_TICKET, TICKET_BUSY, TICKET_CLOSED } from '../messages.js';
 
 /** The ticket waits for the customer then, or stays open with *still ours to do*. Whoever has the ticket keeps it. */
 export const LogAnswer = defineAction({
@@ -21,7 +21,7 @@ export const LogAnswer = defineAction({
   ],
   submitText: 'Log the Answer',
   successMessage: 'The answer is logged.',
-  refusals: { TICKET_CLOSED, NOBODY_HAS_TICKET },
+  refusals: { TICKET_CLOSED, TICKET_BUSY, NOBODY_HAS_TICKET },
   handler: logAnswer,
   requiredPermissions: ['svc_work_on_tickets'],
   capabilities: ['api.read', 'api.write', 'api.transaction'],

@@ -1,7 +1,7 @@
 import type { Seed } from '@objectstack/spec/data';
 
-// The sample data comes with every install, and the administrator can remove it. One set for each language: an app in another language takes the English
-// one.
+// The sample data comes with every install, and the administrator can remove it, on ObjectOS Cloud not yet (objectstack-ai/objectstack#48217). One set for
+// each language: an app in another language takes the English one.
 export const english = { locale: ['en'], fallback: true } satisfies Partial<Seed>;
 export const chinese = { locale: ['zh-Hans', 'zh-CN'] } satisfies Partial<Seed>;
 

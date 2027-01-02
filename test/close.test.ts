@@ -248,6 +248,22 @@ describe('on a closed ticket', () => {
     expect(await read(id)).toMatchObject({ status: 'closed', first_replied_at: null });
   });
 
+  it.each(['open', 'closed'] as const)('a ticket that is %s comes back from the recycle bin with its replies', async (status) => {
+    const id = await log();
+    await done(press(agent, 'svc_log_answer', id, ANSWER));
+    if (status === 'closed') await done(press(agent, 'svc_close', id, { close_reason: 'invalid' }));
+    const before = await read(id);
+    const [reply] = await list(admin, 'svc_reply', `?ticket=${id}`);
+    const [data, options] = await theApp();
+    await data.delete('svc_ticket', { where: { id }, ...options });
+    expect(await list(admin, 'svc_reply', `?ticket=${id}`)).toEqual([]);
+    const { entries } = (await ask(admin, 'GET', '/data/svc_ticket/recycle-bin')).data;
+    const entry = entries.find(({ recordId }: { recordId: string }) => recordId === id);
+    expect((await ask(admin, 'POST', `/data/svc_ticket/recycle-bin/${entry.id}/restore`)).status).toBe(200);
+    expect(await read(id)).toMatchObject({ status: before.status, closed_at: before.closed_at, first_replied_at: before.first_replied_at });
+    expect(await list(admin, 'svc_reply', `?ticket=${id}`)).toMatchObject([{ id: reply.id }]);
+  });
+
   it('a reply that was deleted before is not brought back', async () => {
     const id = await log();
     await done(press(agent, 'svc_log_answer', id, ANSWER));

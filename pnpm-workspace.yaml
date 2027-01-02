@@ -23,6 +23,7 @@ minimumReleaseAgeExclude:
   - '@objectstack/driver-mongodb@19.1.0'
   - '@objectstack/driver-sql@19.1.0'
   - '@objectstack/driver-sqlite-wasm@19.1.0'
+  - '@objectstack/driver-turso@19.1.0'
   - '@objectstack/embedder-openai@19.1.0'
   - '@objectstack/formula@19.1.0'
   - '@objectstack/knowledge-pgvector@19.1.0'

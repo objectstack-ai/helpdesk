@@ -46,13 +46,15 @@ The ticket is locked now and stands in the list **Closed**.
 
 ## 5. Remove the Sample Data
 
-Did you install the app with sample data? In **Setup**, under **Apps & AI**, open **Installed Apps** and press **Details** beside the app, which is called
-HotService there. Choose **Purge sample data** under the three dots.
+On ObjectOS Cloud the sample data cannot be removed yet.
+
+Did you install the app with sample data on a server of your own? In **Setup**, under **Apps & AI**, open **Installed Apps** and press **Details** beside
+the app, which is called HotService there. Choose **Purge sample data** under the three dots.
 
 Do this before your team starts its real work. Records your team added stay. A file added to a sample goes with it. What you only changed in a sample
 can go with it: enter what you want to keep as a record of your own, with a name that no sample has. If you changed the **Default language** since the
 install, a later version can bring removed sample data back in the new language. Remove it again then.
 
-**Is the sample data in the wrong language?** First set the **Default language** in **Setup** → **Company Settings** → **Language & Region** and press
-**Save changes**. Then purge the sample data as above. Only after that choose **Add sample data** in the same menu. It is called **Re-seed sample data**
-there when a sample had to stay for a record of your team. Without purging first you have both sets.
+**Is the sample data in the wrong language?** This too is for a server of your own. First set the **Default language** in **Setup** → **Company
+Settings** → **Language & Region** and press **Save changes**. Then purge the sample data as above. Only after that choose **Add sample data** in the
+same menu. It is called **Re-seed sample data** there when a sample had to stay for a record of your team. Without purging first you have both sets.

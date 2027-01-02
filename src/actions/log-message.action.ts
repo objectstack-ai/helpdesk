@@ -1,7 +1,7 @@
 import { P } from '@objectstack/spec';
 import { defineAction } from '@objectstack/spec/ui';
 import { logMessage } from '../logic/reply.js';
-import { TICKET_CLOSED } from '../messages.js';
+import { TICKET_BUSY, TICKET_CLOSED } from '../messages.js';
 
 /** The customer said something new, so the ticket is open again. */
 export const LogMessage = defineAction({
@@ -20,7 +20,7 @@ export const LogMessage = defineAction({
   ],
   submitText: 'Log the Message',
   successMessage: 'The message is logged, and the ticket is open.',
-  refusals: { TICKET_CLOSED },
+  refusals: { TICKET_CLOSED, TICKET_BUSY },
   handler: logMessage,
   requiredPermissions: ['svc_work_on_tickets'],
   capabilities: ['api.read', 'api.write', 'api.transaction'],

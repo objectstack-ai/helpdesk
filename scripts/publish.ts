@@ -33,13 +33,14 @@ interface Options {
   homepage?: boolean;
   /** Another server than the one of the target, for the tests. */
   server?: string;
+  /** Another file than the one the build wrote, for the tests. */
+  file?: string;
   env?: NodeJS.ProcessEnv;
 }
 
 /** Runs the command of the platform, and answers with what it printed. */
-function packagePublish({ target, homepage }: Options, version: string, server: string, key: string, env: NodeJS.ProcessEnv) {
+function packagePublish({ target, homepage, file = artifact }: Options, server: string, key: string, env: NodeJS.ProcessEnv) {
   const flags = ['--visibility', 'marketplace', targets[target].approval, '--timeout', '240000'];
-  if (version.includes('-')) flags.push('--pre-release');
   // An empty address leaves the homepage out of what is sent.
   if (!homepage) flags.push('--homepage-url', '');
   // The command gets the server and the key as settings, and no other.
@@ -47,7 +48,7 @@ function packagePublish({ target, homepage }: Options, version: string, server: 
   return new Promise<{ ok: boolean; output: string }>((resolve) => {
     execFile(
       process.execPath,
-      [`${root}node_modules/@objectstack/cli/bin/run.js`, 'package', 'publish', artifact, ...flags],
+      [`${root}node_modules/@objectstack/cli/bin/run.js`, 'package', 'publish', file, ...flags],
       { cwd: root, env: { ...clean, FORCE_COLOR: '0', OS_CLOUD_URL: server, OS_CLOUD_API_KEY: key } },
       (error, stdout, stderr) => resolve({ ok: !error, output: stdout + stderr }),
     );
@@ -58,7 +59,7 @@ function packagePublish({ target, homepage }: Options, version: string, server: 
  * Runs the same command against a server on this computer, and answers with the requests it made.
  * PLATFORM-GAP objectstack-ai/objectstack#48140: the command has no dry run of a publish.
  */
-async function rehearse(options: Options, version: string, env: NodeJS.ProcessEnv) {
+async function rehearse(options: Options, env: NodeJS.ProcessEnv) {
   const requests: { path: string; body: Body }[] = [];
   const standIn = createServer(async (request, response) => {
     let text = '';
@@ -70,7 +71,7 @@ async function rehearse(options: Options, version: string, env: NodeJS.ProcessEn
   await new Promise<void>((listening) => standIn.listen(0, '127.0.0.1', listening));
   try {
     const server = `http://127.0.0.1:${(standIn.address() as AddressInfo).port}`;
-    const { ok, output } = await packagePublish(options, version, server, 'dry-run', env);
+    const { ok, output } = await packagePublish(options, server, 'dry-run', env);
     if (!ok) throw new Error(`The dry run failed.\n${output}`);
     return requests;
   } finally {
@@ -89,19 +90,26 @@ function shortened(name: string, value: any): unknown {
 export async function publish(options: Options): Promise<string> {
   const { target, env = process.env } = options;
   const { server, key: keyName, listing } = { ...targets[target], ...(options.server && { server: options.server }) };
-  const file = await readFile(artifact);
-  const { id, version } = JSON.parse(file.toString()).manifest;
-  const head = `${id} ${version} to ${target}, ${server}\nsha256 of dist/objectstack.json: ${createHash('sha256').update(file).digest('hex')}\n`;
+  const app = await readFile(options.file ?? artifact);
+  const { id, version } = JSON.parse(app.toString()).manifest;
+  // PLATFORM-GAP objectstack-ai/objectstack#48215: the page of an app in the marketplace cannot install a pre-release.
+  if (version.includes('-')) {
+    throw new Error(
+      `${version} is a pre-release, and nobody can install one with the button in the marketplace. Nothing was sent. `
+        + 'Give the app a version without "-" first.',
+    );
+  }
+  const head = `${id} ${version} to ${target}, ${server}\nsha256 of dist/objectstack.json: ${createHash('sha256').update(app).digest('hex')}\n`;
 
   if (!options.publish) {
-    const requests = await rehearse(options, version, env);
+    const requests = await rehearse(options, env);
     const printed = requests.map(({ path, body }) => `\nPOST ${server}${path}\n${JSON.stringify(body, shortened, 2)}\n`);
     return `${head}\nA dry run: nothing was sent. This would be:\n${printed.join('')}`;
   }
 
   const key = env[keyName];
   if (!key) throw new Error(`${keyName} is missing. Nothing was sent. docs/PUBLISHING.md says where the key belongs.`);
-  const { ok, output } = await packagePublish(options, version, server, key, env);
+  const { ok, output } = await packagePublish(options, server, key, env);
   // PLATFORM-GAP objectstack-ai/cloud#6637: the listing is changed before the version is accepted.
   if (!ok && output.includes('Publish version failed (409)')) {
     throw new Error(

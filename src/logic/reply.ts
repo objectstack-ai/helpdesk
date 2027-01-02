@@ -1,6 +1,6 @@
 import type { HookContext } from '@objectstack/spec/data';
 import type { ActionContext } from '@objectstack/spec/ui';
-import { holdOpenTicket, holdTicket, refuse, type Api } from './ticket.js';
+import { changeTicket, holdOpenTicket, holdTicket, refuse, whenOpen, type Api } from './ticket.js';
 
 type Way = 'telephone' | 'chat' | 'mail' | 'visit';
 
@@ -15,24 +15,30 @@ export async function replyCreated(ctx: HookContext<'svc_reply', 'afterInsert'>)
   // The demo data is the end of a story: its tickets carry their status and times already, and some are closed.
   if (ctx.session?.isSystem && ctx.session.skipTriggers) return;
   const { ticket, direction, still_ours } = ctx.result;
-  await holdOpenTicket(ctx.api, ticket);
-  const moved = direction === 'team'
-    ? { status: still_ours ? 'open' as const : 'waiting' as const, first_replied_at: await firstAnswer(ctx.api, ticket) }
-    : { status: 'open' as const };
-  await ctx.api.object('svc_ticket').update({ id: ticket, solved_at: null, ...moved });
+  await changeTicket(ctx.api, ticket, async (held) => {
+    whenOpen(held);
+    return direction === 'team'
+      ? { solved_at: null, status: still_ours ? 'open' : 'waiting', first_replied_at: await firstAnswer(ctx.api, ticket) }
+      : { solved_at: null, status: 'open' };
+  });
 }
 
 /**
- * The status stays when an answer is deleted, or comes back from the recycle bin. The time of the first one is then that of the earliest there is. Both
- * are refused on a closed ticket, also when a colleague closes it at this moment: whoever holds the ticket first goes first.
+ * The ticket is checked before a reply is deleted or restored: a closed one refuses both. Where a ticket can be held, whoever holds it first goes first.
  */
+export async function replyLeavesOrReturns(ctx: HookContext<'svc_reply', 'beforeDelete'> | HookContext<'svc_reply', 'beforeRestore'>) {
+  // The system removes the demo data, closed tickets included, and the lock lets it pass too.
+  if (ctx.session?.isSystem) return;
+  const { ticket } = ctx.event === 'beforeRestore' ? ctx.input : ctx.previous;
+  const held = ticket && (await holdTicket(ctx.api, ticket));
+  if (held) whenOpen(held); // without one it is deleted or restored itself, with its replies
+}
+
+/** The status stays when an answer is deleted, or comes back from the recycle bin. The time of the first one is then that of the earliest there is. */
 export async function replyDeletedOrRestored(ctx: HookContext<'svc_reply', 'afterDelete'> | HookContext<'svc_reply', 'afterRestore'>) {
   const { ticket, direction } = ctx.event === 'afterRestore' ? ctx.result : ctx.previous;
-  const held = await holdTicket(ctx.api, ticket);
-  if (!held) return; // it is deleted itself, with its replies
-  // The system removes the demo data, closed tickets included, and the lock lets it pass too.
-  if (held.status === 'closed' && !ctx.session?.isSystem) throw refuse('TICKET_CLOSED');
-  if (direction === 'team') await ctx.api.object('svc_ticket').update({ id: ticket, first_replied_at: await firstAnswer(ctx.api, ticket) });
+  if (direction !== 'team' || !(await holdTicket(ctx.api, ticket))) return;
+  await ctx.api.object('svc_ticket').update({ id: ticket, first_replied_at: await firstAnswer(ctx.api, ticket) });
 }
 
 // The buttons. Who may press one is its `requiredPermissions`; the ticket is checked here, because a button runs with the rights of the system.
@@ -60,9 +66,11 @@ export async function addNote({ body }: { body: string }, ctx: ActionContext<'sv
 
 export async function markSolved(_: unknown, ctx: ActionContext<'svc_ticket'>) {
   await ctx.api.transaction(async () => {
-    const { status, owner_id } = await holdOpenTicket(ctx.api, ctx.recordId);
-    if (status === 'solved') throw refuse('TICKET_SOLVED');
-    if (!owner_id) throw refuse('NOBODY_HAS_TICKET');
-    await ctx.api.object('svc_ticket').update({ id: ctx.recordId, status: 'solved', solved_at: new Date().toISOString() });
+    await changeTicket(ctx.api, ctx.recordId, (held) => {
+      const { status, owner_id } = whenOpen(held);
+      if (status === 'solved') throw refuse('TICKET_SOLVED');
+      if (!owner_id) throw refuse('NOBODY_HAS_TICKET');
+      return { status: 'solved', solved_at: new Date().toISOString() };
+    });
   });
 }
