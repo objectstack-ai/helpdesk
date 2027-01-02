@@ -1,9 +1,7 @@
 'use client';
 
 import { usePathname } from 'next/navigation';
-import { Banner } from 'fumadocs-ui/components/banner';
 import { RootProvider } from 'fumadocs-ui/provider/next';
-import { beta } from '@/.collected/version.json';
 
 // The words of the frame around the Chinese pages. The other pages keep the English ones of Fumadocs.
 const zh = {
@@ -53,12 +51,6 @@ export function Document({ children }: { children: React.ReactNode }) {
           search={{ options: { type: 'static', api: chinese ? '/api/search-zh' : '/api/search' } }}
           i18n={{ locale: chinese ? 'zh-Hans' : 'en', locales, defaultLanguage: 'en', hideLocale: 'default-locale', translations: chinese ? zh : undefined }}
         >
-          {/* On every page, and nobody can close it, before version 1.0. */}
-          {beta && (
-            <Banner className="bg-[#0f766e] text-white">
-              {chinese ? '测试版，给公司内部的客服团队使用。' : 'Beta, for the support team inside your company.'}
-            </Banner>
-          )}
           {children}
         </RootProvider>
       </body>

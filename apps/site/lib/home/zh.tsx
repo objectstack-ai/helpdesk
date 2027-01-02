@@ -1,4 +1,3 @@
-import { beta } from '@/.collected/version.json';
 import type { HomeText } from '@/lib/home/en';
 
 export const zh: HomeText = {
@@ -11,7 +10,7 @@ export const zh: HomeText = {
 
   title: '谁接电话，都知道上次说到哪',
   intro: 'HotService 是给客服团队用的开源工单系统。客户的每个问题都有编号、有人负责，每次答复都有记录，直到关闭为止。',
-  notice: { short: `${beta ? '这是测试版。' : ''}答复客户以后，由客服登记到工单里：HotService 目前不收发邮件。`, more: '现在能做什么，还不能做什么' },
+  notice: { short: '答复客户以后，由客服登记到工单里：HotService 目前不收发邮件。', more: '现在能做什么，还不能做什么' },
   run: '在自己的电脑上试用',
   manual: '阅读手册',
   hero: '青石家具的工单 000012“商品照片上传后是横的”：正在等客户回复，右侧是三条回复和各自的时间。',
@@ -107,7 +106,7 @@ export const zh: HomeText = {
   yours: {
     title: '自己部署，也可以自己改',
     parts: [
-      ['在你自己的服务器上', 'HotService 装在你自己的 ObjectStack 服务器上，数据也留在那里。它不需要其他服务的账号，也不需要密钥。', '怎么安装', '/install'],
+      ['在自己的服务器上，或者在云端', '装在你自己的 ObjectStack 服务器上，数据就留在那里，也不需要其他服务的账号和密钥。也可以装在 ObjectOS Cloud 上。', '怎么安装', '/install'],
       ['开源', '整个应用由看得懂的定义组成，你或你的 AI 代理都能读、能改。许可证是 AGPL-3.0-only，需要其他条款时有商业许可证。', '怎么改', '/change'],
     ],
   },

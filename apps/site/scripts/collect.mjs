@@ -90,7 +90,7 @@ const fromReadme = (folder, name, title, description, heading) => {
   if (key(whole(chinese, `(${folder})/${name}`, from), 'of', from) !== now) fail(`"${heading}" in README.md has changed. Bring ${from} up to date, then write "of: ${now}" there`);
 };
 fromReadme('start', 'try', 'Try It', 'Start HotService on your own computer, with thirty sample tickets in it.', 'Try it');
-fromReadme('install', 'install', 'Install', 'Into an ObjectStack server of your own, and how to remove the sample data.', 'Install it');
+fromReadme('install', 'install', 'Install', 'From the marketplace or from the code, and how to remove the sample data.', 'Install it');
 fromReadme('install', 'change', 'Change It', 'The commands that check a change, and how to send it to us.', 'Work on it');
 
 const changelog = read('CHANGELOG.md');

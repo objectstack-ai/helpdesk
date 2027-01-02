@@ -5,7 +5,7 @@ import { DocsBody, DocsDescription, DocsPage, DocsTitle } from 'fumadocs-ui/layo
 import defaultMdxComponents from 'fumadocs-ui/mdx';
 import Link from 'next/link';
 import { version } from '@/.collected/version.json';
-import { baseOptions } from '@/lib/layout';
+import { baseOptions, languageButton } from '@/lib/layout';
 import { site } from '@/lib/site';
 import { chineseSource, source } from '@/lib/source';
 
@@ -21,7 +21,7 @@ export function documentation(language: 'en' | 'zh') {
 
   function Layout({ children }: { children: React.ReactNode }) {
     return (
-      <DocsLayout tree={pages.getPageTree()} tabMode="top" {...baseOptions} nav={{ ...baseOptions.nav, url: home }} sidebar={{ footer: <Link href={`${base}/release-notes`} className="block pt-2 text-sm text-fd-muted-foreground hover:text-fd-foreground">{described}</Link> }}>
+      <DocsLayout tree={pages.getPageTree()} tabMode="top" {...baseOptions} nav={{ ...baseOptions.nav, url: home, children: languageButton('md:hidden') }} sidebar={{ footer: <Link href={`${base}/release-notes`} className="block pt-2 text-sm text-fd-muted-foreground hover:text-fd-foreground">{described}</Link> }}>
         {children}
       </DocsLayout>
     );

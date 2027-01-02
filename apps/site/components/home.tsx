@@ -3,7 +3,7 @@ import { HomeLayout } from 'fumadocs-ui/layouts/home';
 import type { HomeText } from '@/lib/home/en';
 import { more } from '@/lib/home/styles';
 import { sizeOf } from '@/lib/image';
-import { baseOptions } from '@/lib/layout';
+import { baseOptions, languageButton } from '@/lib/layout';
 import { site } from '@/lib/site';
 
 function Section({ title, children, id }: { title: string; children: React.ReactNode; id?: string }) {
@@ -43,18 +43,13 @@ export function Home({ text }: { text: HomeText }) {
       <figcaption className="mt-4 text-fd-muted-foreground">{caption}</figcaption>
     </figure>
   );
-  const otherLanguage = <Link href={other.url} hrefLang={other.lang} lang={other.lang}>{other.name}</Link>;
   return (
     <HomeLayout
       {...baseOptions}
-      // The other language is a link, which a search engine can follow.
-      i18n={false}
-      // On a phone the links are in a closed menu, so the other language stands beside the name.
-      nav={{ ...baseOptions.nav, url, children: <span className="ms-4 text-sm text-fd-muted-foreground sm:hidden">{otherLanguage}</span> }}
+      nav={{ ...baseOptions.nav, url, children: languageButton('lg:hidden') }}
       links={[
         { text: text.nav.docs, url: docs },
         { text: text.nav.covers, url: `${url}#covers` },
-        { text: <span lang={other.lang}>{other.name}</span>, url: other.url, on: 'nav' },
       ]}
     >
       <main className="mx-auto w-full max-w-6xl px-5 text-[17px] leading-relaxed">
@@ -178,7 +173,8 @@ export function Home({ text }: { text: HomeText }) {
           <Link href={docs}>{text.nav.docs}</Link>
           <a href={site.github}>GitHub</a>
           <a href={`${site.github}/issues`}>{footer.tell}</a>
-          {otherLanguage}
+          {/* The button for the language above is no link. A search engine can follow this one. */}
+          <Link href={other.url} hrefLang={other.lang} lang={other.lang}>{other.name}</Link>
           <a href="https://objectstack.ai" className="md:ml-auto">{footer.platform}</a>
         </div>
       </footer>
