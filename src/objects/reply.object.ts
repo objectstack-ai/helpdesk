@@ -3,7 +3,7 @@ import { ObjectSchema } from '@objectstack/spec/data';
 
 /**
  * What the customer said, or what the team answered. The buttons of the ticket write it, and a hook moves the ticket (src/logic/reply.ts). Afterwards only
- * the text and the way are changed: everything else is `readonly`. It closes with its ticket, as a `master_detail` of it.
+ * the text and the channel are changed: everything else is `readonly`. It closes with its ticket, as a `master_detail` of it.
  */
 export const Reply = ObjectSchema.create({
   name: 'svc_reply',
@@ -19,6 +19,8 @@ export const Reply = ObjectSchema.create({
   nameField: 'body',
   // ⛔ No comments, as on the ticket. No `create`: a reply comes from a button, also for the administrator.
   enable: { feeds: false, apiMethods: ['get', 'list', 'update', 'delete'] },
+  // Nor by an import, which the page offers to an administrator otherwise and the server refuses.
+  userActions: { import: false },
   highlightFields: ['body', 'direction', 'channel', 'happened_at', 'created_by'],
   searchableFields: ['body'],
   fields: {
@@ -32,12 +34,12 @@ export const Reply = ObjectSchema.create({
       ],
     },
     channel: {
-      type: 'select', label: 'Way', required: true, defaultValue: 'telephone',
+      type: 'select', label: 'Channel', required: true, defaultValue: 'telephone',
       options: [
         { value: 'telephone', label: 'Telephone' },
         { value: 'chat', label: 'Chat' },
         { value: 'mail', label: 'Mail' },
-        { value: 'visit', label: 'Visit' },
+        { value: 'visit', label: 'In Person' },
       ],
     },
     happened_at: { type: 'datetime', label: 'Time', required: true, readonly: true, defaultValue: cel`now()` },

@@ -11,7 +11,7 @@ This is the source for the cards of the phase. Where a card and this page differ
 | Object | Holds |
 |---|---|
 | `svc_ticket` | one question of a customer, from the asking to the solution |
-| `svc_reply` | what the customer said and what we answered, and by which way |
+| `svc_reply` | what the customer said and what we answered, and by which channel |
 | `svc_note` | what only the team may read |
 | `svc_ticket_type` | fault, question, refund and so on; an administrator adds more |
 | `svc_customer` | a company: name, remarks, active |
@@ -32,9 +32,11 @@ People, notices, files and the history of changes are the platform's. **Teams ar
 | `contact`, `customer` | the contact is required, unless the ticket carries what a sender of the form typed. The company never is: a person may have none. It follows from the contact. When both are there, the server refuses a company that is not the contact's |
 | `ticket_type`, `priority` | type is optional; priority is low, normal, high or urgent, and starts as normal |
 | `status` | open, waiting for the customer, solved, closed. Starts as open |
-| `source` | telephone, chat, mail, visit, web form. Required; starts as telephone; the form sets its own. *Mail* only notes the way, nothing is sent |
+| `source` | telephone, chat, mail, in person (`visit`), web form. Required; starts as telephone; the form sets its own. *Mail* only notes the channel, nothing is sent |
 | owner and queue | the platform's. Every ticket carries the default queue, so that it can be put back. One an agent logs is theirs; one from the form waits to be claimed |
 | `first_replied_at`, `solved_at`, `closed_at`, `close_reason` | written by the app, never by hand. The first answer is the earliest time noted on an answer. Opening again clears the other two and the reason |
+| `first_solved_at`, `reopened_count` | written by the app, never by hand, and never cleared: when it was solved for the first time, and how often it was opened again |
+| `contact_phone`, `contact_chat_account` | read from the contact, with the rights of whoever reads the ticket; nothing is stored on the ticket |
 | `duplicate_of` | the ticket this one repeats; required with the reason *duplicate* |
 | `previous_ticket` | on a follow-up ticket, the closed one before it |
 | `submitted_name`, `submitted_company`, `submitted_contact` | what the sender of the form typed. Unverified, and never matched by itself |
@@ -57,9 +59,9 @@ Nothing closes by itself.
 
 | Status now | Buttons on the ticket |
 |---|---|
-| open or waiting, nobody has it | claim; change the owner (team lead); log a message of the customer; add a note; link a contact; close |
-| open or waiting, somebody has it | log an answer; log a message of the customer; add a note; mark as solved; put back; change the owner (team lead); link a contact; close |
-| solved | log an answer; log a message of the customer; add a note; open again; change the owner (team lead); link a contact; close |
+| open or waiting, nobody has it | claim; change the owner (team lead); log a customer message; add a note; link a contact; close |
+| open or waiting, somebody has it | log an answer; log a customer message; add a note; mark as solved; put back; change the owner (team lead); link a contact; close |
+| solved | log an answer; log a customer message; add a note; open again; change the owner (team lead); link a contact; close |
 | closed | create a follow-up ticket; open again (team lead). The platform offers a lead *Change the owner* too; the lock refuses it |
 
 The server refuses every other combination, whatever a page shows. The platform's own *Edit*, *Duplicate*, *Share*, *Import* and *Add view* stay as they are.
@@ -108,7 +110,7 @@ Where the trial differs from the design, the design holds:
 
 - **A new ticket** asks first for contact and question, then for the rest. What a sender of the public form typed is not on it. The contact is required; the trial does not ask for it yet.
 - **On a ticket nobody has,** *Claim* is the first button. In the trial *Add a note* came first.
-- **In the replies of a ticket** the text comes first, in more than one line where the platform can, and the columns fit a screen of 1280. In the trial the text is cut to one line and the way is cut off.
+- **In the replies of a ticket** the text comes first, in more than one line where the platform can, and the columns fit a screen of 1280. In the trial the text is cut to one line and the channel is cut off.
 - **On a published article** the trial still shows *Edit* to an agent. The server refuses to save (point 7 below).
 - **A way to talk is named *chat*,** without the name of a product, as `AGENTS.md` asks. The trial names one.
 - **Articles have no comments** (point 8 below); the trial still shows their icon.
@@ -122,8 +124,8 @@ standard page of the ticket does not list them.
 | Button | Who | What it does |
 |---|---|---|
 | Claim | members of the queue | the platform's own. When two press at once, one gets it |
-| Log an answer | agent, lead | text, and the way it was given. A ready answer can be chosen; what the agent types is added to it. The ticket waits for the customer, or stays open with *still ours to do* |
-| Log a message of the customer | agent, lead | text and way; the ticket is open again |
+| Log an answer | agent, lead | text, and the channel it was given by. A ready answer can be chosen; what the agent types is added to it. The ticket waits for the customer, or stays open with *still ours to do* |
+| Log a customer message | agent, lead | text and channel; the ticket is open again |
 | Add a note | agent, lead | the status stays |
 | Mark as solved | agent, lead | only when somebody has the ticket |
 | Put back into the queue | the owner, lead | nobody has it, and it can be claimed again |
@@ -150,7 +152,7 @@ standard page of the ticket does not list them.
 |---|---|
 | a ticket is given to a person | the new owner, except when they took it themselves |
 | a ticket from the form waits to be claimed | everybody with a position in the support team |
-| a colleague logs a message of the customer on a ticket | its owner |
+| a colleague logs a customer message on a ticket | its owner |
 
 ## AI over the articles
 

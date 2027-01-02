@@ -25,6 +25,14 @@ ticket where you were.
 Type the company in **Company**, choose **Create new** and press **Create**. Press **Create** for the contact as well, and then log the ticket. Do not add a
 company from within a new ticket: the contact would be lost.
 
+## Import Tickets
+
+On a computer, press **Import** above the list of tickets to bring them in from a file. Import the contacts first.
+
+<!-- PLATFORM-GAP objectstack-ai/objectstack#48381: an import drops the status and says only that the ticket was created. -->
+**The status is not taken over.** Every imported ticket is open, whatever the file says, and the app does not tell you. So leave out of the file what is
+done already. Is a finished ticket in the app now? Open it and press **Mark as Solved**. To close it, go on as under *Close a Ticket*.
+
 ## Claim a Ticket
 
 The list **To Claim** holds the tickets that nobody has. Open one and press **Claim**. When a colleague was faster, an agent is told so, and the ticket
@@ -37,17 +45,18 @@ has a ticket can put it back, and only while it is open or waits for the custome
 
 ## Answer a Ticket
 
-Answer the customer first, by telephone, chat, mail or at the door. Then write into the ticket what was said. The app sends nothing to the customer.
+Answer the customer first, by telephone, chat, mail or in person. The ticket shows the telephone number and the chat account of the contact. Then write into
+the ticket what was said. The app sends nothing to the customer.
 
 | Button | When | The ticket then |
 |---|---|---|
 | **Log an Answer** | You answered the customer. | waits for the customer |
-| **Log a Message of the Customer**, under the three dots | The customer called back or wrote again. | is open |
-| **Add a Note** | Something for the team only. | stays as it is |
+| **Log a Customer Message** | The customer called back or wrote again. | is open |
+| **Add a Note**, under the three dots | Something for the team only. | stays as it is |
 | **Mark as Solved** | The question is done. The customer may still come back to it. | is solved |
 | **Open Again**, under the three dots of a solved ticket | It is not done after all. | is open |
 
-- Choose the **Way**: telephone, chat, mail or visit. The app notes the time.
+- Choose the **Channel**: telephone, chat, mail or in person. The app notes the time.
 - You answered, and there is still something to do for you? Tick **Still ours to do**. The ticket then stays open.
 - You can do this on the ticket of a colleague too. It stays with the colleague.
 - Somebody has to have the ticket before it is answered or solved. Press **Claim** first when nobody has it.
@@ -56,7 +65,7 @@ Answer the customer first, by telephone, chat, mail or at the door. Then write i
 What was said is under **Replies** in the ticket, the latest first. Press a line to read all of it. Notes are under **Internal Notes**, and no customer sees
 them.
 
-Something wrong in your reply or note? Change its text or its way, or delete it. You can only do this with your own, and only until the ticket is closed.
+Something wrong in your reply or note? Change its text or its channel, or delete it. You can only do this with your own, and only until the ticket is closed.
 It changes nothing about where the ticket stands: when a reply was logged by mistake, set that right with one of the buttons.
 
 ## Close a Ticket
@@ -85,8 +94,8 @@ ticket. When the closed ticket has no contact, log a new ticket instead.
 **Closed by mistake?** A team lead chooses **Open Again** under the three dots. The ticket is open then, and its solved time, its closing time, the reason
 and **Duplicate Of** are cleared. **Activity** still shows them for 14 days.
 
-**How often did an answer not hold?** Under **Course**, **Opened Again** counts how often the ticket was solved or closed and then opened again, with the
-button or by a message of the customer, and **First Solved At** keeps when it was solved for the first time.
+**How often did an answer not hold?** Under **Timeline**, **Opened Again** counts how often the ticket was solved or closed and then opened again, with the
+button or by a customer message, and **First Solved At** keeps when it was solved for the first time.
 
 ## Give a Ticket to Somebody Else
 

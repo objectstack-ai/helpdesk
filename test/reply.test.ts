@@ -134,7 +134,7 @@ it('no button works for an account without a position, nor for the administrator
 });
 
 describe('an answer', () => {
-  it('carries who logged it, the moment and the way, and is the first answer', async () => {
+  it('carries who logged it, the moment and the channel, and is the first answer', async () => {
     const id = await log();
     const from = Date.now();
     for (const more of [{ happened_at: '2020-01-01T00:00:00.000Z' }, { direction: 'customer' }, { ticket: await log() }]) {
@@ -286,7 +286,7 @@ describe('a reply and a note, once logged', () => {
     });
   });
 
-  it('keep everything but the text and the way', async () => {
+  it('keep everything but the text and the channel', async () => {
     const made = await both(agent);
     const other = await log();
     const values = { ticket: other, direction: 'customer', happened_at: '2020-01-01T00:00:00.000Z', still_ours: true, created_by: colleague.id, created_at: '2020-01-01T00:00:00.000Z' };

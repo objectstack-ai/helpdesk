@@ -213,6 +213,32 @@ describe('the company of a ticket', () => {
   });
 });
 
+// Who may not read the contact gets neither: test/postgres/contact.test.ts.
+describe('the telephone number and the chat account on a ticket', () => {
+  const shown = async (id: string) => {
+    const { contact_phone, contact_chat_account } = await read(id);
+    return [contact_phone ?? null, contact_chat_account ?? null];
+  };
+
+  it('are those the contact has now, also on a closed ticket', async () => {
+    const caller = await add(agent, 'svc_contact', { name: 'Has both', phone: '+12025550111', chat_account: 'has.both' });
+    const { id } = await log(agent, { contact: caller.id });
+    expect(await shown(id)).toEqual(['+12025550111', 'has.both']);
+    expect((await ask(agent, 'POST', `/actions/svc_ticket/svc_close/${id}`, { params: { close_reason: 'invalid' } })).status).toBe(200);
+    expect((await ask(agent, 'PATCH', `/data/svc_contact/${caller.id}`, { phone: '+12025550122' })).status).toBe(200);
+    expect(await shown(id)).toEqual(['+12025550122', 'has.both']);
+  });
+
+  it('are empty where the contact has none, and on a ticket without a contact', async () => {
+    for (const [name, numbers] of Object.entries({ neither: {}, number: { phone: '+12025550133' }, chat: { chat_account: 'only.chat' } })) {
+      const caller = await add(agent, 'svc_contact', { name: `Has ${name}`, ...numbers });
+      const { phone = null, chat_account = null } = numbers as Record<string, string>;
+      expect(await shown((await log(agent, { contact: caller.id })).id), name).toEqual([phone, chat_account]);
+    }
+    expect(await shown((await arrives('By the web form')).id)).toEqual([null, null]);
+  });
+});
+
 describe('a ticket nobody has', () => {
   let ticket: string;
   beforeEach(async () => void (ticket = await waiting()));

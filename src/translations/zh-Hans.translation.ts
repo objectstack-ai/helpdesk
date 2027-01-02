@@ -38,6 +38,8 @@ export const zhHans: TranslationData = {
         description: { label: '问题' },
         contact: { label: '联系人' },
         customer: { label: '客户', help: '保存时随联系人自动更新。保存之前，这里显示的还是原来的客户。' },
+        contact_phone: { label: '电话', help: '保存时随联系人自动更新。保存之前，这里显示的还是原来的。' },
+        contact_chat_account: { label: '聊天账号', help: '保存时随联系人自动更新。保存之前，这里显示的还是原来的。' },
         ticket_type: { label: '类型' },
         priority: { label: '优先级', options: { low: '低', normal: '普通', high: '高', urgent: '紧急' } },
         status: { label: '状态', options: { open: '待处理', waiting: '等客户回复', solved: '已解决', closed: '已关闭' } },

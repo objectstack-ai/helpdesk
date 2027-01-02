@@ -1,6 +1,9 @@
 import { F, P } from '@objectstack/spec';
 import { ObjectSchema } from '@objectstack/spec/data';
 
+/** The form for an edit still shows those of the contact from before when somebody chooses another one. */
+const OF_SAVED_CONTACT = 'Follows from the contact when you save. The form shows the one from before until then.';
+
 /**
  * One question of a customer, from the asking to the solution. What a button or the app writes is `readonly`: the platform drops such a value from a
  * direct write. Who has the ticket is the platform's `owner_id`, and where it waits is its `queue`.
@@ -33,7 +36,9 @@ export const Ticket = ObjectSchema.create({
   ],
   // The order of a new ticket too, which leaves out what nobody enters there: contact and question come first.
   fieldGroups: [
-    { key: 'question', label: 'Question', fields: ['status', 'contact', 'customer', 'subject', 'description'] },
+    { key: 'question', label: 'Question', fields: ['status', 'contact', 'contact_phone', 'contact_chat_account', 'customer', 'subject', 'description'] },
+    // PLATFORM-GAP objectstack-ai/objectstack#48380: the page leaves out an empty field, and a lookup takes no word for "empty". So a ticket that nobody has
+    // shows no line *Owner* instead of saying so.
     { key: 'handling', label: 'Handling', fields: ['owner_id', 'priority', 'ticket_type', 'source'] },
     {
       key: 'sender', label: 'From the Web Form, Not Verified',
@@ -42,7 +47,7 @@ export const Ticket = ObjectSchema.create({
     },
     {
       key: 'course',
-      label: 'Course',
+      label: 'Timeline',
       fields: ['ticket_number', 'display_title', 'created_at', 'first_replied_at', 'first_solved_at', 'solved_at', 'reopened_count', 'closed_at', 'close_reason', 'duplicate_of', 'previous_ticket'],
     },
   ],
@@ -61,6 +66,10 @@ export const Ticket = ObjectSchema.create({
       showOnCreate: false,
       inlineHelpText: 'Follows from the contact when you save. The form shows the company from before until then.',
     },
+    // To call back without leaving the ticket. Read from the contact each time with the rights of the reader, and ⛔ never copied onto the ticket: whoever may not
+    // read the contact, or that field of it, gets nothing here either.
+    contact_phone: { type: 'formula', label: 'Telephone', returnType: 'text', expression: F`record.contact.phone`, inlineHelpText: OF_SAVED_CONTACT },
+    contact_chat_account: { type: 'formula', label: 'Chat Account', returnType: 'text', expression: F`record.contact.chat_account`, inlineHelpText: OF_SAVED_CONTACT },
     ticket_type: { type: 'lookup', label: 'Type', reference: 'svc_ticket_type', deleteBehavior: 'restrict' },
     priority: {
       type: 'select', label: 'Priority', required: true, defaultValue: 'normal',
@@ -71,6 +80,7 @@ export const Ticket = ObjectSchema.create({
         { value: 'urgent', label: 'Urgent', color: 'red' },
       ],
     },
+    // PLATFORM-GAP objectstack-ai/objectstack#48381: an import drops a status without a word, and the ticket is open. The manual says it until then.
     status: {
       type: 'select', label: 'Status', readonly: true, defaultValue: 'open',
       options: [
@@ -87,7 +97,7 @@ export const Ticket = ObjectSchema.create({
         { value: 'telephone', label: 'Telephone' },
         { value: 'chat', label: 'Chat' },
         { value: 'mail', label: 'Mail' },
-        { value: 'visit', label: 'Visit' },
+        { value: 'visit', label: 'In Person' },
       ],
     },
     first_replied_at: { type: 'datetime', label: 'First Answer', readonly: true },

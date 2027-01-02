@@ -10,7 +10,7 @@ This is a beta. It is for the support team inside your company: your team logs t
   customer can name later.
 - **Sees what waits.** Lists show my tickets, tickets to claim, everything unsolved, tickets that wait for the customer, and what is solved or closed.
 - **Shares the work.** An agent claims a ticket that nobody has, or puts it back. A team lead gives it to another person or to a queue.
-- **Writes down what was said.** Answers and the customer's messages stand in the ticket with time and way. Internal notes stand apart from them.
+- **Writes down what was said.** Answers and the customer's messages stand in the ticket with time and channel. Internal notes stand apart from them.
 - **Finishes it.** A ticket is solved, then closed as solved, duplicate or invalid. A closed ticket is locked. When the customer asks again, a follow-up
   ticket names the one before.
 - **Knows who asks.** Companies and contacts each show their tickets.

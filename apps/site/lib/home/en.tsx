@@ -31,7 +31,7 @@ export const en = {
     ],
     call: 'A new ticket. The last four digits 0135 are typed into the field Contact, and Priya Raman of Farhill Logistics is found.',
     callCaption: 'Four digits, and you know who is calling.',
-    followUp: 'The course of ticket 000024: logged on Dec 31, 2026. Previous ticket: 000002 Labels print on half the page.',
+    followUp: 'The timeline of ticket 000024: logged on Dec 31, 2026. Previous ticket: 000002 Labels print on half the page.',
     followUpCaption: 'The second call leads back to the first.',
     all: 'How a ticket is worked on, step by step',
   },
@@ -89,7 +89,7 @@ export const en = {
     text: 'Look here before you install it, and please do not install this version for something under “Not yet”.',
     today: 'Today',
     todayList: [
-      'Log tickets from telephone, chat, mail or a visit',
+      'Log tickets from telephone, chat, mail or in person',
       'Claim, put back and hand over',
       'Answers, messages of the customer and internal notes',
       'Solve, close and open again, follow-up tickets',
