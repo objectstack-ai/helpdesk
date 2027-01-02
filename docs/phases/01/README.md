@@ -91,7 +91,7 @@ The platform's standard list, record page and form, everywhere. ⛔ No page of o
 
 | Menu | List views | On the record |
 |---|---|---|
-| Tickets | mine, to claim, all unsolved, waiting for the customer, solved, closed | details on the left; tabs for replies, internal notes, files and history; up to three buttons of ours in view and the others under *More* |
+| Tickets | mine, to claim, all unsolved, waiting for the customer, solved, closed | details on the left; tabs for replies, internal notes, files, duplicates, follow-up tickets and history; up to three buttons of ours in view and the others under *More* |
 | Articles | published, drafts, all; filter by category and product | text, where it holds, files |
 | Companies, contacts | all | their contacts and tickets |
 | Settings | ticket types, products, article categories, ready answers | standard form; a product lists its tickets and articles |

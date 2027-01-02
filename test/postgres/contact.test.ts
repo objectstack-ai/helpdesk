@@ -37,6 +37,8 @@ beforeAll(async () => {
   ticket = (await agent.create('svc_ticket', { subject: 'No sound', description: 'The headset has no sound.', contact })).id;
   await agent.action('svc_ticket', 'svc_log_answer', { body: 'Please try another socket.', channel: 'telephone' }, ticket);
   await agent.action('svc_ticket', 'svc_add_note', { body: 'Her headset is four years old.' }, ticket);
+  const repeats = (await agent.create('svc_ticket', { subject: 'Silence', description: 'It is silent again.', contact })).id;
+  expectOk(await agent.action('svc_ticket', 'svc_close', { close_reason: 'duplicate', duplicate_of: ticket }, repeats), 'the duplicate');
 });
 afterAll(() => app?.stop());
 
@@ -55,6 +57,7 @@ const everyWay = async (who: User) => {
     note('list', who.call('GET', '/data/svc_ticket')),
     note('list of chosen fields', who.call('GET', query('/data/svc_ticket', { select: BOTH }))),
     note('list of fields of the contact itself', who.call('GET', query('/data/svc_ticket', { select: MORE }))),
+    note('duplicates on its page', who.call('GET', query('/data/svc_ticket', { filter: { duplicate_of: ticket }, select: 'id,ticket_number,contact,contact_phone,contact_chat_account', expand: 'contact' }))),
     note('query', who.call('POST', '/data/svc_ticket/query', { fields: BOTH.split(','), expand: { contact: { object: 'svc_contact' } } })),
     note('edit', who.call('PATCH', `/data/svc_ticket/${ticket}`, { subject: 'No sound at all' })),
     note('search of everything', who.call('GET', query('/search', { q: 'sound' }))),
@@ -78,6 +81,8 @@ test('the number and the chat account of a contact reach nobody on a ticket who 
   for (const text of [PHONE, CHAT]) expect(shownIn(ofAll, text)).toEqual(ways);
   for (const answers of [ofWithoutContacts, ofWithoutNumbers]) expect(shownIn(answers, '000001')).toEqual(expect.arrayContaining(['export as csv', 'export as json', 'list', 'record', 'edit', 'svc_reply', 'svc_note', 'search of everything']));
 
+  for (const answers of [ofAll, ofWithoutContacts, ofWithoutNumbers]) expect(answers['duplicates on its page']).toContain('000002');
+  expect(shownIn(ofWithoutContacts, 'Clara Whitmore')).toEqual([]);
   expect(shownIn(ofWithoutContacts, PHONE)).toEqual([]);
   expect(shownIn(ofWithoutContacts, CHAT)).toEqual([]);
   expect(shownIn(ofWithoutNumbers, PHONE)).toEqual([]);
