@@ -19,12 +19,12 @@ const { defaultBrowserType: _, ...iPhone } = devices['iPhone 13'];
 const ENGLISH = {
   locale: 'en-US', more: /^More/, close: 'Close', reason: 'Reason for Closing', send: 'Close the Ticket', solved: 'Solved', duplicate: 'Duplicate', invalid: 'Invalid',
   duplicateOf: 'Duplicate Of', onlyLead: 'Only a team lead can close a ticket as solved.', needsTicket: /^With the reason Duplicate, choose the ticket/, openAgain: 'Open Again',
-  followUp: 'Create a Follow-Up Ticket', create: 'Create the Ticket', subject: 'Subject', question: 'Question', locked: 'Locked', answer: 'Log an Answer', firstSolved: 'First Solved At', count: 'Opened Again', next: 'Next', run: 'Run', done: 'Done',
+  followUp: 'Create a Follow-Up Ticket', create: 'Create the Ticket', subject: 'Subject', question: 'Question', locked: 'Locked', answer: 'Log an Answer', firstSolved: 'First Solved At', count: 'Opened Again', edit: 'Edit', next: 'Next', run: 'Run', done: 'Done',
 };
 const CHINESE = {
   locale: 'zh-CN', more: /^更多/, close: '关闭', reason: '关闭原因', send: '关闭工单', solved: '已解决', duplicate: '重复', invalid: '无效',
   duplicateOf: '重复于', onlyLead: '只有组长能以“已解决”关闭工单。', needsTicket: /^原因为“重复”时，请选择/, openAgain: '重新打开',
-  followUp: '新建后续工单', create: '新建工单', subject: '标题', question: '问题', locked: '已锁定', answer: '登记答复', firstSolved: '首次解决时间', count: '重新打开次数', next: '下一步', run: '执行', done: '完成',
+  followUp: '新建后续工单', create: '新建工单', subject: '标题', question: '问题', locked: '已锁定', answer: '登记答复', firstSolved: '首次解决时间', count: '重新打开次数', edit: '编辑', next: '下一步', run: '执行', done: '完成',
 };
 const WALKS = [
   { ...ENGLISH, screen: 'a computer', use: {} },
@@ -108,6 +108,12 @@ for (const { screen, use, locale, ...words } of WALKS) {
       expect(await ticket(id)).toMatchObject({ status: 'open', close_reason: null, solved_at: null, closed_at: null, reopened_count: 2, first_solved_at: solved_at });
       await expect(page.getByText(words.firstSolved, { exact: true })).toBeVisible();
       await expect(page.getByText(words.count, { exact: true }).locator('xpath=ancestor::*[contains(., "2")][1]')).toHaveText(`${words.count}2`);
+      if (screen === 'a computer') {
+        await page.getByRole('button', { name: words.edit, exact: true }).click();
+        const form = page.getByRole('dialog');
+        await expect(form.getByRole('textbox', { name: words.subject })).toBeVisible();
+        for (const name of [words.firstSolved, words.count]) await expect(form.getByLabel(name)).toHaveCount(0); // nobody enters them
+      }
 
     });
 
