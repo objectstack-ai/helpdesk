@@ -70,5 +70,5 @@ HotService needs no account at another service and no key.
 
 ## Help and source
 
-HotService is open source under AGPL-3.0. Tell us what is wrong or missing in an [issue](https://github.com/objectstack-ai/helpdesk/issues). Report a
+HotService is open source under AGPL-3.0-only. Tell us what is wrong or missing in an [issue](https://github.com/objectstack-ai/helpdesk/issues). Report a
 security problem only in private: *Security*, then *Report a vulnerability*, in the same repository.

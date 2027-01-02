@@ -1,0 +1,12 @@
+# Makes this directory a project of its own, so that installing HotService never installs the website, and the other way round.
+packages: []
+onlyBuiltDependencies: [esbuild]
+allowBuilds:
+  esbuild: true
+  # Their scripts only check or build what is downloaded ready to use.
+  sharp: false
+  workerd: false
+ignoredBuiltDependencies: [sharp, workerd]
+overrides:
+  # wrangler asks for exactly 8.23.1, which has known faults. Remove this when wrangler asks for a later one.
+  miniflare>ws: ^8.23.4

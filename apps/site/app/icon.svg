@@ -1,0 +1,5 @@
+<svg width="256" height="256" viewBox="0 0 256 256" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="HotService">
+  <rect x="16" y="16" width="224" height="224" rx="56" fill="#0F766E"/>
+  <path d="M80 64h96a24 24 0 0 1 24 24v60a24 24 0 0 1-24 24h-44l-38 30v-30H80a24 24 0 0 1-24-24V88a24 24 0 0 1 24-24z" fill="#FFFFFF"/>
+  <path d="M96 119l22 22 42-44" stroke="#EA580C" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
