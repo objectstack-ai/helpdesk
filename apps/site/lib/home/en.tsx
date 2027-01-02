@@ -109,7 +109,7 @@ export const en = {
   yours: {
     title: 'Yours to run, and yours to change',
     parts: [
-      ['On your own server', 'Run HotService on an ObjectStack server of yours, and the data stays there. Or install it on ObjectOS Cloud. It needs no account at another service and no key.', 'Install it', '/install'],
+      ['On your own server, or in the cloud', 'On an ObjectStack server of yours the data stays with you, and HotService needs no account at another service and no key. Or install it on ObjectOS Cloud.', 'Install it', '/install'],
       ['Open source', 'The whole application is definitions that you, or your AI agent, can read and change. The licence is AGPL-3.0-only, and there is a commercial one for other terms.', 'Change it', '/change'],
     ],
   },

@@ -37,17 +37,20 @@ HotService is in the marketplace of ObjectStack. You install it as the administr
 on [ObjectOS Cloud](https://cloud.objectos.ai), or on a server of your own. [Self-hosting](https://objectstack.ai/docs/deployment/self-hosting) says how to run one.
 
 1. Do you want the sample data in Simplified Chinese? Then first set the default language of your company, under **Setup** → **Company Settings** →
-   **Language & Region**, and press **Save changes**. Otherwise it is in English.
+   **Language & Region**, and press **Save changes**. As long as nobody has saved one there, the one in your own
+   preferences counts. In all other cases the sample data is in English.
 2. Open **Setup** → **Browse Marketplace**, and choose HotService.
-3. Press **Install**. On ObjectOS Cloud leave *Include sample data* unticked, unless you only want to look around: there it cannot be removed yet.
-   A server of your own may say that it loads the app at its next start.
+3. On ObjectOS Cloud press **Install to cloud…**, leave *Include sample data* unticked unless you only want to look around, because it cannot be removed
+   there yet, and press **Install**. On a server of your own press **Install**, and **Install** again. If it says that the app loads at the next start,
+   start the server again.
 
 What to do after that is on the page [*First Steps*](src/docs/svc_manual_first_steps.md) of the manual.
 
 ### Without the marketplace
 
 A server of your own can also take the app from [its repository](https://github.com/objectstack-ai/helpdesk), for example with your changes in it.
-Get the repository with its packages onto your computer: `git clone`, `cd helpdesk` and `pnpm install`, as under *Try it*. `pnpm build` writes the app into one file, `dist/objectstack.json`. Install that into your server, as its administrator:
+Get the repository with its packages onto your computer: `git clone`, `cd helpdesk` and `pnpm install`, as under *Try it*. `pnpm build` writes the app
+into one file, `dist/objectstack.json`. Set the default language first, as in step 1 above. Then install the file into your server, as its administrator:
 
 ```bash
 pnpm exec objectstack package install dist/objectstack.json --url https://your-server.example.com --email you@example.com --password …

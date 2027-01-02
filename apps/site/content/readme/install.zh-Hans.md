@@ -1,20 +1,20 @@
 ---
 title: 安装
 description: 从应用市场安装，或者从代码安装，以及怎样清除示例数据。
-of: 821e3bb5b6a5
+of: a1f9f71ca6ca
 ---
 
 HotService 已经上架 ObjectStack 应用市场。由系统的管理员安装，系统的 ObjectStack 版本是 19：可以在 [ObjectOS Cloud](https://cloud.objectos.ai) 上，也可以在你自己的服务器上。怎样运行自己的服务器，见[自行部署（英文）](https://objectstack.ai/docs/deployment/self-hosting)。
 
-1. 要用中文的示例数据吗？请先打开**系统设置** → **公司设置** → **语言与区域**，把公司的默认语言设为简体中文，再点**保存更改**。否则示例数据是英文的。
+1. 要用中文的示例数据吗？请先打开**系统设置** → **公司设置** → **语言与区域**，把公司的默认语言设为简体中文，再点**保存更改**。没有人保存过默认语言时，以你个人偏好里保存的语言为准。其他情况下，示例数据都是英文的。
 2. 打开**系统设置** → **应用市场**，选择 HotService。
-3. 点**安装**。在 ObjectOS Cloud 上，除非只是想看看，请不要勾选“包含示例数据”：那里目前还不能清除。自己的服务器可能会提示，下次启动时才载入应用。
+3. 在 ObjectOS Cloud 上，点**安装到云端…**。除非只是想看看，请不要勾选“包含示例数据”，因为那里目前还不能清除。然后点**安装**。在你自己的服务器上，点**安装**，再点一次**安装**。如果提示下次启动时才载入应用，请重新启动服务器。
 
 安装以后要做什么，见手册的[上手步骤](/zh-Hans/docs/manual/first-steps)。
 
 ### 不通过应用市场安装
 
-你自己的服务器也可以从[代码仓库](https://github.com/objectstack-ai/helpdesk)安装，比如你改过应用的时候。先在你的电脑上下载代码并装好依赖：`git clone`、`cd helpdesk` 和 `pnpm install`，与[试用](/zh-Hans/docs/try)的前几步相同。`pnpm build` 把整个应用写成一个文件 `dist/objectstack.json`。再以管理员身份把它安装到服务器：
+你自己的服务器也可以从[代码仓库](https://github.com/objectstack-ai/helpdesk)安装，比如你改过应用的时候。先在你的电脑上下载代码并装好依赖：`git clone`、`cd helpdesk` 和 `pnpm install`，与[试用](/zh-Hans/docs/try)的前几步相同。`pnpm build` 把整个应用写成一个文件 `dist/objectstack.json`。先按上面第 1 步设好默认语言，再以管理员身份把它安装到服务器：
 
 ```bash
 pnpm exec objectstack package install dist/objectstack.json --url https://your-server.example.com --email you@example.com --password …
