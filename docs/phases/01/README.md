@@ -2,7 +2,7 @@
 
 The team logs what customers ask by telephone and chat, answers, and finds the answer in its own articles. A public form can make a ticket too.
 No customer signs in, and the app sends and receives no mail. The product owner agreed to it on 2027-01-01;
-the words are on #14.
+the words are on #14. The product list came on 2027-01-02, with the words on #58.
 
 This is the source for the cards of the phase. Where a card and this page differ, the page holds, and the difference is a finding.
 
@@ -44,7 +44,7 @@ People, notices, files and the history of changes are the platform's. **Teams ar
 `svc_reply`: ticket, `direction` (customer, team), `channel`, `body`, `happened_at`, `still_ours` (an answer after which we still have work to do). `svc_note`: ticket, `body`. Both keep their author.
 
 `svc_article`: `title`, `body` (Markdown), `category`, `status` (draft, published, withdrawn), `audience` (everybody, customers, team), `products`
-(several of `svc_product`; empty when it is about none in particular), `version` (text), `published_at`. In phase 1 only the team reads articles; the audience takes effect with the portal.
+(several of `svc_product`; empty when it is about none in particular), `version` (text; with several products it says whose version it is), `published_at`. In phase 1 only the team reads articles; the audience takes effect with the portal.
 
 ## States of a ticket
 
@@ -90,7 +90,7 @@ The platform's standard list, record page and form, everywhere. ⛔ No page of o
 | Menu | List views | On the record |
 |---|---|---|
 | Tickets | mine, to claim, all unsolved, waiting for the customer, solved, closed | details on the left; tabs for replies, internal notes, files and history; up to three buttons of ours in view and the others under *More* |
-| Articles | published, drafts, all; filter by category | text, where it holds, files |
+| Articles | published, drafts, all; filter by category and product | text, where it holds, files |
 | Companies, contacts | all | their contacts and tickets |
 | Settings | ticket types, products, article categories, ready answers | standard form; a product lists its tickets and articles |
 
@@ -113,6 +113,7 @@ Where the trial differs from the design, the design holds:
 - **In the replies of a ticket** the text comes first, in more than one line where the platform can, and the columns fit a screen of 1280. In the trial the text is cut to one line and the way is cut off.
 - **On a published article** the trial still shows *Edit* to an agent. The server refuses to save (point 7 below).
 - **A way to talk is named *chat*,** without the name of a product, as `AGENTS.md` asks. The trial names one.
+- **A product** is chosen from the product list. In the trial it is typed text on an article, and a new ticket has none.
 - **Articles have no comments** (point 8 below); the trial still shows their icon.
 - ***Ask AI* is not in the pictures,** because the edition of the trial has no AI chat. It is the platform's button at the top of its pages.
 
@@ -156,7 +157,7 @@ standard page of the ticket does not list them.
 
 ## AI over the articles
 
-- **What it can find:** published articles, with category, product, version and audience. Drafts and withdrawn ones are not in it.
+- **What it can find:** published articles, with category, products, version and audience. Drafts and withdrawn ones are not in it.
 - **Where it is asked:** the platform's own *Ask AI*, which is on every page. ⛔ No button, menu item or page of our own for it. The app only declares what it can
   find and what it is told about a ticket.
 - **What it is told about a ticket:** subject, question, type, product, company and replies. Notes and what the sender of the form typed about themselves are left out.
@@ -199,8 +200,9 @@ otherwise says so before it goes on.
     `type: 'form'` opens the same form for the team, so that the build does not report a form nobody uses. The source of such a ticket is set by a hook that knows a visitor
     (`ctx.session.principalKind`).
 
-12. **`svc_product` is `public_read_write`** like a company, and the permission sets decide who changes it. Under `public_read` a record without an owner is
-    changed by its creator alone, so a lead could not correct a product of another lead. Its name is unique in the organization.
+12. **`svc_product`, `svc_canned_reply` and `svc_article_category` are `public_read_write`** like a company, and the permission sets decide who changes them (ran for
+    products). Under `public_read` a record without an owner is changed by its creator alone, so a lead could not correct what another lead made. The name of a product
+    is unique in the organization. One in use is switched off, not deleted, and a closed ticket keeps its product.
 
 ## Not in phase 1
 
