@@ -37,7 +37,7 @@ People, notices, files and the history of changes are the platform's. **Teams ar
 | `status` | open, waiting for the customer, on hold, solved, closed. Starts as open |
 | `status_since` | written by the app, never by hand: since when the ticket has its status. On a new one it is `asked_at`, or now. When the status changes it takes the time of the exchange that changed it, or now when a button did. It stays when the status stays. A corrected `asked_at` takes it along as long as the status has never changed. Deleting an exchange changes neither this nor the status, as today: the next change of status puts it right |
 | `asked_at` | when the customer asked; empty means when it was logged. Not in the future, not more than 30 days ago; both are checked only when it changes. Later it can be changed only while the ticket is open and has no message or answer |
-| `follow_up_on`, `hold_reason` | the day to look again and why it waits, in at most 200 characters. ⛔ The reason is for the team: a customer and AI never get it. Written by *Put on hold*, never by hand. Whatever leaves *on hold* clears both |
+| `follow_up_on`, `hold_reason` | the day to look again and why it waits, in at most 200 characters. ⛔ The reason is for the team: a customer never gets it, and it is not in what AI is told about a ticket. Written by *Put on hold*, never by hand. Whatever leaves *on hold* clears both |
 | `articles`, `article_missing` | which articles solved it, and whether one is missing. Optional, and both may be given. Changed only while the ticket is not closed, except by *Article written*. ⛔ A customer never sees them. An article in use cannot be deleted |
 | `source` | telephone, chat, mail, in person (`visit`), web form. Required; starts as telephone; the form sets its own. *Mail* only notes the channel, nothing is sent |
 | owner and queue | the platform's. Every ticket carries the default queue, so that it can be put back. One an agent logs is theirs; one from the form waits to be claimed |
@@ -54,7 +54,7 @@ changed afterwards: a wrong one is deleted and logged again), `still_ours` (an a
 
 `svc_article`: `title`, `body` (Markdown), `category`, `status` (draft, published, withdrawn), `audience` (everybody, customers, team), `products`
 (several of `svc_product`; empty when it is about none in particular), `version` (text; with several products it says whose version it is), `published_at`,
-`review_on` (the day to look at it again; may be empty; a lead changes it), `reviewed_at` (written by *Reviewed*). Publishing again sets `published_at` anew. In phase 1 only the team reads articles; the audience takes effect with the portal.
+`review_on` (the day to look at it again; may be empty; only a lead changes it), `reviewed_at` (written by *Reviewed*). Publishing again sets `published_at` anew. In phase 1 only the team reads articles; the audience takes effect with the portal.
 
 ## States of a ticket
 
@@ -80,9 +80,9 @@ minute. Otherwise it is kept and moves nothing: a call from before the solving d
 | closed | create a follow-up ticket; open again (team lead). The platform offers a lead *Change the owner* too; the lock refuses it |
 
 The server refuses every other combination, whatever a page shows. The platform's own *Edit*, *Duplicate*, *Share*, *Import* and *Add view* stay as they are.
-*Article written* is the one change of a closed ticket that is allowed: a lead has it there while `article_missing` is set.
+`article_missing` is the one field that changes while a ticket stays closed: a lead has *Article written* there as long as it is set.
 A copy of a ticket starts as a new one: open, with a number of its own and none of the times the app writes. The platform's copy takes `asked_at`, `articles` and
-`article_missing` along (ran) and cannot leave out a field. ⛔ No way around it in the app: it waits for the platform.
+`article_missing` along (ran) and cannot leave out a field. ⛔ No way around it in the app: it waits for the platform (objectstack-ai/objectstack#48461).
 
 ## Who may do what
 
@@ -106,7 +106,7 @@ The platform's standard list, record page and form, everywhere. ⛔ No page of o
 
 | Menu | List views | On the record |
 |---|---|---|
-| Tickets | mine, to claim, all unsolved, waiting for the customer, on hold, solved, closed, article missing. The first four show `status_since`: by priority, then the earliest first. *All unsolved* holds open, waiting and on hold. *On hold* is everybody's, with day, reason and owner, the earliest day first. *Article missing* has the last solved first | details on the left; tabs for replies, internal notes, files and history; up to three buttons of ours in view and the others under *More* |
+| Tickets | mine, to claim, all unsolved, waiting for the customer, on hold, solved, closed, article missing. The first four show `status_since`: by priority, then the earliest first. *To claim* also shows a ticket on hold that nobody has, whatever its day: on the database of the cloud two people at once can leave one so. *All unsolved* holds open, waiting and on hold. *On hold* is everybody's, with day, reason and owner, the earliest day first. *Article missing* has the last solved first | details on the left; tabs for replies, internal notes, files, duplicates, follow-up tickets and history; up to three buttons of ours in view and the others under *More* |
 | Articles | published, drafts, all, due for review (published ones whose day has come); filter by category and product | text, where it holds, files, the tickets it was used for |
 | Companies, contacts | all | their contacts and tickets |
 | Settings | ticket types, products, article categories, ready answers | standard form; a product lists its tickets and articles |
@@ -182,11 +182,11 @@ standard page of the ticket does not list them.
 - **What it can find:** published articles, with category, products, version and audience. Drafts and withdrawn ones are not in it.
 - **Where it is asked:** the platform's own *Ask AI*, which is on every page. ⛔ No button, menu item or page of our own for it. The app only declares what it can
   find and what it is told about a ticket.
-- **What it is told about a ticket:** subject, question, type, product, company and replies. Notes and what the sender of the form typed about themselves are left out.
+- **What it is told about a ticket:** subject, question, type, product, company and replies. Notes, the reason of a ticket on hold, and what the sender of the form typed about themselves are left out.
 - **How it answers** is the platform's: from the articles it found, which it names.
 - **What it cannot do:** change a ticket or answer a customer. No button of the app is opened to AI in phase 1.
 - **Who sees what:** the platform checks every hit against the rights of the person who asks. When an agent asks on, the AI reads with that
-  agent's rights and can reach a note. The manual says so.
+  agent's rights and can reach a note and the reason. The manual says so.
 - **Without AI chat,** as on the community edition, *Ask AI* is not there. The ordinary search finds articles by the words in them; search by meaning
   is then reached only by an AI tool of the company, over the platform's MCP server.
 - **Search by meaning needs a provider of embeddings,** which an administrator sets up; it works after a restart. Without one, nothing is indexed and nothing is sent anywhere.
@@ -248,6 +248,6 @@ suggests a type, and the exchange in one line of time (objectstack-ai/objectstac
    questions whose right article is among the first three. AI chat is tried with the same set in a test environment on the cloud, because this repository has none.
 8. AI quotes no article to somebody who may not read it.
 9. A ticket on hold leaves *mine* and stands there again on its day, by the time zone of the organization. A message of the customer opens it. It cannot be put back.
-10. An exchange entered later moves the ticket only when it is the newest. A time in the future is refused, also over the API.
+10. An exchange entered later moves the ticket only when it is the newest and not before `status_since`. A time in the future is refused, also over the API.
 11. A ticket is solved with one confirmation, with or without an article. A lead takes off the mark *article missing* on a closed ticket and can change nothing else there.
 12. All of it works on a computer and a phone, in English and Simplified Chinese, with demo data and a manual in both.

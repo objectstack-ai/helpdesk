@@ -62,6 +62,10 @@ export const zhHans: TranslationData = {
         sender: { label: '网页表单填写的内容（未核实）' },
         course: { label: '过程' },
       },
+      _relatedLists: {
+        'svc_ticket.duplicate_of': { label: '重复工单' },
+        'svc_ticket.previous_ticket': { label: '后续工单' },
+      },
       _views: {
         default: { label: '我的' },
         to_claim: { label: '待认领' },
