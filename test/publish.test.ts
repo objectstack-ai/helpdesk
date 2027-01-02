@@ -1,6 +1,9 @@
 import { readFileSync } from 'node:fs';
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { afterAll, beforeAll, beforeEach, expect, it } from 'vitest';
 import { publish, targets, type Target } from '../scripts/publish';
 
@@ -77,7 +80,7 @@ it.each([
     },
   });
   const bundle = JSON.parse(readFileSync('dist/objectstack.json', 'utf8'));
-  expect(version.body).toEqual({ version: bundle.manifest.version, bundle, is_pre_release: bundle.manifest.version.includes('-'), ...asks });
+  expect(version.body).toEqual({ version: bundle.manifest.version, bundle, is_pre_release: false, ...asks });
 });
 
 it('a dry run shows both requests, and needs no key and no marketplace', async () => {
@@ -85,6 +88,19 @@ it('a dry run shows both requests, and needs no key and no marketplace', async (
   expect(requests).toEqual([]);
   for (const part of [`POST ${server}/api/v1/cloud/packages\n`, '"homepage_url": "https://hotservice.ai"', '/versions\n', '"submit_for_review": true']) {
     expect(output).toContain(part);
+  }
+});
+
+it('a pre-release is refused before anything is sent, also in a dry run', async () => {
+  const directory = await mkdtemp(join(tmpdir(), 'helpdesk-publish-'));
+  const file = join(directory, 'objectstack.json');
+  try {
+    const bundle = JSON.parse(readFileSync('dist/objectstack.json', 'utf8'));
+    await writeFile(file, JSON.stringify({ ...bundle, manifest: { ...bundle.manifest, version: '0.3.0-beta.0' } }));
+    for (const send of [false, true]) await expect(publish({ target: 'staging', publish: send, file, server, env })).rejects.toThrow(/^0\.3\.0-beta\.0 is a pre-release/);
+    expect(requests).toEqual([]);
+  } finally {
+    await rm(directory, { recursive: true });
   }
 });
 

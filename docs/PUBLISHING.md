@@ -36,6 +36,7 @@ organization of that person.
 - **A version is published once.** If it is there already, the run fails and says so.
 - **A run that fails** says at its end what is known. The answer of the marketplace stands above that.
 - **The homepage** is left out. Tick *Send the homepage too* once <https://hotservice.ai> answers.
-- **The version** is the one in `package.json`. While it has a `-`, as in `0.2.0-beta.0`, it is published as a pre-release.
+- **The version** is the one in `package.json`. One with a `-`, as in `0.2.0-beta.0`, is refused, in the dry run too: it is a pre-release, and the button
+  *Install* in the marketplace installs none. That the app is a beta is said by `maturity` in `objectstack.manifest.json`.
 
 The same dry run on your computer: `pnpm build && node scripts/publish.ts staging`.

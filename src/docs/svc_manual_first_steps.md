@@ -46,7 +46,9 @@ The ticket is locked now and stands in the list **Closed**.
 
 ## 5. Remove the Sample Data
 
-Did you install the app with sample data? In **Setup**, under **Apps & AI**, open **Installed Apps** and press **Details** beside the app, which is called
+On ObjectOS Cloud the sample data cannot be removed yet.
+
+Did you install the app with sample data on a server of your own? In **Setup**, under **Apps & AI**, open **Installed Apps** and press **Details** beside the app, which is called
 HotService there. Choose **Purge sample data** under the three dots.
 
 Do this before your team starts its real work. Records your team added stay. A file added to a sample goes with it. What you only changed in a sample

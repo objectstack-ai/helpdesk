@@ -1,5 +1,5 @@
 import type { ActionContext } from '@objectstack/spec/ui';
-import { holdOpenTicket, holdTicket, refuse } from './ticket.js';
+import { changeTicket, holdTicket, holdTickets, refuse, whenOpen } from './ticket.js';
 
 // The buttons that close a ticket, open it again, and go on with a closed one. Who may press one is its `requiredPermissions`. Each button runs with the
 // rights of the system, which the lock of a closed ticket lets pass, so the ticket and the person are checked here.
@@ -12,15 +12,17 @@ const close = async (ctx: ActionContext<'svc_ticket'>, close_reason: 'solved' | 
   await ctx.api.transaction(async () => {
     if (duplicate_of) {
       // Both tickets in one step, which takes them in the order of their ids: two people who close each as the duplicate of the other do not wait for each other.
-      const both = await ctx.api.object('svc_ticket').find({ where: { id: { $in: [ctx.recordId, duplicate_of] } }, fields: ['id', 'close_reason'], lockRows: true });
+      const both = await holdTickets(ctx.api, [ctx.recordId, duplicate_of]);
       const repeated = both.find(({ id }) => id === duplicate_of);
       if (!repeated) throw refuse('DUPLICATE_OF_DELETED');
       if (repeated.close_reason === 'duplicate') throw refuse('DUPLICATE_OF_DUPLICATE');
     }
-    const { solved_at } = await holdOpenTicket(ctx.api, ctx.recordId);
-    const closed_at = new Date().toISOString();
-    // Only a ticket closed as solved has a solved time: that from before, or this moment.
-    await ctx.api.object('svc_ticket').update({ id: ctx.recordId, status: 'closed', closed_at, close_reason, duplicate_of, solved_at: close_reason === 'solved' ? solved_at ?? closed_at : null });
+    await changeTicket(ctx.api, ctx.recordId, (held) => {
+      const { solved_at } = whenOpen(held);
+      const closed_at = new Date().toISOString();
+      // Only a ticket closed as solved has a solved time: that from before, or this moment.
+      return { status: 'closed', closed_at, close_reason, duplicate_of, solved_at: close_reason === 'solved' ? solved_at ?? closed_at : null };
+    });
   });
 };
 
@@ -36,10 +38,11 @@ export async function closeOneOfSeveral({ close_reason }: { close_reason: 'solve
 
 export async function openAgain(_: unknown, ctx: ActionContext<'svc_ticket'>) {
   await ctx.api.transaction(async () => {
-    const ticket = await holdTicket(ctx.api, ctx.recordId);
-    if (ticket?.status === 'closed' && !isLead(ctx)) throw refuse('ONLY_LEAD_OPENS_CLOSED');
-    if (!['solved', 'closed'].includes(ticket?.status ?? '')) throw refuse('TICKET_NOT_SOLVED');
-    await ctx.api.object('svc_ticket').update({ id: ctx.recordId, status: 'open', solved_at: null, closed_at: null, close_reason: null, duplicate_of: null });
+    await changeTicket(ctx.api, ctx.recordId, (ticket) => {
+      if (ticket?.status === 'closed' && !isLead(ctx)) throw refuse('ONLY_LEAD_OPENS_CLOSED');
+      if (!['solved', 'closed'].includes(ticket?.status ?? '')) throw refuse('TICKET_NOT_SOLVED');
+      return { status: 'open', solved_at: null, closed_at: null, close_reason: null, duplicate_of: null };
+    });
   });
 }
 

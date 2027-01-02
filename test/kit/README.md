@@ -30,3 +30,20 @@ await app.stop();
 - `app.serverLog()` is what the servers printed: look there when a call fails and its answer does not say why.
 - `app.database.query` reads the database directly. ⛔ Never write through it.
 - A test that fails once and passes again is a finding, not noise: note the commit on a card before you run it again.
+
+## The database of the cloud
+
+⚠️ **ObjectOS Cloud stores in Turso, over the network, and that database cannot hold a record.** `lockRows` answers 501 there, and in production
+`ctx.api.transaction` opens no transaction: each write is stored as it runs, and a refusal afterwards takes none back. PostgreSQL and SQLite hide both. So
+a button or a hook that holds a record, or writes twice, is pressed on that database too: `test/cloud.test.ts`, which `pnpm test` runs.
+
+```ts
+const app = await bootOnCloudDatabase(false); // test/kit/cloud.ts: true with short transactions, as on staging
+```
+
+It is the driver of the cloud on the libSQL engine, in this process. For the same over the network, name an empty libSQL server, a fresh one for each run:
+
+```bash
+sqld --http-listen-addr 127.0.0.1:8800 --db-path /tmp/cloud   # libsql-server, from the releases of tursodatabase/libsql
+TEST_LIBSQL_URL='libsql://127.0.0.1:8800?tls=0' pnpm exec vitest run test/cloud.test.ts -t 'no transactions'
+```

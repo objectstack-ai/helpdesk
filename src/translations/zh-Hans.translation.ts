@@ -208,7 +208,7 @@ export const zhHans: TranslationData = {
   },
   hooks: {
     svc_reply_create: { refusals: { TICKET_CLOSED: { message: TICKET_CLOSED } } },
-    svc_reply_first_answer: { refusals: { TICKET_CLOSED: { message: TICKET_CLOSED } } },
+    svc_reply_check_ticket: { refusals: { TICKET_CLOSED: { message: TICKET_CLOSED } } },
     svc_ticket_create: { refusals: { COMPANY_NOT_OF_CONTACT: { message: '这不是联系人所属的客户。请把客户留空，保存时会随联系人自动填写。' } } },
     svc_ticket_change: {
       refusals: {
