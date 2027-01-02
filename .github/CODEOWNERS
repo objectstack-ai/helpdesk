@@ -1,0 +1,12 @@
+# The files whose change needs the product owner's approval: AGENTS.md, "Changes and review".
+# When that list changes, this one changes in the same pull request. Every other file has no owner here, so its pull request waits for nobody.
+/AGENTS.md @os-zhuang
+/CLAUDE.md @os-zhuang
+/LICENSE* @os-zhuang
+/CLA.md @os-zhuang
+/.github/ @os-zhuang
+/.claude/ @os-zhuang
+
+# Exact copies of the platform's skills need no approval, and GitHub cannot tell whether a copy is exact. The review checks that.
+/.claude/skills/
+/skills-lock.json
