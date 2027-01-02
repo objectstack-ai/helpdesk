@@ -9,7 +9,7 @@ export type Api = Pick<ActionContext['api'], 'object'>;
 
 export const refuse = (code: string) => Object.assign(new Error(code), { code });
 
-const HELD = ['id', 'status', 'owner_id', 'contact', 'solved_at', 'close_reason'] as const;
+const HELD = ['id', 'status', 'owner_id', 'contact', 'first_solved_at', 'solved_at', 'reopened_count', 'close_reason'] as const;
 
 /**
  * Reads tickets and holds them until what runs now is stored or refused. So a colleague who closes, solves or answers one at the same moment waits, or
@@ -21,8 +21,9 @@ const HELD = ['id', 'status', 'owner_id', 'contact', 'solved_at', 'close_reason'
  * - Put back at the moment it is solved or closed, a ticket can end solved or closed without an owner, also with short transactions: the platform writes
  *   the owner, in none.
  * - Where `ctx.api.transaction` opens none, what was written first stays. A message, an answer or a note can come onto a ticket that was closed in that
- *   moment: the person is told that it is closed, the words are stored, and the time of the first answer can be missing. A message can outlive a ticket
- *   that the administrator deletes in that moment. Two tickets can each be closed as the duplicate of the other.
+ *   moment: the person is told that it is closed, the words are stored, and the time of the first answer can be missing. The same when the person is told
+ *   `TICKET_BUSY`: the words are stored, and the ticket keeps its status and its times. Two tickets can each be closed as the duplicate of the other.
+ * - A message, an answer or a note can outlive a ticket that the administrator deletes in that moment, also with short transactions.
  */
 export const holdTickets = async (api: Api, ids: string[]) => {
   const tickets = api.object('svc_ticket');
@@ -58,7 +59,9 @@ export const changeTicket = async (api: Api, id: string, decide: (ticket: Held) 
     const ticket = await holdTicket(api, id);
     const change = await decide(ticket);
     try {
-      await api.object('svc_ticket').update({ id, ...change }, { expect: { status: ticket?.status, owner_id: ticket?.owner_id ?? null } });
+      // The count too: a ticket that was opened and solved again since has the status it had, and would be counted once for twice.
+      const expect = { status: ticket?.status, owner_id: ticket?.owner_id ?? null, reopened_count: ticket?.reopened_count ?? null };
+      await api.object('svc_ticket').update({ id, ...change }, { expect });
       return;
     } catch (error) {
       if ((error as { code?: string }).code !== 'CONCURRENT_UPDATE') throw error;
@@ -66,6 +69,15 @@ export const changeTicket = async (api: Api, id: string, decide: (ticket: Held) 
   }
   throw refuse('TICKET_BUSY');
 };
+
+/**
+ * What a ticket that is not solved any more keeps of it. A ticket solved before version 0.3.0 has no first time yet: it takes `solved_at`, before that is
+ * cleared.
+ */
+export const noLongerSolved = (ticket: Held) => ({ solved_at: null, first_solved_at: ticket?.first_solved_at ?? ticket?.solved_at ?? null });
+
+/** What a ticket takes that was solved or closed and is in work again, by the button or by a message of the customer. */
+export const openedAgain = (ticket: Held) => ({ ...noLongerSolved(ticket), reopened_count: (ticket?.reopened_count ?? 0) + 1 });
 
 /** The company follows from the contact when it is empty, and is never another one than the contact's. */
 const companyOf = async (ctx: HookContext<'svc_ticket'>, contact?: string | null, company?: string | null) => {

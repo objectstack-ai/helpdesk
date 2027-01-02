@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { holdTickets, type Api } from '../src/logic/ticket';
+import { changeTicket, holdTickets, type Api } from '../src/logic/ticket';
 import { bootOnCloudDatabase } from './kit/cloud';
 
 // The database of the cloud cannot hold a record (test/kit/README.md). Every button that holds a ticket is pressed there, as the people who may press it.
@@ -74,7 +74,7 @@ describe.each([['short transactions', true], ['no transactions', false]])('on a 
     expect(await read(id)).toMatchObject({ status: 'solved', solved_at: expect.anything() });
     expect(await press(agent, 'svc_mark_solved', id)).toMatchObject({ status: 409, code: 'TICKET_SOLVED' });
     await done(press(agent, 'svc_open_again', id));
-    expect(await read(id)).toMatchObject({ status: 'open', solved_at: null, owner_id: agent.id });
+    expect(await read(id)).toMatchObject({ status: 'open', solved_at: null, owner_id: agent.id, reopened_count: 1, first_solved_at: expect.anything() });
     await done(press(agent, 'svc_put_back', id));
     expect(await read(id)).toMatchObject({ status: 'open', owner_id: null });
     expect(await press(agent, 'svc_log_answer', id, ANSWER)).toMatchObject({ status: 409, code: 'NOBODY_HAS_TICKET' });
@@ -146,6 +146,21 @@ describe.each([['short transactions', true], ['no transactions', false]])('on a 
   };
   const look = (query: any) => query.fields?.includes('close_reason') && query.fields.length < 10;
 
+  /** Does `work` in the moment before a button writes to a ticket. */
+  const meanwhile = async (work: () => Promise<unknown>, pressed: () => ReturnType<typeof press>) => {
+    const driver = app.driver as any;
+    driver.updateMany = async (...args: unknown[]) => {
+      delete driver.updateMany;
+      await work();
+      return driver.updateMany(...args);
+    };
+    try {
+      return await pressed();
+    } finally {
+      delete driver.updateMany;
+    }
+  };
+
   // Each is pressed by somebody whose checks have passed. With a transaction the lead has to wait, and comes after.
   it.skipIf(shortTransactions).each([
     ['svc_log_answer', ANSWER, 'open', CLOSED],
@@ -164,20 +179,31 @@ describe.each([['short transactions', true], ['no transactions', false]])('on a 
   });
 
   it.skipIf(shortTransactions)('a ticket is solved and goes on when a colleague has moved it in the meantime, and not when nobody has it any more', async () => {
-    const meanwhile = async (ticket: string, work: () => Promise<unknown>) => {
-      const driver = app.driver as any;
-      driver.updateMany = async (...args: unknown[]) => {
-        delete driver.updateMany;
-        await work();
-        return driver.updateMany(...args);
-      };
-      return press(agent, 'svc_mark_solved', ticket);
-    };
+    const solve = (ticket: string) => () => press(agent, 'svc_mark_solved', ticket);
     const [moved, left] = [await log(), await log()];
-    await done(meanwhile(moved, () => done(press(colleague, 'svc_log_answer', moved, ANSWER))));
+    await done(meanwhile(() => done(press(colleague, 'svc_log_answer', moved, ANSWER)), solve(moved)));
     expect(await read(moved)).toMatchObject({ status: 'solved', first_replied_at: expect.anything() });
-    expect(await meanwhile(left, () => done(press(agent, 'svc_put_back', left)))).toMatchObject({ status: 409, code: 'NOBODY_HAS_TICKET' });
+    expect(await meanwhile(() => done(press(agent, 'svc_put_back', left)), solve(left))).toMatchObject({ status: 409, code: 'NOBODY_HAS_TICKET' });
     expect(await read(left)).toMatchObject({ status: 'open', owner_id: null });
+  });
+
+  it('several messages on a solved ticket at once count once', async () => {
+    const id = await log();
+    for (let times = 1; times <= 3; times++) {
+      await done(press(agent, 'svc_mark_solved', id));
+      await Promise.all([agent, colleague, lead].map((who) => done(press(who, 'svc_log_message', id, ANSWER))));
+      expect(await read(id)).toMatchObject({ status: 'open', reopened_count: times });
+    }
+  });
+
+  it.skipIf(shortTransactions)('a message that finds the ticket opened again meanwhile does not count, and one that finds it solved once more counts on', async () => {
+    const [opened, solved] = [await log(), await log()];
+    for (const id of [opened, solved]) await done(press(agent, 'svc_mark_solved', id));
+    const again = (id: string) => done(press(colleague, 'svc_open_again', id));
+    await done(meanwhile(() => again(opened), () => press(agent, 'svc_log_message', opened, ANSWER)));
+    expect(await read(opened)).toMatchObject({ status: 'open', reopened_count: 1 });
+    await done(meanwhile(async () => { await again(solved); await done(press(colleague, 'svc_mark_solved', solved)); }, () => press(agent, 'svc_log_message', solved, ANSWER)));
+    expect(await read(solved)).toMatchObject({ status: 'open', reopened_count: 2 });
   });
 
   it('whoever finds the ticket moved again each time is told so, and nothing is changed', async () => {
@@ -197,7 +223,9 @@ describe.each([['short transactions', true], ['no transactions', false]])('on a 
     } finally {
       delete driver.updateMany;
     }
-    expect(await read(id)).toMatchObject({ status: 'open', solved_at: null });
+    expect(await read(id)).toMatchObject({ status: 'open', solved_at: null, first_solved_at: null, first_replied_at: null });
+    // Without a transaction the words of the refused answer stay.
+    expect(await on('svc_reply', id)).toHaveLength(shortTransactions ? 0 : 1);
   });
 
   it('the ticket is checked before a reply is deleted, and several are never deleted at once', async () => {
@@ -219,6 +247,21 @@ describe.each([['short transactions', true], ['no transactions', false]])('on a 
     expect(answer).toMatchObject(CLOSED);
     expect(await on('svc_reply', id)).toEqual([]);
   });
+});
+
+it('a write that fails for another reason is not tried again, and not passed over', async () => {
+  let writes = 0;
+  const failing = {
+    object: () => ({
+      find: async () => [{ id: 'one', status: 'open' }],
+      update: async () => {
+        writes++;
+        throw Object.assign(new Error('refused'), { code: 'VALIDATION_FAILED' });
+      },
+    }),
+  } as unknown as Api;
+  await expect(changeTicket(failing, 'one', () => ({ status: 'solved' }))).rejects.toMatchObject({ code: 'VALIDATION_FAILED' });
+  expect(writes).toBe(1);
 });
 
 describe('a ticket is read without holding it', () => {

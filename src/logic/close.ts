@@ -1,5 +1,5 @@
 import type { ActionContext } from '@objectstack/spec/ui';
-import { changeTicket, holdTicket, holdTickets, refuse, whenOpen } from './ticket.js';
+import { changeTicket, holdTicket, holdTickets, noLongerSolved, openedAgain, refuse, whenOpen } from './ticket.js';
 
 // The buttons that close a ticket, open it again, and go on with a closed one. Who may press one is its `requiredPermissions`. Each button runs with the
 // rights of the system, which the lock of a closed ticket lets pass, so the ticket and the person are checked here.
@@ -18,10 +18,13 @@ const close = async (ctx: ActionContext<'svc_ticket'>, close_reason: 'solved' | 
       if (repeated.close_reason === 'duplicate') throw refuse('DUPLICATE_OF_DUPLICATE');
     }
     await changeTicket(ctx.api, ctx.recordId, (held) => {
-      const { solved_at } = whenOpen(held);
+      const ticket = whenOpen(held);
       const closed_at = new Date().toISOString();
+      const closed = { status: 'closed' as const, closed_at, close_reason, duplicate_of };
       // Only a ticket closed as solved has a solved time: that from before, or this moment.
-      return { status: 'closed', closed_at, close_reason, duplicate_of, solved_at: close_reason === 'solved' ? solved_at ?? closed_at : null };
+      if (close_reason !== 'solved') return { ...closed, ...noLongerSolved(ticket) };
+      const solved_at = ticket.solved_at ?? closed_at;
+      return { ...closed, solved_at, first_solved_at: ticket.first_solved_at ?? solved_at };
     });
   });
 };
@@ -41,7 +44,7 @@ export async function openAgain(_: unknown, ctx: ActionContext<'svc_ticket'>) {
     await changeTicket(ctx.api, ctx.recordId, (ticket) => {
       if (ticket?.status === 'closed' && !isLead(ctx)) throw refuse('ONLY_LEAD_OPENS_CLOSED');
       if (!['solved', 'closed'].includes(ticket?.status ?? '')) throw refuse('TICKET_NOT_SOLVED');
-      return { status: 'open', solved_at: null, closed_at: null, close_reason: null, duplicate_of: null };
+      return { ...openedAgain(ticket), status: 'open', closed_at: null, close_reason: null, duplicate_of: null };
     });
   });
 }

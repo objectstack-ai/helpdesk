@@ -317,7 +317,7 @@ describe('a follow-up ticket', () => {
       expect(JSON.stringify(answer)).toContain(made.id); // the page goes there
       expect(made).toMatchObject({
         ...QUESTION, contact: clara.id, customer: clara.customer, previous_ticket: closed, owner_id: who.id, created_by: who.id, queue: 'svc_support',
-        status: 'open', priority: 'normal', source: 'telephone', first_replied_at: null, solved_at: null, closed_at: null, close_reason: null, duplicate_of: null,
+        status: 'open', priority: 'normal', source: 'telephone', first_replied_at: null, first_solved_at: null, solved_at: null, reopened_count: 0, closed_at: null, close_reason: null, duplicate_of: null,
       });
       expect(made.ticket_number).not.toBe(before.ticket_number);
       expect(await read(closed)).toEqual(before);

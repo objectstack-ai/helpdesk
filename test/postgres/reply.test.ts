@@ -62,6 +62,24 @@ test('an answer and "mark as solved" at once: the later one counts, and only a s
   }
 });
 
+test('messages and "Open Again" on a solved ticket at once: it is opened again once, and counted once', async () => {
+  for (let round = 0; round < ROUNDS; round++) {
+    const ticket = await logged();
+    for (let times = 1; times <= 2; times++) {
+      expect(await press(one, 'svc_mark_solved', ticket)).toMatchObject({ ok: true });
+      const message = (who: User) => press(who, 'svc_log_message', ticket, { body: 'It is still silent.', channel: 'chat' });
+      const [first, second, again] = await Promise.all([message(one), message(other), ...(times === 2 ? [press(other, 'svc_open_again', ticket)] : [])]);
+      const told = JSON.stringify([first, second, again]);
+      expect(first.ok && second.ok, told).toBe(true);
+      if (again && !again.ok) expect(again, told).toMatchObject({ status: 409, code: 'TICKET_NOT_SOLVED' });
+      const [row] = await app.database.query<{ status: string; count: number; first_solved_at: Date; solved_at: Date | null }>(
+        `select status, reopened_count::int as count, first_solved_at, solved_at from svc_ticket where id = '${ticket}'`,
+      );
+      expect(row, told).toEqual({ status: 'open', count: times, first_solved_at: expect.any(Date), solved_at: null });
+    }
+  }
+});
+
 test.each(['svc_mark_solved', 'svc_log_answer'])('%s while the owner puts the ticket back: one of the two is refused when it comes too late', async (button) => {
   for (let round = 0; round < ROUNDS; round++) {
     const ticket = await logged();

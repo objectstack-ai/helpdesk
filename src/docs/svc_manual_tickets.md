@@ -85,6 +85,9 @@ ticket. When the closed ticket has no contact, log a new ticket instead.
 **Closed by mistake?** A team lead chooses **Open Again** under the three dots. The ticket is open then, and its solved time, its closing time, the reason
 and **Duplicate Of** are cleared. **Activity** still shows them for 14 days.
 
+**How often did an answer not hold?** Under **Course**, **Opened Again** counts how often the ticket was solved or closed and then opened again, with the
+button or by a message of the customer, and **First Solved At** keeps when it was solved for the first time.
+
 ## Give a Ticket to Somebody Else
 
 Only a team lead or the administrator can do this. Choose **Change Owner** under the three dots, then **A person** or **A queue**. **Support Team** is the
@@ -107,7 +110,7 @@ magnifying glass and type its number, or a word of the subject or the question. 
 
 ## What You Cannot Change
 
-- **Status, times and the reason for closing** are written by the app.
+- **Status, times, Opened Again and the reason for closing** are written by the app.
 - **A closed ticket** is changed by nobody, and takes no reply and no note. Only a team lead can open it again.
 - **Who a reply is from, and its time**, are written when you log it.
 - **The company** is always that of the contact. When you choose another contact, it changes as soon as you save.

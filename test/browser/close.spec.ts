@@ -19,12 +19,12 @@ const { defaultBrowserType: _, ...iPhone } = devices['iPhone 13'];
 const ENGLISH = {
   locale: 'en-US', more: /^More/, close: 'Close', reason: 'Reason for Closing', send: 'Close the Ticket', solved: 'Solved', duplicate: 'Duplicate', invalid: 'Invalid',
   duplicateOf: 'Duplicate Of', onlyLead: 'Only a team lead can close a ticket as solved.', needsTicket: /^With the reason Duplicate, choose the ticket/, openAgain: 'Open Again',
-  followUp: 'Create a Follow-Up Ticket', create: 'Create the Ticket', subject: 'Subject', question: 'Question', locked: 'Locked', answer: 'Log an Answer', next: 'Next', run: 'Run', done: 'Done',
+  followUp: 'Create a Follow-Up Ticket', create: 'Create the Ticket', subject: 'Subject', question: 'Question', locked: 'Locked', answer: 'Log an Answer', firstSolved: 'First Solved At', count: 'Opened Again', next: 'Next', run: 'Run', done: 'Done',
 };
 const CHINESE = {
   locale: 'zh-CN', more: /^更多/, close: '关闭', reason: '关闭原因', send: '关闭工单', solved: '已解决', duplicate: '重复', invalid: '无效',
   duplicateOf: '重复于', onlyLead: '只有组长能以“已解决”关闭工单。', needsTicket: /^原因为“重复”时，请选择/, openAgain: '重新打开',
-  followUp: '新建后续工单', create: '新建工单', subject: '标题', question: '问题', locked: '已锁定', answer: '登记答复', next: '下一步', run: '执行', done: '完成',
+  followUp: '新建后续工单', create: '新建工单', subject: '标题', question: '问题', locked: '已锁定', answer: '登记答复', firstSolved: '首次解决时间', count: '重新打开次数', next: '下一步', run: '执行', done: '完成',
 };
 const WALKS = [
   { ...ENGLISH, screen: 'a computer', use: {} },
@@ -86,8 +86,11 @@ for (const { screen, use, locale, ...words } of WALKS) {
       expect(made).toMatchObject({ contact, status: 'open', owner_id: (await ticket(id)).owner_id });
     });
 
-    test('a lead closes a ticket as solved and opens it again', async ({ page }) => {
+    test('a lead closes a ticket as solved and opens it again, and its page counts that', async ({ page }) => {
       const id = await logged(`Opened ${locale} ${screen}`);
+      expect(await agent.action('svc_ticket', 'svc_mark_solved', {}, id)).toMatchObject({ ok: true });
+      const { solved_at } = await ticket(id);
+      expect(await agent.action('svc_ticket', 'svc_log_message', { body: 'It is still silent.', channel: 'chat' }, id)).toMatchObject({ ok: true });
       await openAs(page, app, lead, `svc_ticket/record/${id}`);
       await openMenu(page);
       await item(page, words.close).click();
@@ -102,7 +105,10 @@ for (const { screen, use, locale, ...words } of WALKS) {
       await expect(page.getByText(words.locked)).toHaveCount(0);
       await page.keyboard.press('Escape'); // the menu stays open after a button without a dialog
       await expect(page.getByRole('button', { name: words.answer })).toBeVisible();
-      expect(await ticket(id)).toMatchObject({ status: 'open', close_reason: null, solved_at: null, closed_at: null });
+      expect(await ticket(id)).toMatchObject({ status: 'open', close_reason: null, solved_at: null, closed_at: null, reopened_count: 2, first_solved_at: solved_at });
+      await expect(page.getByText(words.firstSolved, { exact: true })).toBeVisible();
+      await expect(page.getByText(words.count, { exact: true }).locator('xpath=ancestor::*[contains(., "2")][1]')).toHaveText(`${words.count}2`);
+
     });
 
     // A phone has no boxes to tick in a list.
