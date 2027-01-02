@@ -35,7 +35,7 @@ People, notices, files and the history of changes are the platform's. **Teams ar
 | `ticket_type`, `priority` | type is optional; priority is low, normal, high or urgent, and starts as normal |
 | `product` | optional, one of `svc_product`. Only active ones are offered; the server does not refuse another, so an old ticket and its follow-up keep theirs |
 | `status` | open, waiting for the customer, on hold, solved, closed. Starts as open |
-| `status_since` | written by the app, never by hand: since when the ticket has its status. On a new one it is `asked_at`, or now. When the status changes it takes the time of the exchange that changed it, or now when a button did. It stays when the status stays |
+| `status_since` | written by the app, never by hand: since when the ticket has its status. On a new one it is `asked_at`, or now. When the status changes it takes the time of the exchange that changed it, or now when a button did. It stays when the status stays. A corrected `asked_at` takes it along as long as the status has never changed |
 | `asked_at` | when the customer asked; empty means when it was logged. Not in the future, not more than 30 days ago. Later it can be changed only while the ticket is open and has no message or answer |
 | `follow_up_on`, `hold_reason` | the day to look again and why it waits. Written by *Put on hold*, never by hand. Whatever leaves *on hold* clears both |
 | `articles`, `article_missing` | which articles solved it, and whether one is missing. Optional, and both may be given. ⛔ A customer never sees them |
