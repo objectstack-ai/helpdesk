@@ -1,6 +1,7 @@
 import type { TranslationData } from '@objectstack/spec/system';
 
 const TICKET_CLOSED = '工单已关闭，不能再做任何改动。';
+const TICKET_BUSY = '其他人正在改动这张工单。请刷新页面，如果没有看到你的改动，再试一次。';
 const NOBODY_HAS_TICKET = '工单还没有负责人，请先认领。';
 const ONLY_LEAD_CLOSES_AS_SOLVED = '只有组长能以“已解决”关闭工单。';
 
@@ -71,13 +72,13 @@ export const zhHans: TranslationData = {
           submitText: '登记答复',
           successMessage: '答复已登记。',
           params: { still_ours: { label: '我们还有事要做', helpText: '工单保持待处理，而不是等客户回复。' } },
-          refusals: { TICKET_CLOSED: { message: TICKET_CLOSED }, NOBODY_HAS_TICKET: { message: NOBODY_HAS_TICKET } },
+          refusals: { TICKET_CLOSED: { message: TICKET_CLOSED }, TICKET_BUSY: { message: TICKET_BUSY }, NOBODY_HAS_TICKET: { message: NOBODY_HAS_TICKET } },
         },
         svc_log_message: {
           label: '登记客户消息',
           submitText: '登记消息',
           successMessage: '消息已登记，工单为待处理。',
-          refusals: { TICKET_CLOSED: { message: TICKET_CLOSED } },
+          refusals: { TICKET_CLOSED: { message: TICKET_CLOSED }, TICKET_BUSY: { message: TICKET_BUSY } },
         },
         svc_add_note: {
           label: '添加备注',
@@ -90,6 +91,7 @@ export const zhHans: TranslationData = {
           successMessage: '工单已解决。',
           refusals: {
             TICKET_CLOSED: { message: TICKET_CLOSED },
+            TICKET_BUSY: { message: TICKET_BUSY },
             NOBODY_HAS_TICKET: { message: NOBODY_HAS_TICKET },
             TICKET_SOLVED: { message: '工单已经解决了。' },
           },
@@ -99,6 +101,7 @@ export const zhHans: TranslationData = {
           successMessage: '工单已重新打开。',
           refusals: {
             ONLY_LEAD_OPENS_CLOSED: { message: '只有组长能重新打开已关闭的工单。' },
+            TICKET_BUSY: { message: TICKET_BUSY },
             TICKET_NOT_SOLVED: { message: '只有已解决或已关闭的工单可以重新打开。' },
           },
         },
@@ -110,6 +113,7 @@ export const zhHans: TranslationData = {
           successMessage: '工单已关闭。',
           refusals: {
             TICKET_CLOSED: { message: TICKET_CLOSED },
+            TICKET_BUSY: { message: TICKET_BUSY },
             ONLY_LEAD_CLOSES_AS_SOLVED: { message: ONLY_LEAD_CLOSES_AS_SOLVED },
             DUPLICATE_NEEDS_TICKET: { message: '原因为“重复”时，请选择与哪张工单重复；其他原因请留空。' },
             DUPLICATE_OF_ITSELF: { message: '工单不能与自己重复，请选择另一张。' },
@@ -120,7 +124,7 @@ export const zhHans: TranslationData = {
         svc_close_several: {
           label: '关闭',
           params: { close_reason: { options: { solved: '已解决', invalid: '无效' } } },
-          refusals: { TICKET_CLOSED: { message: TICKET_CLOSED }, ONLY_LEAD_CLOSES_AS_SOLVED: { message: ONLY_LEAD_CLOSES_AS_SOLVED } },
+          refusals: { TICKET_CLOSED: { message: TICKET_CLOSED }, TICKET_BUSY: { message: TICKET_BUSY }, ONLY_LEAD_CLOSES_AS_SOLVED: { message: ONLY_LEAD_CLOSES_AS_SOLVED } },
         },
         svc_create_follow_up: {
           label: '新建后续工单',
@@ -207,7 +211,7 @@ export const zhHans: TranslationData = {
     svc_support: { label: '客服团队', description: '所有客服和组长。没有负责人的工单在这里等待认领。' },
   },
   hooks: {
-    svc_reply_create: { refusals: { TICKET_CLOSED: { message: TICKET_CLOSED } } },
+    svc_reply_create: { refusals: { TICKET_CLOSED: { message: TICKET_CLOSED }, TICKET_BUSY: { message: TICKET_BUSY } } },
     svc_reply_check_ticket: { refusals: { TICKET_CLOSED: { message: TICKET_CLOSED } } },
     svc_ticket_create: { refusals: { COMPANY_NOT_OF_CONTACT: { message: '这不是联系人所属的客户。请把客户留空，保存时会随联系人自动填写。' } } },
     svc_ticket_change: {

@@ -9,18 +9,24 @@ export type Api = Pick<ActionContext['api'], 'object'>;
 
 export const refuse = (code: string) => Object.assign(new Error(code), { code });
 
+const HELD = ['id', 'status', 'owner_id', 'contact', 'solved_at', 'close_reason'] as const;
+
 /**
  * Reads tickets and holds them until what runs now is stored or refused. So a colleague who closes, solves or answers one at the same moment waits, or
  * went first. Several are held in one step, in the order of their ids.
  *
  * PLATFORM-GAP objectstack-ai/objectstack#48213: the database of the cloud cannot hold a record and answers 501. There the tickets are read without.
  * Every other refusal goes through: 428 says that we forgot the transaction. Two people at the same moment then both pass the checks, and `changeTicket`
- * lets one of them through. What is left, where `ctx.api.transaction` opens none either: a message, an answer or a note can come onto a ticket that was
- * closed in that moment, a ticket can be put back while it is solved or closed, and two can each be closed as the duplicate of the other.
+ * lets one of them through. What is left there until the platform holds records:
+ * - Put back at the moment it is solved or closed, a ticket can end solved or closed without an owner, also with short transactions: the platform writes
+ *   the owner, in none.
+ * - Where `ctx.api.transaction` opens none, what was written first stays. A message, an answer or a note can come onto a ticket that was closed in that
+ *   moment: the person is told that it is closed, the words are stored, and the time of the first answer can be missing. A message can outlive a ticket
+ *   that the administrator deletes in that moment. Two tickets can each be closed as the duplicate of the other.
  */
 export const holdTickets = async (api: Api, ids: string[]) => {
   const tickets = api.object('svc_ticket');
-  const query = { where: { id: { $in: ids } }, fields: ['id' as const, 'status' as const, 'owner_id' as const, 'contact' as const, 'solved_at' as const, 'close_reason' as const] };
+  const query = { where: { id: { $in: ids } }, fields: [...HELD] };
   try {
     return await tickets.find({ ...query, lockRows: true });
   } catch (error) {
@@ -41,17 +47,24 @@ export const whenOpen = (ticket: Held) => {
 };
 export const holdOpenTicket = async (api: Api, id: string) => whenOpen(await holdTicket(api, id));
 
+const TRIES = 5;
+
 /**
- * Looks at the ticket, and changes it as `decide` says, or not at all when that refuses. The write carries what was looked at: when a colleague has moved
+ * Looks at the ticket, and changes it as `decide` says, or not at all when that refuses. The write expects what was looked at: when a colleague has moved
  * the ticket since, it changes nothing, and `decide` is asked again about the ticket as it is now. That happens only where a ticket cannot be held.
  */
 export const changeTicket = async (api: Api, id: string, decide: (ticket: Held) => Change | Promise<Change>) => {
-  for (;;) {
+  for (let tried = 0; tried < TRIES; tried++) {
     const ticket = await holdTicket(api, id);
     const change = await decide(ticket);
-    const changed = await api.object('svc_ticket').update(change, { where: { id, status: ticket?.status, owner_id: ticket?.owner_id ?? null }, multi: true });
-    if (changed) return;
+    try {
+      await api.object('svc_ticket').update({ id, ...change }, { expect: { status: ticket?.status, owner_id: ticket?.owner_id ?? null } });
+      return;
+    } catch (error) {
+      if ((error as { code?: string }).code !== 'CONCURRENT_UPDATE') throw error;
+    }
   }
+  throw refuse('TICKET_BUSY');
 };
 
 /** The company follows from the contact when it is empty, and is never another one than the contact's. */

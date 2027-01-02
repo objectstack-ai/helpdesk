@@ -24,8 +24,7 @@ export async function replyCreated(ctx: HookContext<'svc_reply', 'afterInsert'>)
 }
 
 /**
- * The ticket is checked before a reply is deleted or restored: a closed one refuses both, also when a colleague closes it at this moment. Whoever holds
- * the ticket first goes first.
+ * The ticket is checked before a reply is deleted or restored: a closed one refuses both. Where a ticket can be held, whoever holds it first goes first.
  */
 export async function replyLeavesOrReturns(ctx: HookContext<'svc_reply', 'beforeDelete'> | HookContext<'svc_reply', 'beforeRestore'>) {
   // The system removes the demo data, closed tickets included, and the lock lets it pass too.

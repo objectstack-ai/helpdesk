@@ -1,8 +1,8 @@
 import { defineHook } from '@objectstack/spec/data';
-import { TICKET_CLOSED } from '../messages.js';
+import { TICKET_BUSY, TICKET_CLOSED } from '../messages.js';
 import { replyCreated, replyDeletedOrRestored, replyLeavesOrReturns } from '../logic/reply.js';
 
-// Both run as the system: the status and the times of a ticket are `readonly` for everybody else.
+// All three run as the system: the status and the times of a ticket are `readonly` for everybody else.
 
 export const MoveTicket = defineHook({
   name: 'svc_reply_create',
@@ -10,7 +10,7 @@ export const MoveTicket = defineHook({
   object: 'svc_reply',
   events: ['afterInsert'],
   runAs: 'system',
-  refusals: { TICKET_CLOSED },
+  refusals: { TICKET_CLOSED, TICKET_BUSY },
   handler: replyCreated,
   capabilities: ['api.read', 'api.write'],
   timeoutMs: 10_000,

@@ -94,7 +94,10 @@ export async function publish(options: Options): Promise<string> {
   const { id, version } = JSON.parse(app.toString()).manifest;
   // PLATFORM-GAP objectstack-ai/objectstack#48215: the page of an app in the marketplace cannot install a pre-release.
   if (version.includes('-')) {
-    throw new Error(`${version} is a pre-release, and nobody can install one with the button in the marketplace. Nothing was sent. Give the app a version without "-" first.`);
+    throw new Error(
+      `${version} is a pre-release, and nobody can install one with the button in the marketplace. Nothing was sent. `
+        + 'Give the app a version without "-" first.',
+    );
   }
   const head = `${id} ${version} to ${target}, ${server}\nsha256 of dist/objectstack.json: ${createHash('sha256').update(app).digest('hex')}\n`;
 

@@ -1,7 +1,7 @@
 import { P } from '@objectstack/spec';
 import { defineAction } from '@objectstack/spec/ui';
 import { closeOneOfSeveral } from '../logic/close.js';
-import { ONLY_LEAD_CLOSES_AS_SOLVED, TICKET_CLOSED } from '../messages.js';
+import { ONLY_LEAD_CLOSES_AS_SOLVED, TICKET_BUSY, TICKET_CLOSED } from '../messages.js';
 
 /**
  * PLATFORM-GAP objectstack-ai/objectstack#47672: on a phone a list has no boxes to tick, so there one ticket is closed at a time.
@@ -19,7 +19,7 @@ export const CloseSeveral = defineAction({
   visible: P`record.status != 'closed'`,
   type: 'script',
   params: [{ field: 'close_reason', required: true, options: [{ value: 'solved', label: 'Solved' }, { value: 'invalid', label: 'Invalid' }] }],
-  refusals: { TICKET_CLOSED, ONLY_LEAD_CLOSES_AS_SOLVED },
+  refusals: { TICKET_CLOSED, TICKET_BUSY, ONLY_LEAD_CLOSES_AS_SOLVED },
   handler: closeOneOfSeveral,
   requiredPermissions: ['svc_work_on_tickets'],
   capabilities: ['api.read', 'api.write', 'api.transaction'],

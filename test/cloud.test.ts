@@ -87,11 +87,11 @@ describe.each([['short transactions', true], ['no transactions', false]])('on a 
   });
 
   it('a lead closes as solved, several too, and opens again, which an agent may not', async () => {
-    const [one, other] = [await log(), await log()];
+    const [one, other, third] = [await log(), await log(), await log()];
     expect(await press(agent, 'svc_close', one, { close_reason: 'solved' })).toMatchObject({ status: 403, code: 'ONLY_LEAD_CLOSES_AS_SOLVED' });
     await done(press(lead, 'svc_close', one, { close_reason: 'solved' }));
-    await done(press(lead, 'svc_close_several', other, { close_reason: 'solved' }));
-    for (const id of [one, other]) expect(await read(id)).toMatchObject({ status: 'closed', close_reason: 'solved', solved_at: expect.anything() });
+    await Promise.all([other, third].map((id) => done(press(lead, 'svc_close_several', id, { close_reason: 'solved' }))));
+    for (const id of [one, other, third]) expect(await read(id)).toMatchObject({ status: 'closed', close_reason: 'solved', solved_at: expect.anything() });
     expect(await press(agent, 'svc_open_again', one)).toMatchObject({ status: 403, code: 'ONLY_LEAD_OPENS_CLOSED' });
     await done(press(lead, 'svc_open_again', one));
     expect(await read(one)).toMatchObject({ status: 'open', closed_at: null, close_reason: null, solved_at: null });
@@ -178,6 +178,26 @@ describe.each([['short transactions', true], ['no transactions', false]])('on a 
     expect(await read(moved)).toMatchObject({ status: 'solved', first_replied_at: expect.anything() });
     expect(await meanwhile(left, () => done(press(agent, 'svc_put_back', left)))).toMatchObject({ status: 409, code: 'NOBODY_HAS_TICKET' });
     expect(await read(left)).toMatchObject({ status: 'open', owner_id: null });
+  });
+
+  it('whoever finds the ticket moved again each time is told so, and nothing is changed', async () => {
+    const id = await log();
+    const driver = app.driver as any;
+    let writes = 0;
+    driver.updateMany = async (object: string, ...rest: unknown[]) => {
+      if (object !== 'svc_ticket') return Object.getPrototypeOf(driver).updateMany.call(driver, object, ...rest);
+      writes++;
+      return 0;
+    };
+    try {
+      expect(await press(agent, 'svc_mark_solved', id)).toMatchObject({ status: 409, code: 'TICKET_BUSY' });
+      expect(writes).toBe(5);
+      expect(await press(agent, 'svc_log_answer', id, ANSWER)).toMatchObject({ status: 409, code: 'TICKET_BUSY' });
+      expect(writes).toBe(10);
+    } finally {
+      delete driver.updateMany;
+    }
+    expect(await read(id)).toMatchObject({ status: 'open', solved_at: null });
   });
 
   it('the ticket is checked before a reply is deleted, and several are never deleted at once', async () => {
