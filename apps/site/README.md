@@ -18,7 +18,7 @@ It is a project of its own, with its own lockfile. HotService is installed and b
 installing from the [README](../../README.md), and the release notes from the [changelog](../../CHANGELOG.md). Only the home page (`lib/home/`), the first page
 of the documentation (`content/index.md`), and the Chinese of the README and the changelog (`content/`) are written in this directory.
 After a new page in `src/docs/` nothing has to be done here. Whoever changes *Try it*, *Install it* or *Work on it* in the README, or the changelog, changes the Chinese here too:
-the build stops when a page or a version has none, and when the README has changed since its Chinese was written. ⛔ It does not notice a changed text of the changelog, of the home page or an old picture.
+the build stops when a page or a version has none, and when the README has changed since its Chinese was written, and when a text has raw HTML outside code, which the site would leave out without a word. ⛔ It does not notice a changed text of the changelog, of the home page or an old picture.
 
 **The home page** has one layout, `components/home.tsx`, and its texts in `lib/home/en.tsx` and `lib/home/zh.tsx`. A change of one is a change of both. It says only what the app
 does today. What it does not do yet stands under *What it covers*; a feature moves from there with the release that brings it. The call it follows is that of the
@@ -28,7 +28,7 @@ tickets 000002 and 000024 of the sample data, and what it says about ten agents 
 the data was loaded with `OS_SEED_LOCALE=zh-Hans` and the three demo people were given Chinese names. The tickets that nobody has were put back into the queue first,
 because of objectstack-ai/objectstack#47605. Take them again when a screen they show has changed.
 
-**The banner** on every page stays as long as the version in `package.json` is a beta.
+**The banner** on every page stays until version 1.0.
 
 ## Publishing
 

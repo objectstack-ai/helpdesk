@@ -37,7 +37,7 @@ write('version.json', JSON.stringify({ version, beta: version.startsWith('0.') |
 
 /** The site leaves raw HTML out without a word, while GitHub and the app show it. So it stops here, unless it stands in code. */
 const noHtml = (text, from) => {
-  const tag = /<\/?[a-z][^>]*>/i.exec(text.replace(/^ *(```+|~~~+)[\s\S]*?^ *\1/gm, '').replace(/(`+)[^`](?:(?!\n\n)[\s\S])*?\1/g, ''));
+  const tag = /<\/?[a-z](?![^\s>]*@)[^>]*>/i.exec(text.replace(/^ *(```+|~~~+)[\s\S]*?^ *\1/gm, '').replace(/(`+)[^`](?:(?!\n\n)[\s\S])*?\1/g, ''));
   if (tag) fail(`${from}: the site does not show ${tag[0]}. Write it in Markdown`);
   return text;
 };

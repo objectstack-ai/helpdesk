@@ -2,7 +2,7 @@
 
 **Customers call, write in a chat and send mails. HotService keeps every question in one place until it is answered.**
 
-This is the first beta. It is for the support team inside your company: your team logs the questions, works on them and closes them.
+This is a beta. It is for the support team inside your company: your team logs the questions, works on them and closes them.
 
 ## What your team does with it
 
