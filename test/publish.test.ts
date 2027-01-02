@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { afterAll, beforeAll, beforeEach, expect, it } from 'vitest';
-import { publish, type Target } from '../scripts/publish';
+import { publish, targets, type Target } from '../scripts/publish';
 
 // Publishes what the build wrote to a server of this test, which stands for the marketplace and keeps every request.
 const key = 'a-key-of-this-test';
@@ -81,11 +81,15 @@ it.each([
 });
 
 it('a dry run shows both requests, and needs no key and no marketplace', async () => {
-  const output = await publish({ target: 'production', homepage: true, env: { PATH: process.env.PATH } });
+  const output = await publish({ target: 'production', homepage: true, server, env: { PATH: process.env.PATH } });
   expect(requests).toEqual([]);
-  for (const part of ['POST https://cloud.objectos.ai/api/v1/cloud/packages\n', '"homepage_url": "https://hotservice.ai"', '/versions\n', '"submit_for_review": true']) {
+  for (const part of [`POST ${server}/api/v1/cloud/packages\n`, '"homepage_url": "https://hotservice.ai"', '/versions\n', '"submit_for_review": true']) {
     expect(output).toContain(part);
   }
+});
+
+it('each target has its own marketplace', () => {
+  expect([targets.staging.server, targets.production.server]).toEqual(['https://cloud.objectos.app', 'https://cloud.objectos.ai']);
 });
 
 it('a version that is there already is a failure that says so', async () => {
@@ -98,9 +102,13 @@ it('a version that is there already is a failure that says so', async () => {
 it.each([
   { status: 422, says: /was not published to staging/ },
   { status: 502, says: /may be there/ },
+  // An answer that names no listing status.
+  { status: 200, says: /may be there/ },
 ])('a version answered with $status is a failure, and says what is known', async ({ status, says }) => {
   versionAnswer = { status, body: { error: 'an answer' } };
-  expect(await failure('staging')).toMatch(says);
+  const message = await failure('staging');
+  expect(message).toMatch(says);
+  expect(message).not.toContain(key);
 });
 
 it('a missing key is named, and nothing is sent', async () => {

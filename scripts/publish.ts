@@ -18,7 +18,7 @@ const root = fileURLToPath(new URL('..', import.meta.url));
 const artifact = `${root}dist/objectstack.json`;
 
 /** Staging approves itself. Production goes to review: ⛔ never `--auto-approve` there. */
-const targets = {
+export const targets = {
   staging: { server: 'https://cloud.objectos.app', key: 'OS_CLOUD_API_KEY_STAGING', approval: '--auto-approve', listing: 'approved' },
   production: { server: 'https://cloud.objectos.ai', key: 'OS_CLOUD_API_KEY_PRODUCTION', approval: '--submit', listing: 'pending_review' },
 } as const;
@@ -102,7 +102,7 @@ export async function publish(options: Options): Promise<string> {
   const key = env[keyName];
   if (!key) throw new Error(`${keyName} is missing. Nothing was sent. docs/PUBLISHING.md says where the key belongs.`);
   const { ok, output } = await packagePublish(options, version, server, key, env);
-  // PLATFORM-GAP objectstack-ai/objectstack#48139: the listing is changed before the version is accepted.
+  // PLATFORM-GAP objectstack-ai/cloud#6637: the listing is changed before the version is accepted.
   if (!ok && output.includes('Publish version failed (409)')) {
     throw new Error(
       `${output}\n${version} is on ${target} already, and this run did not replace it. The listing was sent again. `
@@ -111,7 +111,8 @@ export async function publish(options: Options): Promise<string> {
   }
   // An answer of 4xx is a refusal, and without a listing no version is sent. After anything else nobody here knows.
   if (!ok && /Register package failed|Publish version failed \(4\d\d\)/.test(output)) throw new Error(`${output}\n${version} was not published to ${target}.`);
-  if (!ok) throw new Error(`${output}\n${target} gave no usable answer, and ${version} may be there. Look at the marketplace before you run this again.`);
+  const status = /^ *Listing: (.+)$/m.exec(output)?.[1];
+  if (!ok || !status) throw new Error(`${output}\n${target} gave no usable answer, and ${version} may be there. Look at the marketplace before you run this again.`);
   const owner = /^ *Owner Org: (.+)$/m.exec(output)?.[1];
   if (owner) {
     throw new Error(
@@ -120,10 +121,9 @@ export async function publish(options: Options): Promise<string> {
     );
   }
   // PLATFORM-GAP objectstack-ai/objectstack#48138: the command ends well here too.
-  const status = /^ *Listing: (.+)$/m.exec(output)?.[1];
   if (status !== listing) {
     throw new Error(
-      `${output}\n${version} is stored on ${target}. Its listing has to be "${listing}", and is "${status ?? 'not reported'}". `
+      `${output}\n${version} is stored on ${target}. Its listing has to be "${listing}", and is "${status}". `
         + 'Running this again does not change it: an administrator of the marketplace does, or a new version.',
     );
   }

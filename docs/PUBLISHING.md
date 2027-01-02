@@ -12,8 +12,8 @@ this repository can start it, and nothing is sent before the product owner appro
 
 ## Once, for each marketplace
 
-First look at *Settings* → *Secrets and variables* → *Actions*: ⛔ neither key may be there, as a secret of the repository or of the organization. Then
-under *Settings* → *Environments*, in this order:
+First look at *Settings* → *Secrets and variables* → *Actions*: ⛔ neither key may be there, as a secret of the repository or of the organization.
+An owner of the organization takes this repository off a secret of the organization. Then under *Settings* → *Environments*, in this order:
 
 1. Create the environment with the name from the table, or open it if a run has created it.
 2. Under *Deployment branches and tags* choose *Selected branches and tags*, and add a rule of the type *Branch* for `main`.
