@@ -129,6 +129,7 @@ what the owner is asked, this file holds for this repository, but ⛔ never for 
   the template.
 - **Every PR adds a changeset** (`pnpm changeset`), written for the customer's administrator. A PR that ships nothing to users adds an empty one
   (`pnpm changeset --empty`), and so does the release PR that `pnpm changeset version` makes.
+  The release PR also writes the new version into `apps/site/content/release-notes.zh-Hans.md`, in Chinese: without it the check *Website* fails.
 - **A PR stays a draft until its review has passed on its last commit.** Then the seat marks it ready and arms auto-merge, squashed, where the product
   owner's approval is not needed or is there. A later commit is read again, unless it only takes in `main` and no conflict in `src/`, `test/` or
   `.github/` was settled by hand. ⛔ Before such a push auto-merge is turned off and the PR is a draft again.

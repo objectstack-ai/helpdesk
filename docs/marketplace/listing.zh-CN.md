@@ -61,4 +61,4 @@ HotService 不需要其他服务的账号，也不需要密钥。
 
 ## 帮助和源码
 
-HotService 是开源软件，许可证为 AGPL-3.0。发现问题或缺少功能，请在 [GitHub](https://github.com/objectstack-ai/helpdesk/issues) 上告诉我们。安全问题请只通过同一仓库的 *Security* → *Report a vulnerability* 私下报告。
+HotService 是开源软件，许可证为 AGPL-3.0-only。发现问题或缺少功能，请在 [GitHub](https://github.com/objectstack-ai/helpdesk/issues) 上告诉我们。安全问题请只通过同一仓库的 *Security* → *Report a vulnerability* 私下报告。
