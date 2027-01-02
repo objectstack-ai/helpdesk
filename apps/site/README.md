@@ -28,7 +28,7 @@ tickets 000002 and 000024 of the sample data, and what it says about ten agents 
 the data was loaded with `OS_SEED_LOCALE=zh-Hans` and the three demo people were given Chinese names. The tickets that nobody has were put back into the queue first,
 because of objectstack-ai/objectstack#47605. Take them again when a screen they show has changed.
 
-**The banner** on every page stays until version 1.0.
+***Preview*** stands beside the logo on every page until version 1.0.
 
 ## Publishing
 

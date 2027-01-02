@@ -1,4 +1,3 @@
-import { beta } from '@/.collected/version.json';
 
 export const en = {
   url: '/',
@@ -10,8 +9,8 @@ export const en = {
 
   title: 'Whoever picks up the phone knows what was said.',
   intro: 'HotService is an open-source ticket system for support teams. Every question of a customer gets a number, an owner and a record of each answer, until it is closed.',
-  /** What it lacks stands here until it is there. Only the first sentence goes with the beta. */
-  notice: { short: `${beta ? 'This is a beta. ' : ''}Your team logs what it told the customer: HotService sends and receives no mail yet.`, more: 'What it does, and what it does not do yet' },
+  /** What it lacks stands here until it is there. */
+  notice: { short: 'Your team logs what it told the customer: HotService sends and receives no mail yet.', more: 'What it does, and what it does not do yet' },
   run: 'Try it on your computer',
   manual: 'Read the manual',
   hero: 'The ticket 000012, Photos of products turn sideways, of Slate & Pine Furniture: it waits for the customer, and its three replies stand beside it with their time.',
