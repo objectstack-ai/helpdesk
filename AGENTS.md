@@ -140,7 +140,7 @@ what the owner is asked, this file holds for this repository, but ⛔ never for 
 - **A review names the full commit it read.** It is asked for once, on a commit whose required checks are green.
 - **The product owner's approval is needed too**, besides the readings, for a PR that changes `AGENTS.md`, `CLAUDE.md`, `LICENSE*`, `CLA.md`, `.github/**` or
   `.claude/**`, and for every PR with code from outside. One exception: skills in `.claude/skills/` that are an exact copy of those of the installed version,
-  with their `skills-lock.json`. The PR says how that was compared. When its readings have passed the seat marks it
+  with their `skills-lock.json`. The PR says how that was compared. `.github/CODEOWNERS` names the same paths and changes with this list. When its readings have passed the seat marks it
   ready and asks the product owner. ⛔ Auto-merge is not armed before the approval is there.
 - **The required checks of `main`** are *Verify*, *On PostgreSQL*, *In a browser* and *Changeset*. ⛔ A job is not renamed without changing the rule
   of the branch with it.
