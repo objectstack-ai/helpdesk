@@ -6,12 +6,14 @@ let app: RunningApp;
 let agent: User;
 let lead: User;
 let contact: string;
+let another: string;
 test.beforeAll(async () => {
   test.setTimeout(180_000);
   app = await startApp('objectstack.config.ts');
   [agent] = await app.users(1, 'svc_agent');
   [lead] = await app.users(1, 'svc_team_lead');
-  contact = (await agent.create('svc_contact', { name: 'Clara Whitmore' })).id;
+  contact = (await agent.create('svc_contact', { name: 'Clara Whitmore', phone: '+12025550112' })).id;
+  another = (await agent.create('svc_contact', { name: 'Omar Reyes', phone: '+12025550199' })).id;
 });
 test.afterAll(() => app?.stop());
 
@@ -19,12 +21,12 @@ const { defaultBrowserType: _, ...iPhone } = devices['iPhone 13'];
 const ENGLISH = {
   locale: 'en-US', more: /^More/, close: 'Close', reason: 'Reason for Closing', send: 'Close the Ticket', solved: 'Solved', duplicate: 'Duplicate', invalid: 'Invalid',
   duplicateOf: 'Duplicate Of', onlyLead: 'Only a team lead can close a ticket as solved.', needsTicket: /^With the reason Duplicate, choose the ticket/, openAgain: 'Open Again',
-  followUp: 'Create a Follow-Up Ticket', create: 'Create the Ticket', subject: 'Subject', question: 'Question', locked: 'Locked', answer: 'Log an Answer', firstSolved: 'First Solved At', count: 'Opened Again', edit: 'Edit', next: 'Next', run: 'Run', done: 'Done',
+  followUp: 'Create a Follow-Up Ticket', create: 'Create the Ticket', subject: 'Subject', question: 'Question', locked: 'Locked', answer: 'Log an Answer', firstSolved: 'First Solved At', count: 'Opened Again', edit: 'Edit', duplicates: /^Duplicates/, followUps: /^Follow-Up Tickets/, open: 'Open', none: 'No related records found', add: /^(New|Add)\b(?! (a Note|calculation))/, browse: 'Browse all records', columns: ['Ticket', 'Contact', 'Created At', 'Status'], next: 'Next', run: 'Run', done: 'Done',
 };
 const CHINESE = {
   locale: 'zh-CN', more: /^更多/, close: '关闭', reason: '关闭原因', send: '关闭工单', solved: '已解决', duplicate: '重复', invalid: '无效',
   duplicateOf: '重复于', onlyLead: '只有组长能以“已解决”关闭工单。', needsTicket: /^原因为“重复”时，请选择/, openAgain: '重新打开',
-  followUp: '新建后续工单', create: '新建工单', subject: '标题', question: '问题', locked: '已锁定', answer: '登记答复', firstSolved: '首次解决时间', count: '重新打开次数', edit: '编辑', next: '下一步', run: '执行', done: '完成',
+  followUp: '新建后续工单', create: '新建工单', subject: '标题', question: '问题', locked: '已锁定', answer: '登记答复', firstSolved: '首次解决时间', count: '重新打开次数', edit: '编辑', duplicates: /^重复工单/, followUps: /^后续工单/, open: '待处理', none: '暂无相关记录', add: /^(新建|添加)(?!备注|统计)/, browse: '浏览全部记录', columns: ['工单', '联系人', '创建时间', '状态'], next: '下一步', run: '执行', done: '完成',
 };
 const WALKS = [
   { ...ENGLISH, screen: 'a computer', use: {} },
@@ -32,7 +34,7 @@ const WALKS = [
   { ...ENGLISH, screen: 'a phone', use: iPhone },
   { ...CHINESE, screen: 'a phone', use: iPhone },
 ];
-const logged = async (subject: string) => (await agent.create('svc_ticket', { subject, description: 'There is no sound.', contact })).id;
+const logged = async (subject: string, of = contact) => (await agent.create('svc_ticket', { subject, description: 'There is no sound.', contact: of })).id;
 const ticket = async (id: string) => (await agent.call('GET', `/data/svc_ticket/${id}`)).data.record;
 
 for (const { screen, use, locale, ...words } of WALKS) {
@@ -84,6 +86,62 @@ for (const { screen, use, locale, ...words } of WALKS) {
       const [made] = (await agent.call('GET', `/data/svc_ticket?previous_ticket=${id}`)).data.records;
       expect(page.url()).toContain(made.id);
       expect(made).toMatchObject({ contact, status: 'open', owner_id: (await ticket(id)).owner_id });
+    });
+
+    test('an agent finds on a closed ticket whom to call back, and the tickets that followed it', async ({ page }) => {
+      const [first, same, other] = [await logged(`Cause ${locale} ${screen}`), await logged(`Same ${locale} ${screen}`), await logged(`Other ${locale} ${screen}`, another)];
+      for (const id of [same, other]) expect(await agent.action('svc_ticket', 'svc_close', { close_reason: 'duplicate', duplicate_of: first }, id)).toMatchObject({ ok: true });
+      expect(await agent.action('svc_ticket', 'svc_close', { close_reason: 'invalid' }, first)).toMatchObject({ ok: true });
+      expect(await agent.action('svc_ticket', 'svc_create_follow_up', { subject: `After ${locale} ${screen}`, description: 'Again.' }, first)).toMatchObject({ ok: true });
+      const tabs = page.locator('[data-record-tab-row]');
+      /** A tab that does not fit stands under *More* at the end of the others. */
+      const openTab = async (name: RegExp) => {
+        const tab = tabs.getByRole('tab', { name });
+        const more = tabs.getByRole('button', { name: /\d/ }); // "4 more tabs"
+        await expect(tab.or(more).first()).toBeVisible();
+        if (await tab.isVisible()) return tab.click();
+        await more.click();
+        await page.getByRole('menuitem', { name }).click();
+      };
+      const panel = page.getByRole('tabpanel').filter({ visible: true }).last();
+
+      await openAs(page, app, agent, `svc_ticket/record/${first}`);
+      await expect(page.getByText(words.locked).first()).toBeVisible();
+      await openTab(words.duplicates);
+      await expect(tabs.getByRole('tab', { name: words.duplicates })).toContainText('2');
+      for (const text of ['Clara Whitmore', '+12025550112', 'Omar Reyes', '+12025550199']) await expect(panel.getByText(text).first()).toBeVisible();
+      await expect(panel.getByRole('button', { name: words.add })).toHaveCount(0); // only the buttons of a ticket bring one in here
+      await openTab(words.followUps);
+      await expect(tabs.getByRole('tab', { name: words.followUps })).toContainText('1');
+      for (const text of [`After ${locale} ${screen}`, words.open]) await expect(panel.getByText(text).first()).toBeVisible();
+      await expect(panel.getByRole('button', { name: words.add })).toHaveCount(0);
+
+      await page.goto(`${app.origin}/_console/apps/app.objectstack.hotservice/svc_ticket/record/${same}`);
+      for (const name of [words.duplicates, words.followUps]) {
+        await openTab(name);
+        await expect(panel.getByText(words.none)).toBeVisible();
+      }
+    });
+
+    test('an agent tells by contact and time which ticket is repeated', async ({ page }) => {
+      const subject = `Twice ${locale} ${screen}`;
+      const [id] = [await logged(subject), await logged(subject), await logged(subject, another)];
+      await openAs(page, app, agent, `svc_ticket/record/${id}`);
+      await openMenu(page);
+      await item(page, words.close).click();
+      await page.getByRole('dialog', { name: words.close }).getByRole('button', { name: words.duplicateOf, exact: true }).click();
+      await page.getByRole('button', { name: words.browse }).click();
+      const table = page.getByRole('dialog', { name: words.duplicateOf });
+      await expect(table.getByRole('columnheader')).toHaveText(words.columns);
+      await table.getByPlaceholder(/^(Search|搜索)/).fill(subject);
+      const rows = table.getByRole('row').filter({ hasText: subject });
+      await expect(rows).toHaveCount(2);
+      const row = rows.filter({ hasText: 'Omar Reyes' });
+      await expect(row).toContainText(String(new Date().getFullYear()));
+      expect((await row.innerText()).match(/\d{6}/g)).toHaveLength(1); // the number stands there once
+      await row.click();
+      await expect(table).toBeHidden();
+      await expect(page.getByRole('dialog', { name: words.close }).getByRole('button', { name: new RegExp(subject) })).toBeVisible();
     });
 
     test('a lead closes a ticket as solved and opens it again, and its page counts that', async ({ page }) => {

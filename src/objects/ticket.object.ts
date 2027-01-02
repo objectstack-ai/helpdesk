@@ -31,6 +31,9 @@ export const Ticket = ObjectSchema.create({
   relatedLists: [
     { list: 'svc_reply', columns: ['body', 'direction', 'happened_at', 'channel', 'created_by'] },
     { list: 'svc_note', columns: ['body', 'created_by', 'created_at'] },
+    // Who else asked the same, with the number to call each of them back.
+    { list: 'svc_ticket.duplicate_of', label: 'Duplicates', columns: ['ticket_number', 'contact', 'contact_phone', 'subject', 'created_at'] },
+    { list: 'svc_ticket.previous_ticket', label: 'Follow-Up Tickets', columns: ['ticket_number', 'subject', 'status', 'created_at'] },
     'sys_attachment',
     'sys_activity',
   ],
@@ -115,10 +118,14 @@ export const Ticket = ObjectSchema.create({
       ],
     },
     duplicate_of: {
-      type: 'lookup', label: 'Duplicate Of', reference: 'svc_ticket', deleteBehavior: 'restrict', readonly: true, relatedList: false,
+      type: 'lookup', label: 'Duplicate Of', reference: 'svc_ticket', deleteBehavior: 'restrict', readonly: true,
+      // What tells two tickets about the same thing apart when one is chosen. The title holds the number already.
+      // PLATFORM-GAP objectstack-ai/objectstack#48411: behind a long subject the dropdown shows neither. The table under *Browse all records* does.
+      // PLATFORM-GAP objectstack-ai/objectstack#48412: the tickets of the same contact cannot come first.
+      lookupColumns: ['display_title', 'contact', 'created_at', 'status'],
       requiredWhen: P`record.close_reason == 'duplicate'`,
     },
-    previous_ticket: { type: 'lookup', label: 'Previous Ticket', reference: 'svc_ticket', readonly: true, relatedList: false },
+    previous_ticket: { type: 'lookup', label: 'Previous Ticket', reference: 'svc_ticket', readonly: true },
     // What the sender of the public form typed about themselves. Nobody verified it, and nothing is matched by it.
     submitted_name: { type: 'text', label: 'Name Entered', maxLength: 200, showOnCreate: false },
     submitted_company: { type: 'text', label: 'Company Entered', maxLength: 200, showOnCreate: false },

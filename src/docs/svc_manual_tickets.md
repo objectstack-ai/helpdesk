@@ -81,15 +81,22 @@ Close a ticket when nobody has to do anything about it any more. Nothing closes 
 - You can close any ticket that is not closed yet, also one of a colleague or one that nobody has.
 - Leave **Duplicate Of** empty for the other two reasons. A ticket that is itself closed as a duplicate cannot be chosen there: choose the one that it
   repeats. While a closed duplicate names a ticket, that ticket cannot be deleted.
+<!-- PLATFORM-GAP objectstack-ai/objectstack#48411: behind a long subject the dropdown shows neither contact nor time. -->
+- Not sure which ticket is repeated? Press **Browse all records** in **Duplicate Of**: the table shows the contact and the time of each ticket.
 - To close several at once, tick two or more in a list and press **Close** in the bar below it. Choose the reason, then press **Next** and **Run**. The app
   says for each ticket whether it was closed. Duplicates are closed one by one. On a phone a list has no boxes to tick: close one ticket at a time there.
 
 **A closed ticket is locked.** Nobody changes or deletes it, its replies or its notes, and nobody adds any. **Attachments** are
 not locked: you can still add files, and remove the ones you added.
 
+**Who else asked the same?** A ticket lists under **Duplicates** the tickets that were closed because they repeat it, with the contact and the telephone number of
+each. So you can call everybody back when the question is solved.
+
 **The customer asks again?** Open the closed ticket, choose **Create a Follow-Up Ticket** under the three dots, and enter the subject and the question. The
 new ticket is yours. It has the contact of the closed one, with the company that the contact belongs to now, and names the closed one as its previous
-ticket. When the closed ticket has no contact, log a new ticket instead.
+ticket. The closed ticket lists it under **Follow-Up Tickets**. When the closed ticket has no contact, log a new ticket instead.
+
+A list whose name does not fit beside the others is under **More**, at the end of their row.
 
 **Closed by mistake?** A team lead chooses **Open Again** under the three dots. The ticket is open then, and its solved time, its closing time, the reason
 and **Duplicate Of** are cleared. **Activity** still shows them for 14 days.
@@ -115,7 +122,10 @@ Press the name of the list above the table to choose another one.
 | Solved, Closed | What is done, the latest first. |
 
 The first four lists show the most urgent first, and then the oldest. **Created At** says since when a ticket waits. To find one ticket, press the
-magnifying glass and type its number, or a word of the subject or the question. All tickets of a company or a contact are on its page.
+magnifying glass and type its number, or a word of the subject or the question.
+
+<!-- PLATFORM-GAP objectstack-ai/objectstack#48409: search does not reach the name of a related record. -->
+**You only know who asked?** This search does not find the name of a contact or a company. Open the contact or the company and look under **Tickets** there.
 
 ## What You Cannot Change
 
