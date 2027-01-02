@@ -3,7 +3,8 @@ import { defineView } from '@objectstack/spec';
 const data = { provider: 'object' as const, object: 'svc_ticket' };
 // The columns fit a screen of 1280 beside the menu, without scrolling sideways. In English the line of calculations below the list makes none narrower than
 // 127, so a list that shows the owner or the status hides the company: the contact stands for it. Status, owner and a time leave no room for the contact either.
-// A card on a phone shows the first three columns after the subject. Since when a ticket waits has to be one of them.
+// A card on a phone shows the first three columns after the subject. Since when a ticket waits has to be one of them,
+// and in *Mine* its status too. The priority gives way there: the list is sorted by it.
 // A field that a list leaves out is not declared at all: one declared as hidden cannot be shown under *View settings*.
 // On a screen 1280 wide the number takes more than its 110 and grows with the count of tickets below it:
 // the subject leaves it about 30, enough for a count of five digits.
@@ -25,7 +26,7 @@ export const TicketViews = defineView({
     label: 'Mine',
     type: 'grid',
     data,
-    columns: columns(172, 'contact', 'priority', time('created_at'), status),
+    columns: columns(172, 'contact', time('created_at'), status, 'priority'),
     filter: [{ field: 'owner_id', operator: 'equals', value: '{current_user_id}' }, inWork],
     sort: byUrgency,
   },

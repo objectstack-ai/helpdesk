@@ -15,7 +15,7 @@ export const en = {
   run: 'Try it on your computer',
   manual: 'Read the manual',
   hero: 'The ticket 000012, Photos of products turn sideways, of Slate & Pine Furniture: it waits for the customer, and its three replies stand beside it with their time.',
-  phoneHero: 'The list Mine on a phone: five tickets, each with its number, subject, contact, priority and the time it was logged.',
+  phoneHero: 'The list Mine on a phone: five tickets, each with its number, subject, contact, status and the time it was logged.',
 
   // The tickets 000002 and 000024 of the sample data, src/data/demo-tickets.ts and demo-replies.ts.
   story: {
@@ -31,7 +31,7 @@ export const en = {
     ],
     call: 'A new ticket. The last four digits 0135 are typed into the field Contact, and Priya Raman of Farhill Logistics is found.',
     callCaption: 'Four digits, and you know who is calling.',
-    followUp: 'The course of ticket 000024: logged on Dec 31, 2026. Previous ticket: 000002 Labels print on half the page.',
+    followUp: 'The timeline of ticket 000024: logged on Dec 31, 2026. Previous ticket: 000002 Labels print on half the page.',
     followUpCaption: 'The second call leads back to the first.',
     all: 'How a ticket is worked on, step by step',
   },
@@ -89,9 +89,9 @@ export const en = {
     text: 'Look here before you install it, and please do not install this version for something under “Not yet”.',
     today: 'Today',
     todayList: [
-      'Log tickets from telephone, chat, mail or a visit',
+      'Log tickets that come by telephone, chat or mail, or in person',
       'Claim, put back and hand over',
-      'Answers, messages of the customer and internal notes',
+      'Answers, customer messages and internal notes',
       'Solve, close and open again, follow-up tickets',
       'Companies and contacts, each with their tickets',
       'English and Simplified Chinese, on a computer and a phone',

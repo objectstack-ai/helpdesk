@@ -77,7 +77,7 @@ describe('the Chinese demo company is loaded', () => {
       expect(!!first, ticket.subject).toBe(!!ticket.first_replied_at);
       // Each kind of record is loaded at a moment of its own.
       if (first) expect(Math.abs(Date.parse(first.happened_at) - Date.parse(ticket.first_replied_at)), ticket.subject).toBeLessThan(60_000);
-      // One that was opened again was solved before a message of the customer and again after it. The others were solved once, or never.
+      // One that was opened again was solved before a customer message and again after it. The others were solved once, or never.
       const between = (row: Record<string, any>) => Date.parse(row.happened_at) > Date.parse(ticket.first_solved_at) && Date.parse(row.happened_at) < Date.parse(ticket.solved_at);
       const cameBack = replies.some((reply) => reply.direction === 'customer' && between(reply));
       expect(ticket.reopened_count, ticket.subject).toBe(cameBack ? 1 : 0);

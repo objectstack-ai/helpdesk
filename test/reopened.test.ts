@@ -65,7 +65,7 @@ beforeAll(async () => {
 });
 afterAll(() => stack?.stop());
 
-it('solved, a message of the customer, solved, closed and opened again: the count is 2, and the first time of solving stays', async () => {
+it('solved, a customer message, solved, closed and opened again: the count is 2, and the first time of solving stays', async () => {
   const id = await log();
   expect(await read(id)).toMatchObject({ reopened_count: 0, first_solved_at: null });
   await walk(id, ['solve']);

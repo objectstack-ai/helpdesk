@@ -28,6 +28,9 @@ Nobody can work on tickets without a position, and neither can you.
 
 The line goes away when each position has somebody. How to give a position after that, and what each may do, is on the page *Who May Do What*.
 
+**Setup suggests granting “Everybody” to all users?** It does so in two places: under **Installed Apps**, in the **Details** of this app, and under
+**Positions**. That permission set gives no right at all, so nobody misses anything without it. Press **Dismiss** in the first place, **Decline** in the second.
+
 ## 3. Add Ticket Types
 
 Back in the app, open **Settings** → **Ticket Types**. Three or four types are enough to begin with, such as *Delivery*, *Invoice* and *Repair*.

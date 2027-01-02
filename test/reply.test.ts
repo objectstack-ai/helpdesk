@@ -134,7 +134,7 @@ it('no button works for an account without a position, nor for the administrator
 });
 
 describe('an answer', () => {
-  it('carries who logged it, the moment and the way, and is the first answer', async () => {
+  it('carries who logged it, the moment and the channel, and is the first answer', async () => {
     const id = await log();
     const from = Date.now();
     for (const more of [{ happened_at: '2020-01-01T00:00:00.000Z' }, { direction: 'customer' }, { ticket: await log() }]) {
@@ -157,7 +157,7 @@ describe('an answer', () => {
     }
   });
 
-  it('needs a text, and one of the four ways', async () => {
+  it('needs a text, and one of the four channels', async () => {
     const id = await log();
     for (const params of [{ ...ANSWER, body: '' }, { channel: 'mail' }, { body: 'Hello' }, { ...ANSWER, channel: 'letter' }]) {
       expect((await press(agent, 'svc_log_answer', id, params)).status, JSON.stringify(params)).toBe(400);
@@ -168,7 +168,7 @@ describe('an answer', () => {
   });
 });
 
-it('the first answer is the earliest one left, no message of the customer, and deleting or editing moves no status', async () => {
+it('the first answer is the earliest one left, no customer message, and deleting or editing moves no status', async () => {
   const id = await log();
   await press(agent, 'svc_log_message', id, BUTTONS.svc_log_message);
   expect((await read(id)).first_replied_at).toBeNull();
@@ -286,7 +286,7 @@ describe('a reply and a note, once logged', () => {
     });
   });
 
-  it('keep everything but the text and the way', async () => {
+  it('keep everything but the text and the channel', async () => {
     const made = await both(agent);
     const other = await log();
     const values = { ticket: other, direction: 'customer', happened_at: '2020-01-01T00:00:00.000Z', still_ours: true, created_by: colleague.id, created_at: '2020-01-01T00:00:00.000Z' };

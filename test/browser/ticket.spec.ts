@@ -19,17 +19,17 @@ test.afterAll(() => app?.stop());
 
 const { defaultBrowserType: _, ...iPhone } = devices['iPhone 13'];
 const ENGLISH = {
-  locale: 'en-US', add: 'New Ticket', title: 'Create Ticket', contact: 'Contact', subject: 'Subject', question: 'Question', createNew: /^Create new/, newContact: 'Create Contact', name: 'Name',
+  locale: 'en-US', open: 'Open', urgent: 'Urgent', add: 'New Ticket', title: 'Create Ticket', contact: 'Contact', subject: 'Subject', question: 'Question', createNew: /^Create new/, newContact: 'Create Contact', name: 'Name',
   create: /^Create(?! more)/, toClaim: 'To Claim', claim: 'Claim', more: /^More/, putBack: 'Put Back into the Queue', waits: 'Nobody has the ticket now. It waits to be claimed.',
-  logAnswer: 'Log an Answer', logMessage: 'Log a Message of the Customer', addNote: 'Add a Note', solve: 'Mark as Solved', edit: 'Edit',
-  text: 'Text', way: 'Way', chat: 'Chat', replies: /^Replies/, notes: /^Internal Notes/, columns: ['Text', 'From', 'Time', 'Way', 'Created By'],
+  logAnswer: 'Log an Answer', logMessage: 'Log a Customer Message', addNote: 'Add a Note', solve: 'Mark as Solved', edit: 'Edit',
+  text: 'Text', way: 'Channel', chat: 'Chat', replies: /^Replies/, notes: /^Internal Notes/, columns: ['Text', 'From', 'Time', 'Channel', 'Created By'],
   changeOwner: 'Change Owner', queue: 'A queue', support: /Support Team/, sender: /Name Entered|Company Entered|Telephone or Chat Entered/,
-  source: 'Source', sources: ['Telephone', 'Chat', 'Mail', 'Visit'], date: 'Dec 20, 2026', time: '10:48 pm', created: 'Created At',
+  source: 'Source', sources: ['Telephone', 'Chat', 'Mail', 'In Person'], date: 'Dec 20, 2026', time: '10:48 pm', created: 'Created At',
   settings: 'View settings', addColumn: 'Add column', addCompany: 'Add Company',
   addContact: 'New Contact', company: 'Company', newCompany: 'Create Company', phone: 'Telephone',
 };
 const CHINESE = {
-  locale: 'zh-CN', add: '新建工单', title: '新建工单', contact: '联系人', subject: '标题', question: '问题', createNew: /^新建/, newContact: '新建联系人', name: '姓名',
+  locale: 'zh-CN', open: '待处理', urgent: '紧急', add: '新建工单', title: '新建工单', contact: '联系人', subject: '标题', question: '问题', createNew: /^新建/, newContact: '新建联系人', name: '姓名',
   create: /^创建/, toClaim: '待认领', claim: '认领', more: /^更多/, putBack: '放回队列', waits: '这张工单现在没有负责人，等待认领。',
   logAnswer: '登记答复', logMessage: '登记客户消息', addNote: '添加备注', solve: '标记为已解决', edit: '编辑',
   text: '内容', way: '方式', chat: '聊天', replies: /^回复/, notes: /^内部备注/, columns: ['内容', '来自', '时间', '方式', '创建人'],
@@ -157,7 +157,14 @@ for (const { screen, use, locale, person, ...words } of WALKS) {
           return { right, edge };
         });
         expect(end.right, list).toBeLessThanOrEqual(end.edge);
-        if (onPhone) continue;
+        if (onPhone) {
+          // A card shows three values. In *Mine* the status is one of them, and the priority is not: both tickets here are urgent.
+          if (list === 'default') {
+            await expect(page.getByText(words.open, { exact: true }).first()).toBeVisible();
+            await expect(page.getByText(words.urgent, { exact: true })).toHaveCount(0);
+          }
+          continue;
+        }
         const last = (await page.getByRole('columnheader').last().boundingBox())!;
         expect(Math.floor(last.x + last.width), `${list} fits the screen`).toBeLessThanOrEqual(1280);
       }
@@ -232,7 +239,7 @@ for (const { screen, use, locale, person, ...words } of WALKS) {
       const pages = page.context().pages().length;
       const address = page.url();
       // *Claim* is the first button. Its place is not in the documentation of the platform.
-      const ours = await page.getByRole('button').filter({ hasText: new RegExp(`^(${[words.claim, words.addNote, words.edit].join('|')})$`) }).allInnerTexts();
+      const ours = await page.getByRole('button').filter({ hasText: new RegExp(`^(${[words.claim, words.logMessage, words.edit].join('|')})$`) }).allInnerTexts();
       expect(ours[0]).toBe(words.claim);
       await expect(button(words.logAnswer)).toBeHidden(); // nobody has it
       await button(words.claim).click();
@@ -241,12 +248,12 @@ for (const { screen, use, locale, person, ...words } of WALKS) {
       await button(words.logAnswer).click();
       await fill(words.logAnswer, 'Please try another socket.');
       await expect.poll(status).toBe('waiting');
-      await moreOf(page, words.more).click();
-      expect((await page.getByRole('menuitem').allInnerTexts()).filter((name) => [words.logMessage, words.putBack].includes(name))).toEqual([words.logMessage, words.putBack]);
-      await page.getByRole('menuitem', { name: words.logMessage }).click();
+      await button(words.logMessage).click(); // beside *Log an Answer*, on a phone too
       await fill(words.logMessage, 'It is still silent.', words.chat);
       await expect.poll(status).toBe('open');
-      await button(words.addNote).click();
+      await moreOf(page, words.more).click();
+      expect((await page.getByRole('menuitem').allInnerTexts()).filter((name) => [words.addNote, words.putBack].includes(name))).toEqual([words.addNote, words.putBack]);
+      await page.getByRole('menuitem', { name: words.addNote }).click();
       await fill(words.addNote, 'Her headset is four years old.');
       await button(words.logAnswer).click();
       await fill(words.logAnswer, 'A new headset is on its way.');
@@ -351,7 +358,42 @@ test('a form that changes the contact sends the contact alone, and the company f
   expect(await ticketAbout('Asks for a colleague')).toMatchObject({ contact: { name: 'Priya Raman' }, customer: { name: 'Farhill Logistics' } });
 });
 
-const OURS = ['Log an Answer', 'Add a Note', 'Mark as Solved', 'Log a Message of the Customer', 'Open Again', 'Put Back into the Queue', 'Close', 'Create a Follow-Up Ticket'];
+test('the page shows how to reach the contact, and a line less where the contact has no chat account', async ({ page }) => {
+  await openAs(page, app, agent);
+  for (const [subject, numbers] of [['Asks with both', { phone: '+12025550181', chat_account: 'sam.ortega' }], ['Asks with a number', { phone: '+12025550182' }]] as const) {
+    const contact = (await agent.create('svc_contact', { name: `Contact who ${subject.toLowerCase()}`, ...numbers })).id;
+    const { id } = await agent.create('svc_ticket', { subject, description: 'The headset has no sound.', contact });
+    await page.goto(`${app.origin}/${PAGE}/record/${id}`);
+    const shown = page.getByRole('main');
+    await expect(shown.getByText(numbers.phone, { exact: true })).toBeVisible();
+    await expect(shown.getByText('Chat Account', { exact: true })).toHaveCount('chat_account' in numbers ? 1 : 0);
+    if ('chat_account' in numbers) await expect(shown.getByText(numbers.chat_account, { exact: true })).toBeVisible();
+  }
+});
+
+test('tickets are imported, and replies and notes are not, while an administrator still exports them', async ({ browser }) => {
+  const id = await logged(agent, 'Has a reply and a note');
+  await agent.action('svc_ticket', 'svc_log_answer', { body: 'Please try another socket.', channel: 'telephone' }, id);
+  await agent.action('svc_ticket', 'svc_add_note', { body: 'Her headset is four years old.' }, id);
+  for (const [person, mayExport] of [[agent, false], [lead, false], [app.owner, true]] as const) {
+    const page = await (await browser.newContext({ viewport: { width: 1280, height: 800 }, locale: 'en-US' })).newPage();
+    await openAs(page, app, person);
+    const offers = page.getByRole('main').getByRole('button', { name: /^(Import|Import \/ Export|Export)$/ });
+    await expect(offers).toHaveText(mayExport ? 'Import / Export' : 'Import');
+    for (const object of ['svc_reply', 'svc_note']) {
+      await page.goto(`${app.origin}/${PAGE.replace('svc_ticket', object)}`);
+      await expect(page.getByRole('button', { name: 'View settings' })).toBeVisible();
+      if (mayExport) await expect(offers).toHaveText('Export');
+      else await expect(offers).toHaveCount(0);
+    }
+    await page.goto(`${app.origin}/${PAGE}/record/${id}`);
+    await expect(page.getByRole('main').getByText('Please try another socket.')).toBeVisible();
+    await expect(offers).toHaveCount(0);
+    await page.context().close();
+  }
+});
+
+const OURS = ['Log an Answer', 'Add a Note', 'Mark as Solved', 'Log a Customer Message', 'Open Again', 'Put Back into the Queue', 'Close', 'Create a Follow-Up Ticket'];
 /** What the page of a ticket offers of our buttons: in view, then under the three dots. */
 const offered = async (page: Page, id: string) => {
   await page.goto(`${app.origin}/${PAGE}/record/${id}`);
@@ -373,11 +415,11 @@ test('the page of a ticket offers the buttons that work on it, and none to an ad
   await agent.action('svc_ticket', 'svc_close', { close_reason: 'invalid' }, ids.closed);
 
   await openAs(page, app, agent);
-  const inWork = ['Log an Answer', 'Add a Note', 'Mark as Solved', 'Log a Message of the Customer', 'Put Back into the Queue', 'Close'];
-  expect(await offered(page, ids.nobody)).toEqual(['Add a Note', 'Log a Message of the Customer', 'Close']);
+  const inWork = ['Log an Answer', 'Log a Customer Message', 'Mark as Solved', 'Add a Note', 'Put Back into the Queue', 'Close'];
+  expect(await offered(page, ids.nobody)).toEqual(['Log a Customer Message', 'Add a Note', 'Close']);
   expect(await offered(page, ids.open)).toEqual(inWork);
   expect(await offered(page, ids.waiting)).toEqual(inWork);
-  expect(await offered(page, ids.solved)).toEqual(['Log an Answer', 'Add a Note', 'Log a Message of the Customer', 'Open Again', 'Close']);
+  expect(await offered(page, ids.solved)).toEqual(['Log an Answer', 'Log a Customer Message', 'Add a Note', 'Open Again', 'Close']);
   expect(await offered(page, ids.closed)).toEqual(['Create a Follow-Up Ticket']);
 
   const ofLead = await (await browser.newContext()).newPage();

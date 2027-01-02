@@ -5,7 +5,7 @@ import { defineCapability } from '@objectstack/spec';
 export const WorkOnTickets = defineCapability({
   name: 'svc_work_on_tickets',
   label: 'Work on Tickets',
-  description: 'Press the buttons of a ticket: log an answer or a message of the customer, add a note, mark it as solved, open it again, close it, and create a follow-up ticket.',
+  description: 'Press the buttons of a ticket: log an answer or a customer message, add a note, mark it as solved, open it again, close it, and create a follow-up ticket.',
   scope: 'org',
 });
 

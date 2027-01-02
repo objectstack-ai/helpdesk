@@ -26,7 +26,8 @@ tickets 000002 and 000024 of the sample data, and what it says about ten agents 
 
 **The pictures** in `public/images/` are screens of the running app, never drawn. They show the sample data of `pnpm dev`, signed in as the demo staff. For the Chinese ones
 the data was loaded with `OS_SEED_LOCALE=zh-Hans` and the three demo people were given Chinese names. The tickets that nobody has were put back into the queue first,
-because of objectstack-ai/objectstack#47605. Take them again when a screen they show has changed.
+because of objectstack-ai/objectstack#47605. Take them again when a screen they show has changed. The sample data counts its days back from the moment it is
+loaded: load it at a moment that gives ticket 000024 the day the home page names, 31 December 2026 (the server's clock set to 1 January 2027, in the afternoon).
 
 **The banner** on every page stays until version 1.0.
 

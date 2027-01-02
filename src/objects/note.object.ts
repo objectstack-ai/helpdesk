@@ -16,6 +16,8 @@ export const Note = ObjectSchema.create({
   nameField: 'body',
   // ⛔ No comments, as on the ticket. No `create`: a note comes from a button, also for the administrator.
   enable: { feeds: false, apiMethods: ['get', 'list', 'update', 'delete'] },
+  // Nor by an import, which the page offers to an administrator otherwise and the server refuses.
+  userActions: { import: false },
   highlightFields: ['body', 'created_by', 'created_at'],
   searchableFields: ['body'],
   fields: {
