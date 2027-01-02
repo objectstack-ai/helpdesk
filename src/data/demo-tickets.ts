@@ -10,6 +10,8 @@ import { chinese, english, withoutStaff, withStaff } from './languages.js';
 type Course = {
   /** The hours since it was logged, then until the first answer, the solution and the closing, as far as they came. */
   hours: [since: number, answered?: number, solved?: number, closed?: number];
+  /** Solved once before, this many hours after it was logged. Then the customer wrote again, which opened it again. */
+  first_solved?: number;
   owner?: 'Maya Collins' | 'Ben Archer' | 'Ruth Delaney';
   /** The place of the contact and of the type in the lists of the language. */
   contact: 0 | 1 | 2 | 3 | 4;
@@ -29,7 +31,7 @@ const REFUND = 2;
 export const COURSE: Course[] = [
   { hours: [912, 1, 3, 72], owner: 'Maya Collins', contact: 0, type: QUESTION, status: 'closed', close_reason: 'solved' },
   { hours: [870, 2, 26, 98], owner: 'Ben Archer', contact: 2, type: FAULT, status: 'closed', close_reason: 'solved', priority: 'high' },
-  { hours: [820, 4, 30, 101], owner: 'Maya Collins', contact: 3, type: REFUND, status: 'closed', close_reason: 'solved', source: 'chat' },
+  { hours: [820, 4, 30, 101], first_solved: 5, owner: 'Maya Collins', contact: 3, type: REFUND, status: 'closed', close_reason: 'solved', source: 'chat' },
   { hours: [745, undefined, undefined, 1], owner: 'Ruth Delaney', contact: 4, status: 'closed', close_reason: 'invalid' },
   { hours: [640, 1, 5], owner: 'Ben Archer', contact: 1, type: QUESTION, status: 'solved' },
   { hours: [590, 3, 50], owner: 'Maya Collins', contact: 4, type: REFUND, status: 'solved', source: 'mail' },
@@ -63,9 +65,9 @@ export const COURSE: Course[] = [
 type Words = [subject: string, question: string];
 
 const inWords = (words: Words[], contacts: string[], types: string[]) =>
-  COURSE.map(({ hours: [since, ...later], owner, contact, type, duplicate_of, previous_ticket, ...course }, place) => {
+  COURSE.map(({ hours: [since, answered, solved, closed], first_solved, owner, contact, type, duplicate_of, previous_ticket, ...course }, place) => {
     const [subject, description] = words[place];
-    const [answered, solved, closed] = later.map((hours) => hours && cel`now() - duration("${since - hours}h")`);
+    const after = (hours?: number) => hours && cel`now() - duration("${since - hours}h")`;
     return {
       subject,
       description,
@@ -75,9 +77,11 @@ const inWords = (words: Words[], contacts: string[], types: string[]) =>
       previous_ticket: previous_ticket !== undefined ? words[previous_ticket][0] : undefined,
       owner_id: owner,
       created_at: cel`now() - duration("${since}h")`,
-      first_replied_at: answered,
-      solved_at: solved,
-      closed_at: closed,
+      first_replied_at: after(answered),
+      first_solved_at: after(first_solved ?? solved),
+      solved_at: after(solved),
+      reopened_count: first_solved ? 1 : 0,
+      closed_at: after(closed),
       ...course,
     };
   });

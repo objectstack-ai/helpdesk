@@ -69,12 +69,19 @@ describe('the Chinese demo company is loaded', () => {
     const written = [...seeded('svc_reply', 'zh-Hans'), ...seeded('svc_note', 'zh-Hans')];
     expect(inOrder(said.map(({ body, ticket, created_by }) => [body, ticket.subject, created_by.name]))).toEqual(inOrder(written.map(({ body, ticket, created_by }) => [body, ticket, created_by])));
 
-    for (const ticket of await loaded('svc_ticket?limit=100')) {
+    const tickets = await loaded('svc_ticket?limit=100');
+    expect(tickets.filter(({ reopened_count }) => reopened_count)).toHaveLength(1);
+    for (const ticket of tickets) {
       const replies = said.filter((reply) => reply.direction && reply.ticket.id === ticket.id);
       const first = replies.find(({ direction }) => direction === 'team');
       expect(!!first, ticket.subject).toBe(!!ticket.first_replied_at);
       // Each kind of record is loaded at a moment of its own.
       if (first) expect(Math.abs(Date.parse(first.happened_at) - Date.parse(ticket.first_replied_at)), ticket.subject).toBeLessThan(60_000);
+      // One that was opened again was solved before a message of the customer and again after it. The others were solved once, or never.
+      const between = (row: Record<string, any>) => Date.parse(row.happened_at) > Date.parse(ticket.first_solved_at) && Date.parse(row.happened_at) < Date.parse(ticket.solved_at);
+      const cameBack = replies.some((reply) => reply.direction === 'customer' && between(reply));
+      expect(ticket.reopened_count, ticket.subject).toBe(cameBack ? 1 : 0);
+      if (!cameBack) expect(ticket.first_solved_at, ticket.subject).toBe(ticket.solved_at);
       const last = replies.at(-1);
       if (['open', 'waiting'].includes(ticket.status)) expect(ticket.status, ticket.subject).toBe(last?.direction === 'team' && !last.still_ours ? 'waiting' : 'open');
       else expect(!!last?.still_ours, ticket.subject).toBe(false);

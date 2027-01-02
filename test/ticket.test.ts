@@ -21,7 +21,7 @@ const ask = async ({ token }: Person, method: string, path: string, body?: unkno
   const response = await stack.apiAs(token, method, path, body);
   const json: any = await response.json();
   const error = typeof json.error === 'object' ? json.error : json;
-  const dropped = (response.headers.get('x-objectstack-dropped-fields') ?? '').split(',').map((field) => field.trim().split('=')[0]);
+  const dropped = (response.headers.get('x-objectstack-dropped-fields') ?? '').split(',').map((field) => field.trim().split(/[=;]/)[0]);
   return { status: response.status, code: error.declaredCode ?? error.code, data: json.data ?? json, dropped };
 };
 const list = async (who: Person, object: string, query = '') => (await ask(who, 'GET', `/data/${object}${query}`)).data.records as Record<string, any>[];
@@ -91,7 +91,7 @@ describe('a new ticket', () => {
   it('is a fresh one when it is copied', async () => {
     const [solved] = await list(admin, 'svc_ticket', '?status=solved&limit=1');
     const copy = (await ask(agent, 'POST', `/data/svc_ticket/${solved.id}/clone`, {})).data;
-    expect(await read((copy.record ?? copy).id)).toMatchObject({ status: 'open', owner_id: agent.id, first_replied_at: null, solved_at: null });
+    expect(await read((copy.record ?? copy).id)).toMatchObject({ status: 'open', owner_id: agent.id, first_replied_at: null, first_solved_at: null, solved_at: null, reopened_count: 0 });
   });
 });
 
@@ -109,8 +109,10 @@ it('a ticket says by which way it came, and nobody can say that it came by a web
 });
 
 describe('what only a button or the app writes', () => {
-  const VALUES = { status: 'closed', first_replied_at: LONG_AGO, solved_at: LONG_AGO, closed_at: LONG_AGO, close_reason: 'invalid', ticket_number: '999999' };
-  const NEW = { status: 'open', first_replied_at: null, solved_at: null, closed_at: null, close_reason: null, duplicate_of: null, previous_ticket: null };
+  const VALUES = { status: 'closed', first_replied_at: LONG_AGO, first_solved_at: LONG_AGO, solved_at: LONG_AGO, reopened_count: 7, closed_at: LONG_AGO, close_reason: 'invalid', ticket_number: '999999' };
+  const NEW = { status: 'open', first_replied_at: null, first_solved_at: null, solved_at: null, reopened_count: 0, closed_at: null, close_reason: null, duplicate_of: null, previous_ticket: null };
+  /** The write goes through without these, and its answer names them. */
+  const LEFT_OUT = expect.arrayContaining(Object.keys(VALUES));
 
   it.each([['an agent', () => agent], ['a lead', () => lead], ['the administrator', () => admin]] as const)('stays as it is when %s creates, edits or changes in bulk', async (_, who) => {
     const other = await log(who());
@@ -121,12 +123,19 @@ describe('what only a button or the app writes', () => {
 
     const answer = await change(who(), made.id, { ...values, priority: 'high' });
     expect(answer.status).toBe(200);
+    expect(answer.dropped).toEqual(LEFT_OUT);
     const after = { ...NEW, priority: 'high', ticket_number: made.ticket_number };
     expect(await read(made.id)).toMatchObject(after);
 
     await ask(who(), 'POST', '/data/svc_ticket/updateMany', { records: [{ id: made.id, data: values }] });
     await ask(who(), 'POST', '/batch', { operations: [{ object: 'svc_ticket', action: 'update', id: made.id, data: values }] });
+    const imported = await ask(who(), 'POST', '/data/svc_ticket/import', { format: 'json', writeMode: 'upsert', matchFields: ['id'], rows: [{ id: made.id, ...values }] });
+    expect(imported).toMatchObject({ status: 200, data: { updated: 1 }, dropped: LEFT_OUT });
     expect(await read(made.id)).toMatchObject(after);
+
+    const subject = `Imported by ${who().id}`;
+    expect(await ask(who(), 'POST', '/data/svc_ticket/import', { format: 'json', rows: [{ ...question(), ...values, subject }] })).toMatchObject({ data: { created: 1 }, dropped: LEFT_OUT });
+    expect(await list(admin, 'svc_ticket', `?subject=${encodeURIComponent(subject)}`)).toMatchObject([NEW]);
   });
 
   it('is what the sender of the web form typed, too: no agent or lead gets around the contact with it', async () => {

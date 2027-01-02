@@ -1,6 +1,6 @@
 import type { HookContext } from '@objectstack/spec/data';
 import type { ActionContext } from '@objectstack/spec/ui';
-import { changeTicket, holdOpenTicket, holdTicket, refuse, whenOpen, type Api } from './ticket.js';
+import { changeTicket, holdOpenTicket, holdTicket, noLongerSolved, openedAgain, refuse, whenOpen, type Api } from './ticket.js';
 
 type Way = 'telephone' | 'chat' | 'mail' | 'visit';
 
@@ -16,10 +16,10 @@ export async function replyCreated(ctx: HookContext<'svc_reply', 'afterInsert'>)
   if (ctx.session?.isSystem && ctx.session.skipTriggers) return;
   const { ticket, direction, still_ours } = ctx.result;
   await changeTicket(ctx.api, ticket, async (held) => {
-    whenOpen(held);
-    return direction === 'team'
-      ? { solved_at: null, status: still_ours ? 'open' : 'waiting', first_replied_at: await firstAnswer(ctx.api, ticket) }
-      : { solved_at: null, status: 'open' };
+    const { status } = whenOpen(held);
+    if (direction === 'customer') return { ...(status === 'solved' ? openedAgain(held) : noLongerSolved(held)), status: 'open' };
+    // An answer after solving is no question that came back: it is not counted.
+    return { ...noLongerSolved(held), status: still_ours ? 'open' : 'waiting', first_replied_at: await firstAnswer(ctx.api, ticket) };
   });
 }
 
@@ -67,10 +67,11 @@ export async function addNote({ body }: { body: string }, ctx: ActionContext<'sv
 export async function markSolved(_: unknown, ctx: ActionContext<'svc_ticket'>) {
   await ctx.api.transaction(async () => {
     await changeTicket(ctx.api, ctx.recordId, (held) => {
-      const { status, owner_id } = whenOpen(held);
+      const { status, owner_id, first_solved_at } = whenOpen(held);
       if (status === 'solved') throw refuse('TICKET_SOLVED');
       if (!owner_id) throw refuse('NOBODY_HAS_TICKET');
-      return { status: 'solved', solved_at: new Date().toISOString() };
+      const solved_at = new Date().toISOString();
+      return { status: 'solved', solved_at, first_solved_at: first_solved_at ?? solved_at };
     });
   });
 }

@@ -43,7 +43,7 @@ export const Ticket = ObjectSchema.create({
     {
       key: 'course',
       label: 'Course',
-      fields: ['ticket_number', 'display_title', 'created_at', 'first_replied_at', 'solved_at', 'closed_at', 'close_reason', 'duplicate_of', 'previous_ticket'],
+      fields: ['ticket_number', 'display_title', 'created_at', 'first_replied_at', 'first_solved_at', 'solved_at', 'reopened_count', 'closed_at', 'close_reason', 'duplicate_of', 'previous_ticket'],
     },
   ],
   fields: {
@@ -91,7 +91,10 @@ export const Ticket = ObjectSchema.create({
       ],
     },
     first_replied_at: { type: 'datetime', label: 'First Answer', readonly: true },
+    // Never cleared, as `reopened_count` is not. `solved_at` goes when the ticket is in work again.
+    first_solved_at: { type: 'datetime', label: 'First Solved At', readonly: true },
     solved_at: { type: 'datetime', label: 'Solved At', readonly: true },
+    reopened_count: { type: 'number', label: 'Opened Again', scale: 0, min: 0, defaultValue: 0, readonly: true },
     closed_at: { type: 'datetime', label: 'Closed At', readonly: true },
     close_reason: {
       type: 'select', label: 'Reason for Closing', readonly: true,
