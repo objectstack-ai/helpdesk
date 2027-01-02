@@ -157,7 +157,7 @@ describe('an answer', () => {
     }
   });
 
-  it('needs a text, and one of the four ways', async () => {
+  it('needs a text, and one of the four channels', async () => {
     const id = await log();
     for (const params of [{ ...ANSWER, body: '' }, { channel: 'mail' }, { body: 'Hello' }, { ...ANSWER, channel: 'letter' }]) {
       expect((await press(agent, 'svc_log_answer', id, params)).status, JSON.stringify(params)).toBe(400);
@@ -168,7 +168,7 @@ describe('an answer', () => {
   });
 });
 
-it('the first answer is the earliest one left, no message of the customer, and deleting or editing moves no status', async () => {
+it('the first answer is the earliest one left, no customer message, and deleting or editing moves no status', async () => {
   const id = await log();
   await press(agent, 'svc_log_message', id, BUTTONS.svc_log_message);
   expect((await read(id)).first_replied_at).toBeNull();

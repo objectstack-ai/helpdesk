@@ -19,7 +19,7 @@ test.afterAll(() => app?.stop());
 
 const { defaultBrowserType: _, ...iPhone } = devices['iPhone 13'];
 const ENGLISH = {
-  locale: 'en-US', add: 'New Ticket', title: 'Create Ticket', contact: 'Contact', subject: 'Subject', question: 'Question', createNew: /^Create new/, newContact: 'Create Contact', name: 'Name',
+  locale: 'en-US', open: 'Open', urgent: 'Urgent', add: 'New Ticket', title: 'Create Ticket', contact: 'Contact', subject: 'Subject', question: 'Question', createNew: /^Create new/, newContact: 'Create Contact', name: 'Name',
   create: /^Create(?! more)/, toClaim: 'To Claim', claim: 'Claim', more: /^More/, putBack: 'Put Back into the Queue', waits: 'Nobody has the ticket now. It waits to be claimed.',
   logAnswer: 'Log an Answer', logMessage: 'Log a Customer Message', addNote: 'Add a Note', solve: 'Mark as Solved', edit: 'Edit',
   text: 'Text', way: 'Channel', chat: 'Chat', replies: /^Replies/, notes: /^Internal Notes/, columns: ['Text', 'From', 'Time', 'Channel', 'Created By'],
@@ -29,7 +29,7 @@ const ENGLISH = {
   addContact: 'New Contact', company: 'Company', newCompany: 'Create Company', phone: 'Telephone',
 };
 const CHINESE = {
-  locale: 'zh-CN', add: '新建工单', title: '新建工单', contact: '联系人', subject: '标题', question: '问题', createNew: /^新建/, newContact: '新建联系人', name: '姓名',
+  locale: 'zh-CN', open: '待处理', urgent: '紧急', add: '新建工单', title: '新建工单', contact: '联系人', subject: '标题', question: '问题', createNew: /^新建/, newContact: '新建联系人', name: '姓名',
   create: /^创建/, toClaim: '待认领', claim: '认领', more: /^更多/, putBack: '放回队列', waits: '这张工单现在没有负责人，等待认领。',
   logAnswer: '登记答复', logMessage: '登记客户消息', addNote: '添加备注', solve: '标记为已解决', edit: '编辑',
   text: '内容', way: '方式', chat: '聊天', replies: /^回复/, notes: /^内部备注/, columns: ['内容', '来自', '时间', '方式', '创建人'],
@@ -157,7 +157,14 @@ for (const { screen, use, locale, person, ...words } of WALKS) {
           return { right, edge };
         });
         expect(end.right, list).toBeLessThanOrEqual(end.edge);
-        if (onPhone) continue;
+        if (onPhone) {
+          // A card shows three values. In *Mine* the status is one of them, and the priority is not: both tickets here are urgent.
+          if (list === 'default') {
+            await expect(page.getByText(words.open, { exact: true }).first()).toBeVisible();
+            await expect(page.getByText(words.urgent, { exact: true })).toHaveCount(0);
+          }
+          continue;
+        }
         const last = (await page.getByRole('columnheader').last().boundingBox())!;
         expect(Math.floor(last.x + last.width), `${list} fits the screen`).toBeLessThanOrEqual(1280);
       }

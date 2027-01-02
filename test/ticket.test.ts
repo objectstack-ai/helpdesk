@@ -95,7 +95,7 @@ describe('a new ticket', () => {
   });
 });
 
-it('a ticket says by which way it came, and nobody can say that it came by a web form: there is none yet', async () => {
+it('a ticket says through which channel it came, and nobody can say that it came through a web form: there is none yet', async () => {
   const { id } = await log(agent, { source: 'chat' });
   const REFUSED = { status: 400, code: 'VALIDATION_FAILED' };
   for (const who of [agent, lead, admin]) {

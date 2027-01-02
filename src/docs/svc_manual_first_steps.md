@@ -26,9 +26,10 @@ Nobody can work on tickets without a position, and neither can you.
 **A colleague has no account yet?** In **Setup**, under **Users & Organization** → **Users**, press **Create User** and choose **Agent** in the field
 **Position**. The field **Permission Set** has an entry of the same name. Leave that field empty: it lets somebody see the tickets, and not claim one.
 
-**This app suggests granting “Everybody” to all signed-in users?** That permission set gives no right at all. Press **Dismiss**: nobody misses anything.
-
 The line goes away when each position has somebody. How to give a position after that, and what each may do, is on the page *Who May Do What*.
+
+**Setup suggests granting “Everybody” to all users?** It does so in two places: under **Installed Apps**, in the **Details** of this app, and under
+**Positions**. That permission set gives no right at all, so nobody misses anything without it. Press **Dismiss** in the first place, **Decline** in the second.
 
 ## 3. Add Ticket Types
 

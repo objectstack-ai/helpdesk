@@ -76,7 +76,7 @@ export const changeTicket = async (api: Api, id: string, decide: (ticket: Held) 
  */
 export const noLongerSolved = (ticket: Held) => ({ solved_at: null, first_solved_at: ticket?.first_solved_at ?? ticket?.solved_at ?? null });
 
-/** What a ticket takes that was solved or closed and is in work again, by the button or by a message of the customer. */
+/** What a ticket takes that was solved or closed and is in work again, by the button or by a customer message. */
 export const openedAgain = (ticket: Held) => ({ ...noLongerSolved(ticket), reopened_count: (ticket?.reopened_count ?? 0) + 1 });
 
 /** The company follows from the contact when it is empty, and is never another one than the contact's. */
