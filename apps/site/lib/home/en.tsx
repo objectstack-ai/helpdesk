@@ -1,4 +1,3 @@
-import { beta } from '@/.collected/version.json';
 
 export const en = {
   url: '/',
@@ -10,8 +9,8 @@ export const en = {
 
   title: 'Whoever picks up the phone knows what was said.',
   intro: 'HotService is an open-source ticket system for support teams. Every question of a customer gets a number, an owner and a record of each answer, until it is closed.',
-  /** What it lacks stands here until it is there. Only the first sentence goes with the beta. */
-  notice: { short: `${beta ? 'This is a beta. ' : ''}Your team logs what it told the customer: HotService sends and receives no mail yet.`, more: 'What it does, and what it does not do yet' },
+  /** What it lacks stands here until it is there. */
+  notice: { short: 'Your team logs what it told the customer: HotService sends and receives no mail yet.', more: 'What it does, and what it does not do yet' },
   run: 'Try it on your computer',
   manual: 'Read the manual',
   hero: 'The ticket 000012, Photos of products turn sideways, of Slate & Pine Furniture: it waits for the customer, and its three replies stand beside it with their time.',
@@ -109,7 +108,7 @@ export const en = {
   yours: {
     title: 'Yours to run, and yours to change',
     parts: [
-      ['On your own server', 'HotService runs on an ObjectStack server of yours, and the data stays there. It needs no account at another service and no key.', 'Install it', '/install'],
+      ['On your own server, or in the cloud', 'On an ObjectStack server of yours the data stays with you, and HotService needs no account at another service and no key. Or install it on ObjectOS Cloud.', 'Install it', '/install'],
       ['Open source', 'The whole application is definitions that you, or your AI agent, can read and change. The licence is AGPL-3.0-only, and there is a commercial one for other terms.', 'Change it', '/change'],
     ],
   },

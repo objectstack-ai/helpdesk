@@ -29,7 +29,7 @@ the data was loaded with `OS_SEED_LOCALE=zh-Hans` and the three demo people were
 because of objectstack-ai/objectstack#47605. Take them again when a screen they show has changed. The sample data counts its days back from the moment it is
 loaded: load it at a moment that gives ticket 000024 the day the home page names, 31 December 2026 (the server's clock set to 1 January 2027, in the afternoon).
 
-**The banner** on every page stays until version 1.0.
+***Preview*** stands beside the logo on every page until version 1.0.
 
 ## Publishing
 

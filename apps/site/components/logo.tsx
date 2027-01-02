@@ -1,3 +1,5 @@
+import { beta } from '@/.collected/version.json';
+
 /** The speech bubble of `app/icon.svg` without its tile, so that it stands on a light and on a dark page. */
 export function Logo() {
   return (
@@ -7,6 +9,8 @@ export function Logo() {
         <path className="stroke-fd-background" d="M96 119l22 22 42-44" fill="none" strokeWidth="18" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
       <span className="wordmark">HotService</span>
+      {/* Before version 1.0, in both languages. Asked for by the product owner, 2027-01-02, as HotPSA has it. */}
+      {beta && <span className="rounded border border-brand px-1.5 py-px text-xs font-medium text-brand">Preview</span>}
     </>
   );
 }

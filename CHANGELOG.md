@@ -5,7 +5,7 @@
 ### Minor Changes
 
 - Every button of a ticket works on ObjectOS Cloud: log an answer or a message, add a note, mark as solved, close, open again, put back, and create a follow-up
-  ticket. A closed ticket stays closed when a colleague answers it in the same moment. Once the app is in the marketplace, it
+  ticket. A closed ticket stays closed when a colleague answers it in the same moment. The app is in the marketplace and
   installs there with *Install*. If you have 0.2.0-beta.0, install this version over it: your tickets stay.
 - 2ce69d1: The lists *Mine*, *To Claim*, *All Unsolved* and *Waiting for Customer* now show when each ticket was logged, on a computer and on a phone, and so does the
   page of a ticket under *Course*. To make room, *Mine* no longer shows the company, *All Unsolved* no longer shows the contact, and *To Claim* no longer shows

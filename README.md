@@ -34,21 +34,34 @@ On a computer the manual is behind the question mark at the top right: *This app
 
 ## Install it
 
-HotService is not in the ObjectStack marketplace yet, so you install it from [its repository](https://github.com/objectstack-ai/helpdesk). You need two things first:
+HotService is in the marketplace of ObjectStack. You install it as the administrator of your system, which runs in version 19 of ObjectStack:
+on [ObjectOS Cloud](https://cloud.objectos.ai), or on a server of your own. [Self-hosting](https://objectstack.ai/docs/deployment/self-hosting) says how to run one.
 
-- An ObjectStack server of yours, in version 19. [Self-hosting](https://objectstack.ai/docs/deployment/self-hosting) says how to run one.
-- The repository with its packages, on your computer: `git clone`, `cd helpdesk` and `pnpm install`, as under *Try it*.
+1. Do you want the sample data in Simplified Chinese? Then first set the default language of your company, under **Setup** → **Company Settings** →
+   **Language & Region**, and press **Save changes**. As long as nobody has saved one there, the one in your own
+   preferences counts. In all other cases the sample data is in English.
+2. Open **Setup** → **Browse Marketplace**, and choose HotService.
+3. On ObjectOS Cloud press **Install to cloud…**, leave *Include sample data* unticked unless you only want to look around, because it cannot be removed
+   there yet, and press **Install**. On a server of your own press **Install**, and **Install** again. If it says that the app loads at the next start,
+   start the server again.
 
-`pnpm build` writes the app into one file, `dist/objectstack.json`. Install that into your server, as its administrator:
+What to do after that is on the page [*First Steps*](src/docs/svc_manual_first_steps.md) of the manual.
+
+### Without the marketplace
+
+A server of your own can also take the app from [its repository](https://github.com/objectstack-ai/helpdesk), for example with your changes in it.
+Get the repository with its packages onto your computer: `git clone`, `cd helpdesk` and `pnpm install`, as under *Try it*. `pnpm build` writes the app
+into one file, `dist/objectstack.json`. Set the default language first, as in step 1 above. Then install the file into your server, as its administrator:
 
 ```bash
 pnpm exec objectstack package install dist/objectstack.json --url https://your-server.example.com --email you@example.com --password …
 ```
 
-The sample data comes with it, without the people above: every ticket belongs to who installed it. It is in Simplified Chinese if that is the
-default language of your company before you install (**Setup** → **Company Settings** → **Language & Region**, then **Save changes**).
+### The sample data, and uninstalling
 
-To remove the sample data, open **Setup** → **Installed Apps**, press **Details** beside HotService, and choose **Purge sample data** under the three dots.
+On a server of your own the sample data always comes with the app, without the people above: every ticket belongs to who installed it.
+
+To remove it there, open **Setup** → **Installed Apps**, press **Details** beside HotService, and choose **Purge sample data** under the three dots.
 
 Do this before your team starts its real work. Records your team added stay. A file added to a sample goes with it. What you only changed in a sample
 can go with it: enter what you want to keep as a record of your own, with a name that no sample has. If you changed the **Default language** since the
@@ -59,8 +72,6 @@ To uninstall the app, open **Setup** → **Installed Apps**. Every record stays 
 A server that starts the file by itself (`pnpm start`) loads the sample data too, and there it cannot be removed. Start it with `OS_SEED_LOCALE=none` each
 time, and it stays empty. Every start then prints *Boot seed refused* and tells you to unset the setting. That is expected: leave it set, or the sample
 data loads.
-
-What to do after that is on the page [*First Steps*](src/docs/svc_manual_first_steps.md) of the manual.
 
 ## Work on it
 
