@@ -11,6 +11,7 @@ const OBJECTS = {
   svc_contact: { agent: 'read, create, edit', lead: 'read, create, edit', search: 'Clara', valid: { name: 'Made in a test' } },
   svc_reply: { agent: 'read', lead: 'read', search: 'sign-in', valid: { body: 'Made in a test' } },
   svc_note: { agent: 'read', lead: 'read', search: 'label', valid: { body: 'Made in a test' } },
+  svc_canned_reply: { agent: 'read', lead: 'read, create, edit', search: 'holidays', valid: { name: 'Made in a test', body: 'It is.' } },
   svc_ticket_type: { agent: 'read', lead: 'read', search: 'Refund', valid: { name: 'Made in a test' } },
 };
 const objects = Object.entries(OBJECTS);

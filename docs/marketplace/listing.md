@@ -11,6 +11,7 @@ This is a beta. It is for the support team inside your company: your team logs t
 - **Sees what waits.** Lists show my tickets, tickets to claim, everything unsolved, tickets that wait for the customer, and what is solved or closed.
 - **Shares the work.** An agent claims a ticket that nobody has, or puts it back. A team lead gives it to another person or to a queue.
 - **Writes down what was said.** Answers and the customer's messages stand in the ticket with time and channel. Internal notes stand apart from them.
+  What the team says again and again is a ready answer: an agent chooses it and adds a word, or nothing.
 - **Finishes it.** A ticket is solved, then closed as solved, duplicate or invalid. A closed ticket is locked. When the customer asks again, a follow-up
   ticket names the one before.
 - **Knows who asks.** Companies and contacts each show their tickets.
@@ -35,6 +36,7 @@ These may come in later versions. Please do not install this version for one of 
 | Give a ticket to somebody else | no | yes | yes |
 | Close a ticket | as duplicate or invalid | for any reason | with one of the two positions, as solved only with Team Lead |
 | Open a closed ticket again | no | yes | with the position Team Lead |
+| Write ready answers | no | yes | yes |
 | Ticket types, people and positions | no | no | yes |
 
 Somebody in your company without one of the two positions finds no ticket, company or contact.
@@ -52,7 +54,7 @@ The manual leads you through it: on a computer, press the question mark at the t
 
 The installation suggests granting *Everybody* to all signed-in users. It gives no right to anything, so you can dismiss it.
 
-**With sample data** you get three invented companies, five contacts, three ticket types and thirty tickets in every state, with answers and notes. All
+**With sample data** you get three invented companies, five contacts, three ticket types, three ready answers and thirty tickets in every state, with answers and notes. All
 tickets belong to you at first. An install on a server of your own always brings it.
 
 - **Its language** is chosen when you install. For Simplified Chinese, set that first as the **Default language** of your company, under **Setup** →

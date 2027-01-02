@@ -9,6 +9,7 @@ let contact: string;
 let ticket: string;
 let reply: string;
 let note: string;
+let ready: string;
 
 beforeAll(async () => {
   app = await startApp('objectstack.config.ts');
@@ -17,6 +18,7 @@ beforeAll(async () => {
   contact = (await agent.create('svc_contact', { name: 'Clara Whitmore' })).id;
   await agent.call('PATCH', `/data/svc_contact/${contact}`, { remarks: 'Moves in May' });
   await agent.create('sys_comment', { thread_id: `svc_contact:${contact}`, body: 'Calls again on Monday' });
+  ready = (await app.owner.create('svc_canned_reply', { name: 'Headset', body: 'Please switch it off and on.' })).id;
   ticket = (await agent.create('svc_ticket', { subject: 'No sound', description: 'The headset has no sound.', contact })).id;
   await agent.call('PATCH', `/data/svc_ticket/${ticket}`, { priority: 'high' });
   const answered = (await agent.create('svc_ticket', { subject: 'Still no sound', description: 'The headset has no sound.', contact })).id;
@@ -107,6 +109,7 @@ const ASKED = [
   ['svc_ticket', () => ticket, 'No sound'],
   ['svc_reply', () => reply, 'another socket'],
   ['svc_note', () => note, 'five years old'],
+  ['svc_canned_reply', () => ready, 'off and on'],
 ] as const;
 test.each(ASKED)('an AI that asks for %s as an account without a position finds nothing', async (objectName, recordId, words) => {
   const asks = async (who: User, tool: string, args: object) => JSON.stringify(await who.tool(tool, { objectName, ...args }));
@@ -116,4 +119,15 @@ test.each(ASKED)('an AI that asks for %s as an account without a position finds 
     expect(await asks(nobody, tool, args), tool).not.toContain(words);
   }
   expect(await asks(nobody, 'aggregate_records', { aggregations: [{ function: 'count', alias: 'n' }] })).toContain('PERMISSION_DENIED');
+});
+
+test('an AI of an agent reads the ready answers and writes none', async () => {
+  const objectName = 'svc_canned_reply';
+  const all = async () => JSON.stringify((await app.owner.call('GET', `/data/${objectName}`)).data.records);
+  const before = await all();
+  const asks = async (tool: string, args: object) => JSON.stringify(await agent.tool(tool, { objectName, ...args }));
+  for (const [tool, args] of [['create_record', { data: { name: 'From an AI', body: 'Hello' } }], ['update_record', { recordId: ready, data: { body: 'Hello' } }], ['delete_record', { recordId: ready, confirm: true }]] as const) {
+    expect(await asks(tool, args), tool).toContain('PERMISSION_DENIED');
+  }
+  expect(await all()).toBe(before);
 });

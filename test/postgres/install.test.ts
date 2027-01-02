@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { expectOk, startApp, type RunningApp, type User } from '../kit/app';
 
-const SAMPLES = { svc_customer: 3, svc_contact: 5, svc_ticket_type: 3, svc_ticket: 30, svc_reply: 29, svc_note: 6 };
+const SAMPLES = { svc_customer: 3, svc_contact: 5, svc_ticket_type: 3, svc_canned_reply: 3, svc_ticket: 30, svc_reply: 29, svc_note: 6 };
 const INSTALLED = '/marketplace/install-local/app.objectstack.hotservice';
 
 describe.each([
@@ -47,10 +47,10 @@ describe.each([
     const theirs = await lead.create('svc_ticket', { subject: 'Of a sample', description: 'There is no sound.', contact: sample.id });
 
     const { data } = expectOk(await app.owner.call('POST', `${INSTALLED}/purge-sample-data`, {}), 'remove');
-    expect(data).toMatchObject({ deleted: 74, errors: 0 });
+    expect(data).toMatchObject({ deleted: 77, errors: 0 });
     expect((await rows('svc_ticket')).map(({ id }) => id).sort()).toEqual([ours.id, theirs.id].sort());
     expect((await rows('svc_contact')).map(({ id }) => id).sort()).toEqual([contact.id, sample.id].sort());
-    expect(await counted()).toEqual({ svc_customer: 1, svc_contact: 2, svc_ticket_type: 0, svc_ticket: 2, svc_reply: 0, svc_note: 0 });
+    expect(await counted()).toEqual({ svc_customer: 1, svc_contact: 2, svc_ticket_type: 0, svc_canned_reply: 0, svc_ticket: 2, svc_reply: 0, svc_note: 0 });
   });
 
   test('once it is removed, a higher version does not bring it back', async () => {

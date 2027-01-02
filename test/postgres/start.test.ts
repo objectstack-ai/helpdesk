@@ -12,8 +12,8 @@ test('the built app starts on an empty database and serves its workspace', async
   expect((data.item ?? data).label).toBe('Customer Service');
 });
 
-test('the app starts without the sample data where it is told to: no companies, contacts, types, tickets, replies and notes, and nobody beside the first person', async () => {
-  for (const object of ['svc_customer', 'svc_contact', 'svc_ticket_type', 'svc_ticket', 'svc_reply', 'svc_note']) {
+test('the app starts without the sample data where it is told to: no companies, contacts, types, ready answers, tickets, replies and notes, and nobody beside the first person', async () => {
+  for (const object of ['svc_customer', 'svc_contact', 'svc_ticket_type', 'svc_canned_reply', 'svc_ticket', 'svc_reply', 'svc_note']) {
     expect((await app.owner.call('GET', `/data/${object}`)).data.records, object).toEqual([]);
     expect(await app.database.query(`select id from ${object}`), object).toEqual([]);
   }

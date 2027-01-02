@@ -15,13 +15,24 @@ export const LogAnswer = defineAction({
   visible: P`record.status != 'closed' && record.owner_id != null`,
   type: 'script',
   params: [
-    { field: 'body', objectOverride: 'svc_reply', required: true },
+    // First, because the dialog puts the cursor there: whoever opens it can type at once.
+    { field: 'body', objectOverride: 'svc_reply', required: false, helpText: 'It may stay empty with a ready answer.' },
+    {
+      name: 'ready_answer', type: 'lookup', reference: 'svc_canned_reply', label: 'Ready Answer', helpText: 'Its text comes first in the answer, then yours.',
+      lookupFilters: [{ field: 'active', operator: 'eq', value: true }],
+    },
     { field: 'channel', objectOverride: 'svc_reply', required: true },
     { name: 'still_ours', type: 'boolean', label: 'Still ours to do', helpText: 'The ticket stays open instead of waiting for the customer.' },
   ],
   submitText: 'Log the Answer',
   successMessage: 'The answer is logged.',
-  refusals: { TICKET_CLOSED, TICKET_BUSY, NOBODY_HAS_TICKET },
+  refusals: {
+    TICKET_CLOSED,
+    TICKET_BUSY,
+    NOBODY_HAS_TICKET,
+    ANSWER_EMPTY: { message: 'Write a text or choose a ready answer.', status: 400 },
+    READY_ANSWER_NOT_ACTIVE: { message: 'This ready answer is not active any more. Choose another one, or write the text yourself.', status: 409 },
+  },
   handler: logAnswer,
   requiredPermissions: ['svc_work_on_tickets'],
   capabilities: ['api.read', 'api.write', 'api.transaction'],

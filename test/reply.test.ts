@@ -308,7 +308,7 @@ describe('a reply and a note, once logged', () => {
         const values = { ticket: id, body: 'Past the button', ...(object === 'svc_reply' && { direction: 'team', channel: 'mail' }) };
         expect((await ask(who, 'POST', `/data/${object}`, values)).status, object).toBe(405);
         const ways = [
-          await ask(who, 'POST', `/data/${object}/createMany`, { records: [values] }),
+          await ask(who, 'POST', `/data/${object}/createMany`, [values]),
           await ask(who, 'POST', `/data/${object}/batch`, { operation: 'create', records: [{ data: values }] }),
           await ask(who, 'POST', '/batch', { operations: [{ object, action: 'create', data: values }] }),
           await ask(who, 'POST', `/data/${object}/import`, { format: 'json', rows: [values] }),

@@ -18,6 +18,7 @@ Everybody in the support team holds one of two positions. Somebody without a pos
 | Create a follow-up ticket | yes | yes | only with one of the two positions |
 | Replies and notes | reads all, changes and deletes their own | reads all, changes and deletes their own | changes and deletes all |
 | Companies and contacts | reads, adds, edits | reads, adds, edits | also deletes |
+| Ready answers | reads, uses | reads, uses, adds, edits | adds, edits, deletes; uses them only with one of the two positions |
 | Ticket types | reads | reads | adds, edits, deletes |
 
 The administrator is the one who administers the whole installation. A team lead has no right over people, positions or settings.

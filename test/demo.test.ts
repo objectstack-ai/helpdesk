@@ -6,11 +6,12 @@ import config from '../objectstack.config';
 const seeded = (object: string, language: string, env: 'dev' | 'prod' = 'dev') =>
   config.data!.filter((seed) => seed.object === object && seed.locale?.includes(language) && (seed.env ?? [env]).includes(env)).flatMap((seed) => seed.records);
 
-it('the demo company has three companies, a person without one, three ticket types, thirty tickets, and replies and notes on them, in both languages', () => {
+it('the demo company has three companies, a person without one, three ticket types, three ready answers, thirty tickets, and replies and notes on them, in both languages', () => {
   for (const language of ['en', 'zh-Hans']) {
     expect(seeded('svc_customer', language)).toHaveLength(3);
     expect(seeded('svc_contact', language).filter((contact) => !contact.customer)).toHaveLength(1);
     expect(seeded('svc_ticket_type', language)).toHaveLength(3);
+    expect(seeded('svc_canned_reply', language).map(({ active }) => active !== false)).toEqual([true, true, false]);
     const tickets = seeded('svc_ticket', language);
     expect(tickets).toHaveLength(30);
     expect([...new Set(tickets.map(({ status }) => status ?? 'open'))].sort()).toEqual(['closed', 'open', 'solved', 'waiting']);
@@ -26,7 +27,7 @@ it('the demo company has three companies, a person without one, three ticket typ
 it('what comes with an install is the same, and names nobody of the demo staff', () => {
   const staff = new RegExp(config.demoStaff!.map(({ name }) => name).join('|'));
   for (const language of ['en', 'zh-Hans']) {
-    for (const object of ['svc_customer', 'svc_contact', 'svc_ticket_type', 'svc_ticket', 'svc_reply', 'svc_note']) {
+    for (const object of ['svc_customer', 'svc_contact', 'svc_ticket_type', 'svc_canned_reply', 'svc_ticket', 'svc_reply', 'svc_note']) {
       const rows = seeded(object, language, 'prod');
       expect(rows, object).toEqual(seeded(object, language).map(({ owner_id, created_by, ...row }) => row));
       expect(JSON.stringify(rows), object).not.toMatch(staff);
