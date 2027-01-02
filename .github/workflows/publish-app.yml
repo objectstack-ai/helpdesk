@@ -1,0 +1,105 @@
+name: Publish the app
+
+# Publishes HotService to a marketplace of ObjectStack, from main: one job builds the app and prints what would be sent, the other sends it.
+#
+# Only by hand. The product owner decides what is published, and when: docs/PUBLISHING.md.
+# The actions are pinned by commit, because the second job holds the key to the marketplace.
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Where to
+        type: choice
+        options: [staging, production]
+        default: staging
+      dry_run:
+        description: 'Dry run: print what would be sent, and send nothing'
+        type: boolean
+        default: true
+      homepage:
+        description: 'Send the homepage too: only once hotservice.ai answers'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-app-${{ inputs.target }}
+
+# Inputs reach a script only from here, never inside its text.
+env:
+  TARGET: ${{ inputs.target }}
+  HOMEPAGE: ${{ inputs.homepage && '--homepage' || '' }}
+
+jobs:
+  build:
+    name: Build and dry run
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      sha256: ${{ steps.app.outputs.sha256 }}
+    steps:
+      # The button offers every branch. This is only a message: a branch can carry a copy without it. What holds is the environment below.
+      - name: Only main is published
+        if: github.ref != 'refs/heads/main'
+        run: |
+          echo "::error::HotService is published from main, and this run is on $GITHUB_REF. Start it again with main."
+          exit 1
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - name: What would be sent
+        run: node scripts/publish.ts "$TARGET" $HOMEPAGE
+      - id: app
+        run: echo "sha256=$(sha256sum dist/objectstack.json | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: app
+          path: dist/objectstack.json
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    name: Publish
+    needs: build
+    if: ${{ !inputs.dry_run }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # Holds the key of this one marketplace and gives it to main alone. Nothing is built here, and no script of a package runs.
+    environment: marketplace-${{ inputs.target }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: app
+          path: dist
+      - name: It is the file the first job built
+        env:
+          SHA256: ${{ needs.build.outputs.sha256 }}
+        run: |
+          sha256sum dist/objectstack.json
+          echo "$SHA256  dist/objectstack.json" | sha256sum --check --strict
+
+      # The key reaches this one step. It gets the key of its target alone.
+      - name: Publish
+        run: node scripts/publish.ts "$TARGET" --publish $HOMEPAGE
+        env:
+          OS_CLOUD_API_KEY_STAGING: ${{ inputs.target == 'staging' && secrets.OS_CLOUD_API_KEY_STAGING || '' }}
+          OS_CLOUD_API_KEY_PRODUCTION: ${{ inputs.target == 'production' && secrets.OS_CLOUD_API_KEY_PRODUCTION || '' }}

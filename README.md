@@ -67,6 +67,8 @@ pnpm test:browser    # the built app in a browser
 
 The last two need a PostgreSQL server: see [`test/kit`](test/kit/README.md).
 
+How a version gets to the marketplace: [`docs/PUBLISHING.md`](docs/PUBLISHING.md).
+
 Tell us how your support works, or what is missing, in an [issue](https://github.com/objectstack-ai/helpdesk/issues). For anything larger than a repair,
 open one before you write code. Before we merge a change from outside, its author agrees to the [contributor agreement](CLA.md): you keep your
 copyright, and ObjectStack AI LLC may offer your change under its commercial licence too.
