@@ -97,9 +97,9 @@ jobs:
           sha256sum dist/objectstack.json
           echo "$SHA256  dist/objectstack.json" | sha256sum --check --strict
 
-      # The key reaches this one step. The environment holds one of the two, and the other is empty.
+      # The key reaches this one step. It gets the key of its target alone.
       - name: Publish
         run: node scripts/publish.ts "$TARGET" --publish $HOMEPAGE
         env:
-          OS_CLOUD_API_KEY_STAGING: ${{ secrets.OS_CLOUD_API_KEY_STAGING }}
-          OS_CLOUD_API_KEY_PRODUCTION: ${{ secrets.OS_CLOUD_API_KEY_PRODUCTION }}
+          OS_CLOUD_API_KEY_STAGING: ${{ inputs.target == 'staging' && secrets.OS_CLOUD_API_KEY_STAGING || '' }}
+          OS_CLOUD_API_KEY_PRODUCTION: ${{ inputs.target == 'production' && secrets.OS_CLOUD_API_KEY_PRODUCTION || '' }}

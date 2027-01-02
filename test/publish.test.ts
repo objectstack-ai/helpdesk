@@ -13,6 +13,7 @@ const env = {
   // Settings of a developer's computer that must not reach the marketplace.
   OS_ORG_ID: 'org_of_a_person',
   OS_PACKAGE_MANIFEST_ID: 'com.example.other',
+  FORCE_COLOR: '1',
 };
 let marketplace: Server;
 let server: string;
@@ -80,9 +81,9 @@ it.each([
 });
 
 it('a dry run shows both requests, and needs no key and no marketplace', async () => {
-  const output = await publish({ target: 'production', homepage: true, server, env: { PATH: process.env.PATH } });
+  const output = await publish({ target: 'production', homepage: true, env: { PATH: process.env.PATH } });
   expect(requests).toEqual([]);
-  for (const part of [`POST ${server}/api/v1/cloud/packages\n`, '"homepage_url": "https://hotservice.ai"', '/versions\n', '"submit_for_review": true']) {
+  for (const part of ['POST https://cloud.objectos.ai/api/v1/cloud/packages\n', '"homepage_url": "https://hotservice.ai"', '/versions\n', '"submit_for_review": true']) {
     expect(output).toContain(part);
   }
 });
@@ -94,6 +95,14 @@ it('a version that is there already is a failure that says so', async () => {
   expect(message).not.toContain(key);
 });
 
+it.each([
+  { status: 422, says: /was not published to staging/ },
+  { status: 502, says: /may be there/ },
+])('a version answered with $status is a failure, and says what is known', async ({ status, says }) => {
+  versionAnswer = { status, body: { error: 'an answer' } };
+  expect(await failure('staging')).toMatch(says);
+});
+
 it('a missing key is named, and nothing is sent', async () => {
   // The key of the other marketplace does not stand in for it.
   expect(await failure('production', { OS_CLOUD_API_KEY_PRODUCTION: '' })).toMatch(/^OS_CLOUD_API_KEY_PRODUCTION is missing/);
@@ -102,7 +111,7 @@ it('a missing key is named, and nothing is sent', async () => {
 
 it('a version that is not listed as it should be, or belongs to an organization, is a failure', async () => {
   versionAnswer = listed('draft');
-  expect(await failure('staging')).toMatch(/has to be "approved", and staging says "draft"/);
+  expect(await failure('staging')).toMatch(/has to be "approved", and is "draft"/);
   versionAnswer = listed('approved');
   packageAnswer = { id: 'pkg_1', owner_org_id: 'org_1' };
   expect(await failure('staging')).toMatch(/belongs to the organization org_1/);

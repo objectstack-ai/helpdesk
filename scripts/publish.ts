@@ -11,8 +11,8 @@ import { parseArgs } from 'node:util';
 //   node scripts/publish.ts staging                a dry run: prints what would be sent, and needs no key
 //   node scripts/publish.ts staging --publish      publishes
 //
-// `objectstack package publish` does the work. This file adds what that command cannot do on 19.1.0: a dry run of a publish (its own
-// needs an environment to install into), a failure when the version did not get the listing status it should, the name of a missing key.
+// `objectstack package publish` does the work. This file adds what that command does not do on 19.1.0, at the places marked PLATFORM-GAP,
+// and says plainly how a publish ended.
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const artifact = `${root}dist/objectstack.json`;
@@ -38,23 +38,26 @@ interface Options {
 
 /** Runs the command of the platform, and answers with what it printed. */
 function packagePublish({ target, homepage }: Options, version: string, server: string, key: string, env: NodeJS.ProcessEnv) {
-  const flags = ['--server', server, '--visibility', 'marketplace', targets[target].approval, '--timeout', '240000'];
+  const flags = ['--visibility', 'marketplace', targets[target].approval, '--timeout', '240000'];
   if (version.includes('-')) flags.push('--pre-release');
   // An empty address leaves the homepage out of what is sent.
   if (!homepage) flags.push('--homepage-url', '');
-  // Settings of the platform can name an owner or another package, so the command gets none but the key.
+  // The command gets the server and the key as settings, and no other.
   const clean = Object.fromEntries(Object.entries(env).filter(([name]) => !name.startsWith('OS_')));
   return new Promise<{ ok: boolean; output: string }>((resolve) => {
     execFile(
       process.execPath,
       [`${root}node_modules/@objectstack/cli/bin/run.js`, 'package', 'publish', artifact, ...flags],
-      { cwd: root, env: { ...clean, NO_COLOR: '1', OS_CLOUD_API_KEY: key } },
+      { cwd: root, env: { ...clean, FORCE_COLOR: '0', OS_CLOUD_URL: server, OS_CLOUD_API_KEY: key } },
       (error, stdout, stderr) => resolve({ ok: !error, output: stdout + stderr }),
     );
   });
 }
 
-/** Runs the same command against a server on this computer, and answers with the requests it made. */
+/**
+ * Runs the same command against a server on this computer, and answers with the requests it made.
+ * PLATFORM-GAP objectstack-ai/objectstack#48140: the command has no dry run of a publish.
+ */
 async function rehearse(options: Options, version: string, env: NodeJS.ProcessEnv) {
   const requests: { path: string; body: Body }[] = [];
   const standIn = createServer(async (request, response) => {
@@ -99,17 +102,31 @@ export async function publish(options: Options): Promise<string> {
   const key = env[keyName];
   if (!key) throw new Error(`${keyName} is missing. Nothing was sent. docs/PUBLISHING.md says where the key belongs.`);
   const { ok, output } = await packagePublish(options, version, server, key, env);
+  // PLATFORM-GAP objectstack-ai/objectstack#48139: the listing is changed before the version is accepted.
   if (!ok && output.includes('Publish version failed (409)')) {
     throw new Error(
-      `${output}\n${version} is on ${target} already, and this run did not replace it. Only the texts of the listing were sent again. `
+      `${output}\n${version} is on ${target} already, and this run did not replace it. The listing was sent again. `
         + 'To publish a change of the app, give it a new version first.',
     );
   }
-  if (!ok) throw new Error(`${output}\n${version} was not published to ${target}.`);
+  // An answer of 4xx is a refusal, and without a listing no version is sent. After anything else nobody here knows.
+  if (!ok && /Register package failed|Publish version failed \(4\d\d\)/.test(output)) throw new Error(`${output}\n${version} was not published to ${target}.`);
+  if (!ok) throw new Error(`${output}\n${target} gave no usable answer, and ${version} may be there. Look at the marketplace before you run this again.`);
   const owner = /^ *Owner Org: (.+)$/m.exec(output)?.[1];
-  if (owner) throw new Error(`${output}\nThe package belongs to the organization ${owner}. ${keyName} is a person's key, and has to be a key of the platform.`);
+  if (owner) {
+    throw new Error(
+      `${output}\n${version} is stored on ${target}, in a package that belongs to the organization ${owner} and has to belong to none. `
+        + `Either ${keyName} is from a person's login, or the package was that organization's before.`,
+    );
+  }
+  // PLATFORM-GAP objectstack-ai/objectstack#48138: the command ends well here too.
   const status = /^ *Listing: (.+)$/m.exec(output)?.[1];
-  if (status !== listing) throw new Error(`${output}\nThe listing of ${version} has to be "${listing}", and ${target} says "${status ?? 'nothing'}".`);
+  if (status !== listing) {
+    throw new Error(
+      `${output}\n${version} is stored on ${target}. Its listing has to be "${listing}", and is "${status ?? 'not reported'}". `
+        + 'Running this again does not change it: an administrator of the marketplace does, or a new version.',
+    );
+  }
   return `${head}${output}`;
 }
 
@@ -121,8 +138,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     console.log(await publish({ target: target as Target, ...values }));
   } catch (error) {
     console.error((error as Error).message);
-    // The line that GitHub shows on the page of the run.
-    if (process.env.GITHUB_ACTIONS) console.error(`::error::${(error as Error).message.trim().split('\n').at(-1)}`);
+    // The line that GitHub shows on the page of the run. It can hold words of the marketplace.
+    const line = (error as Error).message.trim().split('\n').at(-1)!.replaceAll('%', '%25').replaceAll('\r', '%0D');
+    if (process.env.GITHUB_ACTIONS) console.error(`::error::${line}`);
     process.exitCode = 1;
   }
 }
