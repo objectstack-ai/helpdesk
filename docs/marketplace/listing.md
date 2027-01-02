@@ -58,10 +58,11 @@ tickets belong to you at first. An install on a server of your own always brings
 - **Its language** is chosen when you install. For Simplified Chinese, set that first as the **Default language** of your company, under **Setup** →
   **Company Settings** → **Language & Region**, and press **Save changes**. As long as nobody has saved one there, the one saved in your own preferences
   counts. In all other cases the data is in English, whatever the language of your browser.
-- **To remove it**, open **Setup** → **Installed Apps**, press **Details** beside HotService, and choose **Purge sample data** under the three dots. Do this
-  before your team starts its real work. Records your team added stay. A file added to a sample goes with it. What you only changed in a sample can go
-  with it: enter what you want to keep as a record of your own, with a name that no sample has. If you changed the **Default language** since the
-  install, a later version can bring removed sample data back in the new language. Remove it again then.
+- **On ObjectOS Cloud the sample data cannot be removed yet.** Leave *Include sample data* unticked there, unless you only want to look around.
+- **To remove it on a server of your own**, open **Setup** → **Installed Apps**, press **Details** beside HotService, and choose **Purge sample data** under
+  the three dots. Do this before your team starts its real work. Records your team added stay. A file added to a sample goes with it. What you only
+  changed in a sample can go with it: enter what you want to keep as a record of your own, with a name that no sample has. If you changed the
+  **Default language** since the install, a later version can bring removed sample data back in the new language. Remove it again then.
 
 **Without sample data** every list is empty, and there are no ticket types yet.
 

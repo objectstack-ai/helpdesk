@@ -173,3 +173,17 @@ test('the history keeps when and why a ticket was closed after a lead opened it 
   expect(JSON.stringify(records)).toContain(closed_at!.toISOString());
   expect(JSON.stringify(records)).toMatch(/Duplicate/);
 });
+
+test('the activity names the ticket after each of these buttons, also when nobody has it', async () => {
+  const ticket = await logged();
+  const said = { body: 'It is still silent.', channel: 'chat' };
+  const steps: [string, Record<string, unknown>][] = [
+    ['svc_log_answer', said], ['svc_log_message', said], ['svc_mark_solved', {}], ['svc_open_again', {}], ['svc_put_back', {}], ['svc_close', { close_reason: 'invalid' }],
+  ];
+  for (const [button, params] of steps) expect(await press(agents[0], button, ticket, params), button).toMatchObject({ ok: true });
+  const [{ ticket_number }] = await app.database.query<{ ticket_number: string }>(`select ticket_number from svc_ticket where id = '${ticket}'`);
+  const named = await app.database.query<{ record_label: string }>(
+    `select record_label from sys_activity where object_name = 'svc_ticket' and record_id = '${ticket}' and type = 'updated'`,
+  );
+  expect(named.map(({ record_label }) => record_label)).toEqual(steps.map(() => `${ticket_number} No sound`));
+});

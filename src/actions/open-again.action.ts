@@ -1,6 +1,7 @@
 import { P } from '@objectstack/spec';
 import { defineAction } from '@objectstack/spec/ui';
 import { openAgain } from '../logic/close.js';
+import { TICKET_BUSY } from '../messages.js';
 
 /** A solved ticket by everybody in the team, a closed one by a team lead alone. What solving and closing wrote is cleared, and the activity shows it for 14 days. */
 export const OpenAgain = defineAction({
@@ -15,6 +16,7 @@ export const OpenAgain = defineAction({
   type: 'script',
   successMessage: 'The ticket is open again.',
   refusals: {
+    TICKET_BUSY,
     ONLY_LEAD_OPENS_CLOSED: { message: 'Only a team lead can open a closed ticket again.', status: 403 },
     TICKET_NOT_SOLVED: { message: 'Only a solved or closed ticket can be opened again.', status: 409 },
   },

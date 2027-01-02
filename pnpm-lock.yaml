@@ -13,7 +13,7 @@ importers:
         version: 19.1.0
       '@objectstack/runtime':
         specifier: 19.1.0
-        version: 19.1.0(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(better-call@1.4.6(zod@4.6.7))(better-sqlite3@13.2.0)(kysely@0.29.10)(mongodb@7.10.1)(nanostores@1.5.5)(pg@8.23.1)(vitest@4.1.12(@types/node@26.6.12)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.18)(yaml@2.9.1)))
+        version: 19.1.0(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@objectstack/driver-turso@19.1.0(better-sqlite3@13.2.0)(pg@8.23.1))(better-call@1.4.6(zod@4.6.7))(better-sqlite3@13.2.0)(kysely@0.29.10)(mongodb@7.10.1)(nanostores@1.5.5)(pg@8.23.1)(vitest@4.1.12(@types/node@26.6.12)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.18)(yaml@2.9.1)))
       '@objectstack/spec':
         specifier: 19.1.0
         version: 19.1.0
@@ -23,13 +23,16 @@ importers:
         version: 3.2.0
       '@objectstack/cli':
         specifier: 19.1.0
-        version: 19.1.0(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(better-call@1.4.6(zod@4.6.7))(kysely@0.29.10)(mongodb@7.10.1)(nanostores@1.5.5)(pg@8.23.1)(vitest@4.1.12(@types/node@26.6.12)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.18)(yaml@2.9.1)))
+        version: 19.1.0(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@objectstack/driver-turso@19.1.0(better-sqlite3@13.2.0)(pg@8.23.1))(better-call@1.4.6(zod@4.6.7))(kysely@0.29.10)(mongodb@7.10.1)(nanostores@1.5.5)(pg@8.23.1)(vitest@4.1.12(@types/node@26.6.12)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.18)(yaml@2.9.1)))
+      '@objectstack/driver-turso':
+        specifier: 19.1.0
+        version: 19.1.0(better-sqlite3@13.2.0)(pg@8.23.1)
       '@objectstack/skills':
         specifier: 19.1.0
         version: 19.1.0
       '@objectstack/verify':
         specifier: 19.1.0
-        version: 19.1.0(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@objectstack/driver-mongodb@19.1.0)(@objectstack/driver-sqlite-wasm@19.1.0(pg@8.23.1))(better-call@1.4.6(zod@4.6.7))(better-sqlite3@13.2.0)(kysely@0.29.10)(mongodb@7.10.1)(nanostores@1.5.5)(pg@8.23.1)(vitest@4.1.12(@types/node@26.6.12)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.18)(yaml@2.9.1)))
+        version: 19.1.0(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@objectstack/driver-mongodb@19.1.0)(@objectstack/driver-sqlite-wasm@19.1.0(better-sqlite3@13.2.0)(pg@8.23.1))(@objectstack/driver-turso@19.1.0(better-sqlite3@13.2.0)(pg@8.23.1))(better-call@1.4.6(zod@4.6.7))(better-sqlite3@13.2.0)(kysely@0.29.10)(mongodb@7.10.1)(nanostores@1.5.5)(pg@8.23.1)(vitest@4.1.12(@types/node@26.6.12)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.18)(yaml@2.9.1)))
       '@playwright/test':
         specifier: 1.63.0
         version: 1.63.0
@@ -671,6 +674,15 @@ packages:
   '@objectstack/driver-sqlite-wasm@19.1.0':
     resolution: {integrity: sha512-ZHBOZ3orkacJRJsjxQhRo1cCyePyqxhu+G0CSZugVx8WGEsI4Z7QiR7CT4wBduXKB2WjPQtMu38VcIYZumJdmg==}
     engines: {node: '>=22.0.0'}
+
+  '@objectstack/driver-turso@19.1.0':
+    resolution: {integrity: sha512-tzKgejANmYU4Ygcek3FNiTi5z0OUCjcMWdQTQI15an9xILixE89djl2rHDO11mcNWr2ZVfp2KIAKxqmYjLrf8g==}
+    engines: {node: '>=22.0.0'}
+    peerDependencies:
+      better-sqlite3: ^13.0.3
+    peerDependenciesMeta:
+      better-sqlite3:
+        optional: true
 
   '@objectstack/embedder-openai@19.1.0':
     resolution: {integrity: sha512-VoQoDy578fDcNSQ0GGSx5gHWukVQBgYBx6Ls17aSUDiTsoL5Od8tatUo6Do1Jk6Cau9y5I4S5jy/a6QMET5Qqg==}
@@ -3396,12 +3408,10 @@ snapshots:
     transitivePeerDependencies:
       - bufferutil
       - utf-8-validate
-    optional: true
 
   '@libsql/core@0.18.0':
     dependencies:
       js-base64: 3.9.11
-    optional: true
 
   '@libsql/darwin-arm64@0.5.29':
     optional: true
@@ -3416,7 +3426,6 @@ snapshots:
     transitivePeerDependencies:
       - bufferutil
       - utf-8-validate
-    optional: true
 
   '@libsql/isomorphic-ws@0.1.5':
     dependencies:
@@ -3425,7 +3434,6 @@ snapshots:
     transitivePeerDependencies:
       - bufferutil
       - utf-8-validate
-    optional: true
 
   '@libsql/linux-arm-gnueabihf@0.5.29':
     optional: true
@@ -3491,8 +3499,7 @@ snapshots:
     dependencies:
       sparse-bitfield: 3.0.3
 
-  '@neon-rs/load@0.0.4':
-    optional: true
+  '@neon-rs/load@0.0.4': {}
 
   '@noble/ciphers@2.5.0': {}
 
@@ -3564,11 +3571,11 @@ snapshots:
       - '@napi-rs/canvas'
       - ai
 
-  '@objectstack/cli@19.1.0(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(better-call@1.4.6(zod@4.6.7))(kysely@0.29.10)(mongodb@7.10.1)(nanostores@1.5.5)(pg@8.23.1)(vitest@4.1.12(@types/node@26.6.12)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.18)(yaml@2.9.1)))':
+  '@objectstack/cli@19.1.0(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@objectstack/driver-turso@19.1.0(better-sqlite3@13.2.0)(pg@8.23.1))(better-call@1.4.6(zod@4.6.7))(kysely@0.29.10)(mongodb@7.10.1)(nanostores@1.5.5)(pg@8.23.1)(vitest@4.1.12(@types/node@26.6.12)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.18)(yaml@2.9.1)))':
     dependencies:
       '@objectstack/account': 19.1.0
       '@objectstack/client': 19.1.0
-      '@objectstack/cloud-connection': 19.1.0(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(better-call@1.4.6(zod@4.6.7))(better-sqlite3@13.2.0)(kysely@0.29.10)(mongodb@7.10.1)(nanostores@1.5.5)(pg@8.23.1)(vitest@4.1.12(@types/node@26.6.12)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.18)(yaml@2.9.1)))
+      '@objectstack/cloud-connection': 19.1.0(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@objectstack/driver-turso@19.1.0(better-sqlite3@13.2.0)(pg@8.23.1))(better-call@1.4.6(zod@4.6.7))(better-sqlite3@13.2.0)(kysely@0.29.10)(mongodb@7.10.1)(nanostores@1.5.5)(pg@8.23.1)(vitest@4.1.12(@types/node@26.6.12)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.18)(yaml@2.9.1)))
       '@objectstack/console': 19.1.0
       '@objectstack/core': 19.1.0
       '@objectstack/driver-memory': 19.1.0
@@ -3595,11 +3602,11 @@ snapshots:
       '@objectstack/plugin-sharing': 19.1.0
       '@objectstack/plugin-webhooks': 19.1.0
       '@objectstack/rest': 19.1.0
-      '@objectstack/runtime': 19.1.0(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(better-call@1.4.6(zod@4.6.7))(better-sqlite3@13.2.0)(kysely@0.29.10)(mongodb@7.10.1)(nanostores@1.5.5)(pg@8.23.1)(vitest@4.1.12(@types/node@26.6.12)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.18)(yaml@2.9.1)))
+      '@objectstack/runtime': 19.1.0(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@objectstack/driver-turso@19.1.0(better-sqlite3@13.2.0)(pg@8.23.1))(better-call@1.4.6(zod@4.6.7))(better-sqlite3@13.2.0)(kysely@0.29.10)(mongodb@7.10.1)(nanostores@1.5.5)(pg@8.23.1)(vitest@4.1.12(@types/node@26.6.12)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.18)(yaml@2.9.1)))
       '@objectstack/service-analytics': 19.1.0
       '@objectstack/service-automation': 19.1.0(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(better-call@1.4.6(zod@4.6.7))(kysely@0.29.10)(mongodb@7.10.1)(nanostores@1.5.5)(pg@8.23.1)(vitest@4.1.12(@types/node@26.6.12)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.18)(yaml@2.9.1)))
       '@objectstack/service-cache': 19.1.0
-      '@objectstack/service-datasource': 19.1.0(@objectstack/driver-mongodb@19.1.0)(@objectstack/driver-sqlite-wasm@19.1.0(pg@8.23.1))(pg@8.23.1)
+      '@objectstack/service-datasource': 19.1.0(@objectstack/driver-mongodb@19.1.0)(@objectstack/driver-sqlite-wasm@19.1.0(better-sqlite3@13.2.0)(pg@8.23.1))(@objectstack/driver-turso@19.1.0(better-sqlite3@13.2.0)(pg@8.23.1))(pg@8.23.1)
       '@objectstack/service-job': 19.1.0
       '@objectstack/service-knowledge': 19.1.0
       '@objectstack/service-mailbox': 19.1.0
@@ -3620,7 +3627,7 @@ snapshots:
       '@objectstack/trigger-record-change': 19.1.0
       '@objectstack/trigger-schedule': 19.1.0
       '@objectstack/types': 19.1.0
-      '@objectstack/verify': 19.1.0(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@objectstack/driver-mongodb@19.1.0)(@objectstack/driver-sqlite-wasm@19.1.0(pg@8.23.1))(better-call@1.4.6(zod@4.6.7))(better-sqlite3@13.2.0)(kysely@0.29.10)(mongodb@7.10.1)(nanostores@1.5.5)(pg@8.23.1)(vitest@4.1.12(@types/node@26.6.12)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.18)(yaml@2.9.1)))
+      '@objectstack/verify': 19.1.0(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@objectstack/driver-mongodb@19.1.0)(@objectstack/driver-sqlite-wasm@19.1.0(better-sqlite3@13.2.0)(pg@8.23.1))(@objectstack/driver-turso@19.1.0(better-sqlite3@13.2.0)(pg@8.23.1))(better-call@1.4.6(zod@4.6.7))(better-sqlite3@13.2.0)(kysely@0.29.10)(mongodb@7.10.1)(nanostores@1.5.5)(pg@8.23.1)(vitest@4.1.12(@types/node@26.6.12)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.18)(yaml@2.9.1)))
       '@objectstack/workbench': 19.1.0
       '@oclif/core': 5.1.20
       bundle-require: 5.1.0(esbuild@0.28.2)
@@ -3634,6 +3641,7 @@ snapshots:
       yaml: 2.9.1
       zod: 4.6.7
     optionalDependencies:
+      '@objectstack/driver-turso': 19.1.0(better-sqlite3@13.2.0)(pg@8.23.1)
       '@objectstack/knowledge-turso': 19.1.0
       better-sqlite3: 13.2.0
     transitivePeerDependencies:
@@ -3692,7 +3700,7 @@ snapshots:
       - '@napi-rs/canvas'
       - ai
 
-  '@objectstack/cloud-connection@19.1.0(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(better-call@1.4.6(zod@4.6.7))(better-sqlite3@13.2.0)(kysely@0.29.10)(mongodb@7.10.1)(nanostores@1.5.5)(pg@8.23.1)(vitest@4.1.12(@types/node@26.6.12)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.18)(yaml@2.9.1)))':
+  '@objectstack/cloud-connection@19.1.0(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@objectstack/driver-turso@19.1.0(better-sqlite3@13.2.0)(pg@8.23.1))(better-call@1.4.6(zod@4.6.7))(better-sqlite3@13.2.0)(kysely@0.29.10)(mongodb@7.10.1)(nanostores@1.5.5)(pg@8.23.1)(vitest@4.1.12(@types/node@26.6.12)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.18)(yaml@2.9.1)))':
     dependencies:
       '@objectstack/core': 19.1.0
       '@objectstack/lint': 19.1.0
@@ -3703,7 +3711,7 @@ snapshots:
       '@objectstack/observability': 19.1.0
       '@objectstack/platform-objects': 19.1.0
       '@objectstack/rest': 19.1.0
-      '@objectstack/runtime': 19.1.0(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(better-call@1.4.6(zod@4.6.7))(better-sqlite3@13.2.0)(kysely@0.29.10)(mongodb@7.10.1)(nanostores@1.5.5)(pg@8.23.1)(vitest@4.1.12(@types/node@26.6.12)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.18)(yaml@2.9.1)))
+      '@objectstack/runtime': 19.1.0(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@objectstack/driver-turso@19.1.0(better-sqlite3@13.2.0)(pg@8.23.1))(better-call@1.4.6(zod@4.6.7))(better-sqlite3@13.2.0)(kysely@0.29.10)(mongodb@7.10.1)(nanostores@1.5.5)(pg@8.23.1)(vitest@4.1.12(@types/node@26.6.12)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.18)(yaml@2.9.1)))
       '@objectstack/service-cluster': 19.1.0
       '@objectstack/spec': 19.1.0
       '@objectstack/types': 19.1.0
@@ -3839,6 +3847,33 @@ snapshots:
       - sqlite3
       - supports-color
       - tedious
+
+  '@objectstack/driver-turso@19.1.0(better-sqlite3@13.2.0)(pg@8.23.1)':
+    dependencies:
+      '@libsql/client': 0.18.0
+      '@objectstack/core': 19.1.0
+      '@objectstack/driver-sql': 19.1.0(pg@8.23.1)
+      '@objectstack/observability': 19.1.0
+      '@objectstack/spec': 19.1.0
+      nanoid: 6.0.2
+      zod: 4.6.7
+    optionalDependencies:
+      better-sqlite3: 13.2.0
+    transitivePeerDependencies:
+      - '@napi-rs/canvas'
+      - ai
+      - bufferutil
+      - mariadb
+      - mysql
+      - mysql2
+      - oracledb
+      - pg
+      - pg-native
+      - pg-query-stream
+      - sqlite3
+      - supports-color
+      - tedious
+      - utf-8-validate
 
   '@objectstack/embedder-openai@19.1.0':
     dependencies:
@@ -4143,7 +4178,7 @@ snapshots:
       - '@napi-rs/canvas'
       - ai
 
-  '@objectstack/runtime@19.1.0(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(better-call@1.4.6(zod@4.6.7))(better-sqlite3@13.2.0)(kysely@0.29.10)(mongodb@7.10.1)(nanostores@1.5.5)(pg@8.23.1)(vitest@4.1.12(@types/node@26.6.12)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.18)(yaml@2.9.1)))':
+  '@objectstack/runtime@19.1.0(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@objectstack/driver-turso@19.1.0(better-sqlite3@13.2.0)(pg@8.23.1))(better-call@1.4.6(zod@4.6.7))(better-sqlite3@13.2.0)(kysely@0.29.10)(mongodb@7.10.1)(nanostores@1.5.5)(pg@8.23.1)(vitest@4.1.12(@types/node@26.6.12)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.18)(yaml@2.9.1)))':
     dependencies:
       '@objectstack/core': 19.1.0
       '@objectstack/driver-memory': 19.1.0
@@ -4160,7 +4195,7 @@ snapshots:
       '@objectstack/plugin-security': 19.1.0
       '@objectstack/rest': 19.1.0
       '@objectstack/service-cluster': 19.1.0
-      '@objectstack/service-datasource': 19.1.0(@objectstack/driver-mongodb@19.1.0)(@objectstack/driver-sqlite-wasm@19.1.0(pg@8.23.1))(pg@8.23.1)
+      '@objectstack/service-datasource': 19.1.0(@objectstack/driver-mongodb@19.1.0)(@objectstack/driver-sqlite-wasm@19.1.0(better-sqlite3@13.2.0)(pg@8.23.1))(@objectstack/driver-turso@19.1.0(better-sqlite3@13.2.0)(pg@8.23.1))(pg@8.23.1)
       '@objectstack/service-i18n': 19.1.0
       '@objectstack/spec': 19.1.0
       '@objectstack/types': 19.1.0
@@ -4168,6 +4203,7 @@ snapshots:
       zod: 4.6.7
     optionalDependencies:
       '@objectstack/driver-mongodb': 19.1.0
+      '@objectstack/driver-turso': 19.1.0(better-sqlite3@13.2.0)(pg@8.23.1)
     transitivePeerDependencies:
       - '@aws-sdk/credential-providers'
       - '@better-auth/utils'
@@ -4281,7 +4317,7 @@ snapshots:
       - '@napi-rs/canvas'
       - ai
 
-  '@objectstack/service-datasource@19.1.0(@objectstack/driver-mongodb@19.1.0)(@objectstack/driver-sqlite-wasm@19.1.0(pg@8.23.1))(pg@8.23.1)':
+  '@objectstack/service-datasource@19.1.0(@objectstack/driver-mongodb@19.1.0)(@objectstack/driver-sqlite-wasm@19.1.0(better-sqlite3@13.2.0)(pg@8.23.1))(@objectstack/driver-turso@19.1.0(better-sqlite3@13.2.0)(pg@8.23.1))(pg@8.23.1)':
     dependencies:
       '@objectstack/core': 19.1.0
       '@objectstack/driver-memory': 19.1.0
@@ -4294,6 +4330,7 @@ snapshots:
     optionalDependencies:
       '@objectstack/driver-mongodb': 19.1.0
       '@objectstack/driver-sqlite-wasm': 19.1.0(better-sqlite3@13.2.0)(pg@8.23.1)
+      '@objectstack/driver-turso': 19.1.0(better-sqlite3@13.2.0)(pg@8.23.1)
     transitivePeerDependencies:
       - '@napi-rs/canvas'
       - ai
@@ -4535,7 +4572,7 @@ snapshots:
     transitivePeerDependencies:
       - ai
 
-  '@objectstack/verify@19.1.0(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@objectstack/driver-mongodb@19.1.0)(@objectstack/driver-sqlite-wasm@19.1.0(pg@8.23.1))(better-call@1.4.6(zod@4.6.7))(better-sqlite3@13.2.0)(kysely@0.29.10)(mongodb@7.10.1)(nanostores@1.5.5)(pg@8.23.1)(vitest@4.1.12(@types/node@26.6.12)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.18)(yaml@2.9.1)))':
+  '@objectstack/verify@19.1.0(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@objectstack/driver-mongodb@19.1.0)(@objectstack/driver-sqlite-wasm@19.1.0(better-sqlite3@13.2.0)(pg@8.23.1))(@objectstack/driver-turso@19.1.0(better-sqlite3@13.2.0)(pg@8.23.1))(better-call@1.4.6(zod@4.6.7))(better-sqlite3@13.2.0)(kysely@0.29.10)(mongodb@7.10.1)(nanostores@1.5.5)(pg@8.23.1)(vitest@4.1.12(@types/node@26.6.12)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.18)(yaml@2.9.1)))':
     dependencies:
       '@objectstack/core': 19.1.0
       '@objectstack/knowledge-pgvector': 19.1.0
@@ -4553,11 +4590,11 @@ snapshots:
       '@objectstack/plugin-sharing': 19.1.0
       '@objectstack/plugin-webhooks': 19.1.0
       '@objectstack/rest': 19.1.0
-      '@objectstack/runtime': 19.1.0(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(better-call@1.4.6(zod@4.6.7))(better-sqlite3@13.2.0)(kysely@0.29.10)(mongodb@7.10.1)(nanostores@1.5.5)(pg@8.23.1)(vitest@4.1.12(@types/node@26.6.12)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.18)(yaml@2.9.1)))
+      '@objectstack/runtime': 19.1.0(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@objectstack/driver-turso@19.1.0(better-sqlite3@13.2.0)(pg@8.23.1))(better-call@1.4.6(zod@4.6.7))(better-sqlite3@13.2.0)(kysely@0.29.10)(mongodb@7.10.1)(nanostores@1.5.5)(pg@8.23.1)(vitest@4.1.12(@types/node@26.6.12)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.18)(yaml@2.9.1)))
       '@objectstack/service-analytics': 19.1.0
       '@objectstack/service-automation': 19.1.0(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(better-call@1.4.6(zod@4.6.7))(kysely@0.29.10)(mongodb@7.10.1)(nanostores@1.5.5)(pg@8.23.1)(vitest@4.1.12(@types/node@26.6.12)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.18)(yaml@2.9.1)))
       '@objectstack/service-cache': 19.1.0
-      '@objectstack/service-datasource': 19.1.0(@objectstack/driver-mongodb@19.1.0)(@objectstack/driver-sqlite-wasm@19.1.0(pg@8.23.1))(pg@8.23.1)
+      '@objectstack/service-datasource': 19.1.0(@objectstack/driver-mongodb@19.1.0)(@objectstack/driver-sqlite-wasm@19.1.0(better-sqlite3@13.2.0)(pg@8.23.1))(@objectstack/driver-turso@19.1.0(better-sqlite3@13.2.0)(pg@8.23.1))(pg@8.23.1)
       '@objectstack/service-job': 19.1.0
       '@objectstack/service-knowledge': 19.1.0
       '@objectstack/service-mailbox': 19.1.0
@@ -4752,7 +4789,6 @@ snapshots:
   '@types/ws@8.18.2':
     dependencies:
       '@types/node': 26.6.12
-    optional: true
 
   '@vitest/expect@4.1.12':
     dependencies:
@@ -5152,8 +5188,7 @@ snapshots:
 
   depd@2.0.0: {}
 
-  detect-libc@2.0.2:
-    optional: true
+  detect-libc@2.0.2: {}
 
   detect-libc@2.1.2: {}
 
@@ -5717,8 +5752,7 @@ snapshots:
 
   jose@6.3.1: {}
 
-  js-base64@3.9.11:
-    optional: true
+  js-base64@3.9.11: {}
 
   js-yaml@5.6.2:
     dependencies:
@@ -5784,7 +5818,6 @@ snapshots:
       '@libsql/linux-x64-gnu': 0.5.29
       '@libsql/linux-x64-musl': 0.5.29
       '@libsql/win32-x64-msvc': 0.5.29
-    optional: true
 
   lie@3.3.0:
     dependencies:
@@ -6093,8 +6126,7 @@ snapshots:
 
   process-nextick-args@2.0.1: {}
 
-  promise-limit@2.7.0:
-    optional: true
+  promise-limit@2.7.0: {}
 
   proxy-addr@2.0.8:
     dependencies:
@@ -6705,8 +6737,7 @@ snapshots:
 
   wrappy@1.0.2: {}
 
-  ws@8.23.4:
-    optional: true
+  ws@8.23.4: {}
 
   wsl-utils@0.4.0:
     dependencies:

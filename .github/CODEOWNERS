@@ -1,0 +1,12 @@
+# The files whose change needs the product owner's approval: AGENTS.md, "Changes and review".
+# When that list changes, this one changes in the same pull request. A file without an owner here needs no approval for its path.
+# Code from outside always needs it, and so does a skill that is not an exact copy: the review checks both.
+/AGENTS.md @os-zhuang
+/CLAUDE.md @os-zhuang
+/LICENSE* @os-zhuang
+/CLA.md @os-zhuang
+/.github/ @os-zhuang
+/.claude/ @os-zhuang
+
+# No owner: exact copies of the platform's skills need no approval, and GitHub cannot tell whether a copy is exact.
+/.claude/skills/

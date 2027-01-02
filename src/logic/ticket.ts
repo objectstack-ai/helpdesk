@@ -1,4 +1,4 @@
-import type { HookContext } from '@objectstack/spec/data';
+import type { AppRecordWrite, HookContext } from '@objectstack/spec/data';
 import type { ActionContext } from '@objectstack/spec/ui';
 
 /** The queue of src/security/queues.ts, which holds everybody in the support team. */
@@ -9,15 +9,62 @@ export type Api = Pick<ActionContext['api'], 'object'>;
 
 export const refuse = (code: string) => Object.assign(new Error(code), { code });
 
-/** Holds the ticket until what runs now is stored or refused. So a colleague who closes, solves or answers it at the same moment waits, or went first. */
-export const holdTicket = (api: Api, id: string) =>
-  api.object('svc_ticket').findOne({ where: { id }, fields: ['id', 'status', 'owner_id', 'contact', 'solved_at'], lockRows: true });
+const HELD = ['id', 'status', 'owner_id', 'contact', 'solved_at', 'close_reason'] as const;
 
-/** The same for whatever a closed ticket refuses. */
-export const holdOpenTicket = async (api: Api, id: string) => {
-  const ticket = await holdTicket(api, id);
+/**
+ * Reads tickets and holds them until what runs now is stored or refused. So a colleague who closes, solves or answers one at the same moment waits, or
+ * went first. Several are held in one step, in the order of their ids.
+ *
+ * PLATFORM-GAP objectstack-ai/objectstack#48213: the database of the cloud cannot hold a record and answers 501. There the tickets are read without.
+ * Every other refusal goes through: 428 says that we forgot the transaction. Two people at the same moment then both pass the checks, and `changeTicket`
+ * lets one of them through. What is left there until the platform holds records:
+ * - Put back at the moment it is solved or closed, a ticket can end solved or closed without an owner, also with short transactions: the platform writes
+ *   the owner, in none.
+ * - Where `ctx.api.transaction` opens none, what was written first stays. A message, an answer or a note can come onto a ticket that was closed in that
+ *   moment: the person is told that it is closed, the words are stored, and the time of the first answer can be missing. A message can outlive a ticket
+ *   that the administrator deletes in that moment. Two tickets can each be closed as the duplicate of the other.
+ */
+export const holdTickets = async (api: Api, ids: string[]) => {
+  const tickets = api.object('svc_ticket');
+  const query = { where: { id: { $in: ids } }, fields: [...HELD] };
+  try {
+    return await tickets.find({ ...query, lockRows: true });
+  } catch (error) {
+    const { code, status } = error as { code?: string; status?: number };
+    if (code !== 'NOT_IMPLEMENTED' || status !== 501) throw error;
+    return tickets.find(query);
+  }
+};
+
+export const holdTicket = async (api: Api, id: string) => (await holdTickets(api, [id])).at(0);
+type Held = Awaited<ReturnType<typeof holdTicket>>;
+type Change = AppRecordWrite<'svc_ticket'> & { id?: never };
+
+/** What a closed ticket refuses. */
+export const whenOpen = (ticket: Held) => {
   if (!ticket || ticket.status === 'closed') throw refuse('TICKET_CLOSED');
   return ticket;
+};
+export const holdOpenTicket = async (api: Api, id: string) => whenOpen(await holdTicket(api, id));
+
+const TRIES = 5;
+
+/**
+ * Looks at the ticket, and changes it as `decide` says, or not at all when that refuses. The write expects what was looked at: when a colleague has moved
+ * the ticket since, it changes nothing, and `decide` is asked again about the ticket as it is now. That happens only where a ticket cannot be held.
+ */
+export const changeTicket = async (api: Api, id: string, decide: (ticket: Held) => Change | Promise<Change>) => {
+  for (let tried = 0; tried < TRIES; tried++) {
+    const ticket = await holdTicket(api, id);
+    const change = await decide(ticket);
+    try {
+      await api.object('svc_ticket').update({ id, ...change }, { expect: { status: ticket?.status, owner_id: ticket?.owner_id ?? null } });
+      return;
+    } catch (error) {
+      if ((error as { code?: string }).code !== 'CONCURRENT_UPDATE') throw error;
+    }
+  }
+  throw refuse('TICKET_BUSY');
 };
 
 /** The company follows from the contact when it is empty, and is never another one than the contact's. */
@@ -61,6 +108,6 @@ export async function ticketChanged(ctx: HookContext<'svc_ticket', 'beforeUpdate
   const putBack = 'owner_id' in input && !input.owner_id && previous.owner_id && staysInQueue;
   if (!putBack) return;
   // A colleague may be solving it at this moment: hold the ticket, and look at its status as it is then.
-  const ticket = await ctx.api.object('svc_ticket').findOne({ where: { id: previous.id }, fields: ['id', 'status'], lockRows: true });
+  const ticket = await holdTicket(ctx.api, previous.id);
   if (!IN_WORK.includes(ticket?.status ?? '')) throw refuse('TICKET_NOT_IN_WORK');
 }
