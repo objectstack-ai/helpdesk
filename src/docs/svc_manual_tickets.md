@@ -78,10 +78,10 @@ Close a ticket when nobody has to do anything about it any more. Nothing closes 
 | **Duplicate** | Another ticket asks the same. Choose that one in **Duplicate Of**. | agent and team lead |
 | **Invalid** | Spam, or not a question for the team. | agent and team lead |
 
+<!-- PLATFORM-GAP objectstack-ai/objectstack#48411: behind a long subject the dropdown shows neither contact nor time. -->
 - You can close any ticket that is not closed yet, also one of a colleague or one that nobody has.
 - Leave **Duplicate Of** empty for the other two reasons. A ticket that is itself closed as a duplicate cannot be chosen there: choose the one that it
   repeats. While a closed duplicate names a ticket, that ticket cannot be deleted.
-<!-- PLATFORM-GAP objectstack-ai/objectstack#48411: behind a long subject the dropdown shows neither contact nor time. -->
 - Not sure which ticket is repeated? Press **Browse all records** in **Duplicate Of**: the table shows the contact and the time of each ticket.
 - To close several at once, tick two or more in a list and press **Close** in the bar below it. Choose the reason, then press **Next** and **Run**. The app
   says for each ticket whether it was closed. Duplicates are closed one by one. On a phone a list has no boxes to tick: close one ticket at a time there.

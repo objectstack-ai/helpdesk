@@ -68,9 +68,9 @@ order: 2
 | **重复** | 另一张工单问的是同一件事。在**重复于**里选择那一张。 | 客服和组长 |
 | **无效** | 垃圾信息，或者不是团队该处理的问题。 | 客服和组长 |
 
+<!-- PLATFORM-GAP objectstack-ai/objectstack#48411: behind a long subject the dropdown shows neither contact nor time. -->
 - 只要还没有关闭，任何工单都可以关闭，包括同事的和还没有负责人的。
 - 选另外两个原因时，**重复于**请留空。本身已作为重复工单关闭的，不能选在这里，请选择它所重复的那张工单。一张工单只要还被已关闭的重复工单指明，就不能删除。
-<!-- PLATFORM-GAP objectstack-ai/objectstack#48411: behind a long subject the dropdown shows neither contact nor time. -->
 - 不确定重复的是哪一张？在**重复于**里点**浏览全部记录**，表格会显示每张工单的联系人和时间。
 - 要一次关闭几张，在列表里勾选两张或更多，点列表下方出现的**关闭**，选择原因，再点**下一步**和**执行**。系统会逐张说明是否已关闭。重复工单要一张一张地关闭。手机上的列表没有勾选框，请一次关闭一张。
 

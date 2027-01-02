@@ -1,4 +1,4 @@
-import { devices, expect, test, type Page } from '@playwright/test';
+import { devices, expect, test, type Locator, type Page } from '@playwright/test';
 import { startApp, type RunningApp, type User } from '../kit/app';
 import { openAs } from './sign-in';
 
@@ -21,12 +21,12 @@ const { defaultBrowserType: _, ...iPhone } = devices['iPhone 13'];
 const ENGLISH = {
   locale: 'en-US', more: /^More/, close: 'Close', reason: 'Reason for Closing', send: 'Close the Ticket', solved: 'Solved', duplicate: 'Duplicate', invalid: 'Invalid',
   duplicateOf: 'Duplicate Of', onlyLead: 'Only a team lead can close a ticket as solved.', needsTicket: /^With the reason Duplicate, choose the ticket/, openAgain: 'Open Again',
-  followUp: 'Create a Follow-Up Ticket', create: 'Create the Ticket', subject: 'Subject', question: 'Question', locked: 'Locked', answer: 'Log an Answer', firstSolved: 'First Solved At', count: 'Opened Again', edit: 'Edit', duplicates: /^Duplicates/, followUps: /^Follow-Up Tickets/, open: 'Open', none: 'No related records found', add: /^(New|Add)\b(?! (a Note|calculation))/, browse: 'Browse all records', columns: ['Ticket', 'Contact', 'Created At', 'Status'], next: 'Next', run: 'Run', done: 'Done',
+  followUp: 'Create a Follow-Up Ticket', create: 'Create the Ticket', subject: 'Subject', question: 'Question', locked: 'Locked', answer: 'Log an Answer', firstSolved: 'First Solved At', count: 'Opened Again', edit: 'Edit', duplicates: /^Duplicates/, followUps: /^Follow-Up Tickets/, open: 'Open', none: 'No related records found', add: /^(New|Add)\b(?! (a Note|calculation))/, created: 'Created At', browse: 'Browse all records', columns: ['Contact', 'Created At', 'Ticket', 'Status'], next: 'Next', run: 'Run', done: 'Done',
 };
 const CHINESE = {
   locale: 'zh-CN', more: /^更多/, close: '关闭', reason: '关闭原因', send: '关闭工单', solved: '已解决', duplicate: '重复', invalid: '无效',
   duplicateOf: '重复于', onlyLead: '只有组长能以“已解决”关闭工单。', needsTicket: /^原因为“重复”时，请选择/, openAgain: '重新打开',
-  followUp: '新建后续工单', create: '新建工单', subject: '标题', question: '问题', locked: '已锁定', answer: '登记答复', firstSolved: '首次解决时间', count: '重新打开次数', edit: '编辑', duplicates: /^重复工单/, followUps: /^后续工单/, open: '待处理', none: '暂无相关记录', add: /^(新建|添加)(?!备注|统计)/, browse: '浏览全部记录', columns: ['工单', '联系人', '创建时间', '状态'], next: '下一步', run: '执行', done: '完成',
+  followUp: '新建后续工单', create: '新建工单', subject: '标题', question: '问题', locked: '已锁定', answer: '登记答复', firstSolved: '首次解决时间', count: '重新打开次数', edit: '编辑', duplicates: /^重复工单/, followUps: /^后续工单/, open: '待处理', none: '暂无相关记录', add: /^(新建|添加)(?!备注|统计)/, created: '创建时间', browse: '浏览全部记录', columns: ['联系人', '创建时间', '工单', '状态'], next: '下一步', run: '执行', done: '完成',
 };
 const WALKS = [
   { ...ENGLISH, screen: 'a computer', use: {} },
@@ -36,6 +36,20 @@ const WALKS = [
 ];
 const logged = async (subject: string, of = contact) => (await agent.create('svc_ticket', { subject, description: 'There is no sound.', contact: of })).id;
 const ticket = async (id: string) => (await agent.call('GET', `/data/svc_ticket/${id}`)).data.record;
+/** How far a text reaches beyond what a person sees without scrolling sideways: beyond the screen, or a box around it that cuts it off. */
+const outOfSight = (text: Locator) =>
+  text.evaluate((element) => {
+    const range = document.createRange();
+    range.selectNodeContents(element);
+    const { left, right, width } = range.getBoundingClientRect();
+    let [from, to] = [0, window.innerWidth];
+    for (let box = element.parentElement; box; box = box.parentElement) {
+      if (getComputedStyle(box).overflowX === 'visible') continue;
+      const edge = box.getBoundingClientRect();
+      [from, to] = [Math.max(from, edge.left), Math.min(to, edge.right)];
+    }
+    return width ? Math.max(0, Math.ceil(from - left), Math.ceil(right - to)) : Infinity;
+  });
 
 for (const { screen, use, locale, ...words } of WALKS) {
   test.describe(`in ${locale} on ${screen}`, () => {
@@ -109,7 +123,10 @@ for (const { screen, use, locale, ...words } of WALKS) {
       await expect(page.getByText(words.locked).first()).toBeVisible();
       await openTab(words.duplicates);
       await expect(tabs.getByRole('tab', { name: words.duplicates })).toContainText('2');
-      for (const text of ['Clara Whitmore', '+12025550112', 'Omar Reyes', '+12025550199']) await expect(panel.getByText(text).first()).toBeVisible();
+      for (const text of ['Clara Whitmore', '+12025550112', 'Omar Reyes', '+12025550199']) {
+        await expect(panel.getByText(text).first()).toBeVisible();
+        await expect.poll(() => outOfSight(panel.getByText(text).first()), text).toBe(0);
+      }
       await expect(panel.getByRole('button', { name: words.add })).toHaveCount(0); // only the buttons of a ticket bring one in here
       await openTab(words.followUps);
       await expect(tabs.getByRole('tab', { name: words.followUps })).toContainText('1');
@@ -124,7 +141,7 @@ for (const { screen, use, locale, ...words } of WALKS) {
     });
 
     test('an agent tells by contact and time which ticket is repeated', async ({ page }) => {
-      const subject = `Twice ${locale} ${screen}`;
+      const subject = `Twice ${locale} ${screen}, and it goes on for a while because the customer told the whole story in the first line`;
       const [id] = [await logged(subject), await logged(subject), await logged(subject, another)];
       await openAs(page, app, agent, `svc_ticket/record/${id}`);
       await openMenu(page);
@@ -137,7 +154,8 @@ for (const { screen, use, locale, ...words } of WALKS) {
       const rows = table.getByRole('row').filter({ hasText: subject });
       await expect(rows).toHaveCount(2);
       const row = rows.filter({ hasText: 'Omar Reyes' });
-      await expect(row).toContainText(String(new Date().getFullYear()));
+      const time = row.getByRole('cell').nth(words.columns.indexOf(words.created)).getByText(/\d:\d\d/).first();
+      for (const text of [row.getByText('Omar Reyes').first(), time]) expect(await outOfSight(text)).toBe(0); // both, however long the subject is
       expect((await row.innerText()).match(/\d{6}/g)).toHaveLength(1); // the number stands there once
       await row.click();
       await expect(table).toBeHidden();

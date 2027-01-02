@@ -31,10 +31,10 @@ export const Ticket = ObjectSchema.create({
   relatedLists: [
     { list: 'svc_reply', columns: ['body', 'direction', 'happened_at', 'channel', 'created_by'] },
     { list: 'svc_note', columns: ['body', 'created_by', 'created_at'] },
+    'sys_attachment',
     // Who else asked the same, with the number to call each of them back.
     { list: 'svc_ticket.duplicate_of', label: 'Duplicates', columns: ['ticket_number', 'contact', 'contact_phone', 'subject', 'created_at'] },
     { list: 'svc_ticket.previous_ticket', label: 'Follow-Up Tickets', columns: ['ticket_number', 'subject', 'status', 'created_at'] },
-    'sys_attachment',
     'sys_activity',
   ],
   // The order of a new ticket too, which leaves out what nobody enters there: contact and question come first.
@@ -119,10 +119,12 @@ export const Ticket = ObjectSchema.create({
     },
     duplicate_of: {
       type: 'lookup', label: 'Duplicate Of', reference: 'svc_ticket', deleteBehavior: 'restrict', readonly: true,
-      // What tells two tickets about the same thing apart when one is chosen. The title holds the number already.
+      // Who asked and when tell two tickets about the same thing apart. They come before the title, which is as wide as the longest subject and would push them
+      // out of sight on a phone. The title holds the number already.
       // PLATFORM-GAP objectstack-ai/objectstack#48411: behind a long subject the dropdown shows neither. The table under *Browse all records* does.
       // PLATFORM-GAP objectstack-ai/objectstack#48412: the tickets of the same contact cannot come first.
-      lookupColumns: ['display_title', 'contact', 'created_at', 'status'],
+      // PLATFORM-GAP objectstack-ai/objectstack#48429: a click on the heading *Ticket*, a formula, puts an error in the place of the table.
+      lookupColumns: ['contact', 'created_at', 'display_title', 'status'],
       requiredWhen: P`record.close_reason == 'duplicate'`,
     },
     previous_ticket: { type: 'lookup', label: 'Previous Ticket', reference: 'svc_ticket', readonly: true },
