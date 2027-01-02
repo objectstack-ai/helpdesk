@@ -107,7 +107,7 @@ export const zh: HomeText = {
   yours: {
     title: '自己部署，也可以自己改',
     parts: [
-      ['在你自己的服务器上', 'HotService 装在你自己的 ObjectStack 服务器上，数据也留在那里。它不需要其他服务的账号，也不需要密钥。', '怎么安装', '/install'],
+      ['在你自己的服务器上', 'HotService 可以装在你自己的 ObjectStack 服务器上，数据也留在那里；也可以装在 ObjectOS Cloud 上。它不需要其他服务的账号，也不需要密钥。', '怎么安装', '/install'],
       ['开源', '整个应用由看得懂的定义组成，你或你的 AI 代理都能读、能改。许可证是 AGPL-3.0-only，需要其他条款时有商业许可证。', '怎么改', '/change'],
     ],
   },
