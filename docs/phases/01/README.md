@@ -2,7 +2,8 @@
 
 The team logs what customers ask by telephone and chat, answers, and finds the answer in its own articles. A public form can make a ticket too.
 No customer signs in, and the app sends and receives no mail. The product owner agreed to it on 2027-01-01;
-the words are on #14. The product list came on 2027-01-02, with the words on #58.
+the words are on #14. The product list came on 2027-01-02, with the words on #58; putting a ticket on hold,
+entering an exchange later, the articles of a ticket and looking at an article again came the same day, with the words on #61, #59, #60 and #6.
 
 This is the source for the cards of the phase. Where a card and this page differ, the page holds, and the difference is a finding.
 
@@ -33,7 +34,11 @@ People, notices, files and the history of changes are the platform's. **Teams ar
 | `contact`, `customer` | the contact is required, unless the ticket carries what a sender of the form typed. The company never is: a person may have none. It follows from the contact. When both are there, the server refuses a company that is not the contact's |
 | `ticket_type`, `priority` | type is optional; priority is low, normal, high or urgent, and starts as normal |
 | `product` | optional, one of `svc_product`. Only active ones are offered; the server does not refuse another, so an old ticket and its follow-up keep theirs |
-| `status` | open, waiting for the customer, solved, closed. Starts as open |
+| `status` | open, waiting for the customer, on hold, solved, closed. Starts as open |
+| `status_since` | written by the app, never by hand: since when the ticket has its status. On a new one it is `asked_at`, or now. When the status changes it takes the time of the exchange that changed it, or now when a button did. It stays when the status stays |
+| `asked_at` | when the customer asked; empty means when it was logged. Not in the future, not more than 30 days ago. Later it can be changed only while the ticket is open and has no message or answer |
+| `follow_up_on`, `hold_reason` | the day to look again and why it waits. Written by *Put on hold*, never by hand. Whatever leaves *on hold* clears both |
+| `articles`, `article_missing` | which articles solved it, and whether one is missing. Optional, and both may be given. ⛔ A customer never sees them |
 | `source` | telephone, chat, mail, in person (`visit`), web form. Required; starts as telephone; the form sets its own. *Mail* only notes the channel, nothing is sent |
 | owner and queue | the platform's. Every ticket carries the default queue, so that it can be put back. One an agent logs is theirs; one from the form waits to be claimed |
 | `first_replied_at`, `solved_at`, `closed_at`, `close_reason` | written by the app, never by hand. The first answer is the earliest time noted on an answer. Opening again clears the other two and the reason |
@@ -43,10 +48,12 @@ People, notices, files and the history of changes are the platform's. **Teams ar
 | `previous_ticket` | on a follow-up ticket, the closed one before it |
 | `submitted_name`, `submitted_company`, `submitted_contact` | what the sender of the form typed. Unverified, and never matched by itself |
 
-`svc_reply`: ticket, `direction` (customer, team), `channel`, `body`, `happened_at`, `still_ours` (an answer after which we still have work to do). `svc_note`: ticket, `body`. Both keep their author.
+`svc_reply`: ticket, `direction` (customer, team), `channel`, `body`, `happened_at`, `still_ours` (an answer after which we still have work to do),
+`logged_later` (written by the app when it was logged more than 10 minutes after it happened). `svc_note`: ticket, `body`. Both keep their author.
 
 `svc_article`: `title`, `body` (Markdown), `category`, `status` (draft, published, withdrawn), `audience` (everybody, customers, team), `products`
-(several of `svc_product`; empty when it is about none in particular), `version` (text; with several products it says whose version it is), `published_at`. In phase 1 only the team reads articles; the audience takes effect with the portal.
+(several of `svc_product`; empty when it is about none in particular), `version` (text; with several products it says whose version it is), `published_at`,
+`review_on` (the day to look at it again; may be empty), `reviewed_at`. In phase 1 only the team reads articles; the audience takes effect with the portal.
 
 ## States of a ticket
 
@@ -54,15 +61,21 @@ People, notices, files and the history of changes are the platform's. **Teams ar
 |---|---|---|
 | open | created; the customer said something new; opened again | an answer makes it wait for the customer; it can be solved at once |
 | waiting for the customer | an answer was logged | the customer comes back: open. Silence: an agent marks it solved |
+| on hold | *Put on hold*, with a day and a reason | the customer says something new: open. *Resume*: open. An answer or a note leaves it on hold. It can be solved or closed |
 | solved | *Mark as solved* | the customer comes back: open |
 | closed | closed from any status, with a reason: solved, duplicate, invalid | content is locked. A new question makes a follow-up ticket. A team lead can open it again; closing time and reason are then cleared, and the activity of the ticket shows them for 14 days |
 
-Nothing closes by itself.
+Nothing closes by itself, and no status changes by itself. On its day a ticket on hold stands in *mine* again, or in *to claim* when nobody has it, and is still on hold.
+
+**Only the newest exchange moves a ticket.** One that is entered later moves it when no other is later and it is not before `status_since`, both compared by the
+minute. Otherwise it is kept and moves nothing: a call from before the solving does not open the ticket again.
 
 | Status now | Buttons on the ticket |
 |---|---|
 | open or waiting, nobody has it | claim; change the owner (team lead); log a customer message; add a note; link a contact; close |
-| open or waiting, somebody has it | log an answer; log a customer message; add a note; mark as solved; put back; change the owner (team lead); link a contact; close |
+| open or waiting, somebody has it | log an answer; log a customer message; add a note; mark as solved; put on hold; put back; change the owner (team lead); link a contact; close |
+| on hold, nobody has it | claim; resume; change the owner (team lead); log a customer message; add a note; link a contact; close |
+| on hold, somebody has it | log an answer; resume; log a customer message; add a note; mark as solved; put on hold again, for another day or reason; change the owner (team lead); link a contact; close |
 | solved | log an answer; log a customer message; add a note; open again; change the owner (team lead); link a contact; close |
 | closed | create a follow-up ticket; open again (team lead). The platform offers a lead *Change the owner* too; the lock refuses it |
 
@@ -91,8 +104,8 @@ The platform's standard list, record page and form, everywhere. ⛔ No page of o
 
 | Menu | List views | On the record |
 |---|---|---|
-| Tickets | mine, to claim, all unsolved, waiting for the customer, solved, closed | details on the left; tabs for replies, internal notes, files and history; up to three buttons of ours in view and the others under *More* |
-| Articles | published, drafts, all; filter by category and product | text, where it holds, files |
+| Tickets | mine, to claim, all unsolved, waiting for the customer, on hold, solved, closed, article missing. The first four show `status_since`: by priority, then the earliest first. *On hold* is everybody's, the earliest day first | details on the left; tabs for replies, internal notes, files and history; up to three buttons of ours in view and the others under *More* |
+| Articles | published, drafts, all, due for review; filter by category and product | text, where it holds, files, the tickets it was used for |
 | Companies, contacts | all | their contacts and tickets |
 | Settings | ticket types, products, article categories, ready answers | standard form; a product lists its tickets and articles |
 
@@ -127,17 +140,21 @@ standard page of the ticket does not list them.
 | Button | Who | What it does |
 |---|---|---|
 | Claim | members of the queue | the platform's own. When two press at once, one gets it |
-| Log an answer | agent, lead | text, and the channel it was given by. A ready answer can be chosen; what the agent types is added to it. The ticket waits for the customer, or stays open with *still ours to do* |
-| Log a customer message | agent, lead | text and channel; the ticket is open again |
+| Log an answer | agent, lead | text, and the channel it was given by. A ready answer can be chosen; what the agent types is added to it. When it happened may be given, empty means now. The ticket waits for the customer, or stays open with *still ours to do*; one on hold stays on hold |
+| Log a customer message | agent, lead | text and channel, and when it happened, as above; the ticket is open again |
 | Add a note | agent, lead | the status stays |
-| Mark as solved | agent, lead | only when somebody has the ticket |
-| Put back into the queue | the owner, lead | nobody has it, and it can be claimed again |
+| Mark as solved | agent, lead | only when somebody has the ticket. Asks for the articles used and whether one is missing; neither is required |
+| Put on hold | agent, lead; only when somebody has the ticket | asks for the day, from tomorrow to a year from now, and the reason. Pressed again it changes them |
+| Resume | agent, lead; only on hold | the ticket is open. It does not count as opened again |
+| Put back into the queue | the owner, lead | nobody has it, and it can be claimed again. Refused on hold: resume first |
 | Change the owner | lead | the platform's own, on a ticket and on several in the list. ⛔ No button of our own beside it |
 | Open again | agent and lead when solved, lead only when closed | |
 | Close | agent as duplicate or invalid; lead for any reason | asks for the reason, and for the ticket it repeats when that is *duplicate*. In the list several are closed at once by the same rule, never as duplicate |
-| Create a follow-up ticket | agent, lead; only on a closed ticket | takes over contact, company, product and the old ticket |
+| Create a follow-up ticket | agent, lead; only on a closed ticket | takes over contact, company, product and the old ticket, not the articles |
+| Article written | lead, also on a closed ticket | takes off `article_missing` and changes nothing else |
 | Link a contact | agent, lead; only while a ticket from the form has none | an existing contact, or a new one from what the sender typed |
-| Publish, withdraw an article | lead | |
+| Publish, withdraw an article | lead | *Publish* asks for the day to look at it again, which may stay empty |
+| Reviewed | lead; only on a published article | notes the time, and asks for the next day or for no further review. Nothing is withdrawn by a day that has come, and nobody is notified |
 
 ## The public form
 
@@ -204,7 +221,12 @@ otherwise says so before it goes on.
 
 12. **`svc_product`, `svc_canned_reply` and `svc_article_category` are `public_read_write`** like a company, and the permission sets decide who changes them (ran for
     products). Under `public_read` a record without an owner is changed by its creator alone, so a lead could not correct what another lead made. The name of a product
-    is unique in the organization. One in use is switched off, not deleted, and a closed ticket keeps its product.
+    is unique in the organization. A product in use is switched off, not deleted, and a closed ticket keeps its product.
+
+13. **"Mine" holds a ticket on hold whose day has come** (ran on PostgreSQL)**:** the owner, the three unsolved statuses, and one group *any of*: open or waiting, or the day
+    is today or earlier. ⛔ No job. The day is checked by a validation rule of the field, where `today()` knows the time zone of the organization, and only when it changes.
+14. **`status_since` and `follow_up_on` join what the buttons expect when they write,** because the database of the cloud holds no record. Tickets from before `status_since`
+    get theirs from an upgrade script of the app, which the platform does not have yet (objectstack-ai/objectstack#48137). ⛔ No filling in when a ticket is opened.
 
 ## Not in phase 1
 
