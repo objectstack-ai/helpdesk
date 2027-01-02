@@ -43,10 +43,16 @@ export async function replyDeletedOrRestored(ctx: HookContext<'svc_reply', 'afte
 
 // The buttons. Who may press one is its `requiredPermissions`; the ticket is checked here, because a button runs with the rights of the system.
 
-export async function logAnswer({ body, channel, still_ours }: { body: string; channel: Way; still_ours?: boolean }, ctx: ActionContext<'svc_ticket'>) {
+/** The platform has looked up the ready answer before with the rights of who presses: somebody who may not read it gets no further. */
+export async function logAnswer({ ready_answer, body, channel, still_ours }: { ready_answer?: string; body?: string; channel: Way; still_ours?: boolean }, ctx: ActionContext<'svc_ticket'>) {
   await ctx.api.transaction(async () => {
     if (!(await holdOpenTicket(ctx.api, ctx.recordId)).owner_id) throw refuse('NOBODY_HAS_TICKET');
-    await ctx.api.object('svc_reply').insert({ ticket: ctx.recordId, direction: 'team', body, channel, still_ours: still_ours === true });
+    const ready = ready_answer ? await ctx.api.object('svc_canned_reply').findOne({ where: { id: ready_answer }, fields: ['id', 'body', 'active'] }) : null;
+    // The dialog offers only active ones, and any other id can still be sent.
+    if (ready_answer && !ready?.active) throw refuse('READY_ANSWER_NOT_ACTIVE');
+    const text = [ready?.body, body].map((part) => part?.trim()).filter(Boolean).join('\n\n');
+    if (!text) throw refuse('ANSWER_EMPTY');
+    await ctx.api.object('svc_reply').insert({ ticket: ctx.recordId, direction: 'team', body: text, channel, still_ours: still_ours === true });
   });
 }
 

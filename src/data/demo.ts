@@ -1,5 +1,5 @@
 import { defineSeed } from '@objectstack/spec/data';
-import { Contact, Customer, TicketType } from '../objects/index.js';
+import { CannedReply, Contact, Customer, TicketType } from '../objects/index.js';
 import { chinese, english } from './languages.js';
 
 // Everybody and everything here is made up. The telephone numbers are of +1 202 555 0100 to 0199, which are kept for fiction. China keeps none, so the
@@ -33,6 +33,14 @@ export const demoCompany = [
       { name: 'Refund', description: 'They want their money back.', sort_order: 30 },
     ],
   }),
+  defineSeed(CannedReply, {
+    ...english,
+    records: [
+      { name: 'Forgotten password', body: 'Press "Forgot password" on the sign-in page and enter your mail address.\nThe link we send you works for one hour. Look in the junk folder too.' },
+      { name: 'Refund is on its way', body: 'We have sent the money back. It is on your account within five working days.' },
+      { name: 'Closed over the holidays', body: 'We are closed from December 24 to January 1, and answer you on January 2.', active: false },
+    ],
+  }),
   defineSeed(Customer, {
     ...chinese,
     records: [
@@ -57,6 +65,14 @@ export const demoCompany = [
       { name: '故障', description: '功能不正常。', sort_order: 10 },
       { name: '咨询', description: '想知道怎么操作。', sort_order: 20 },
       { name: '退款', description: '要求退钱。', sort_order: 30 },
+    ],
+  }),
+  defineSeed(CannedReply, {
+    ...chinese,
+    records: [
+      { name: '忘记密码', body: '请在登录页点“忘记密码”，填写您的邮箱。\n我们发送的链接一小时内有效，也请看一下垃圾邮件。' },
+      { name: '退款已办理', body: '款项已经退回，五个工作日内到账。' },
+      { name: '国庆放假', body: '我们 10 月 1 日至 7 日放假，8 日答复您。', active: false },
     ],
   }),
 ];

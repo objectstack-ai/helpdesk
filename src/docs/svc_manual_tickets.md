@@ -56,6 +56,7 @@ the ticket what was said. The app sends nothing to the customer.
 | **Mark as Solved** | The question is done. The customer may still come back to it. | is solved |
 | **Open Again**, under the three dots of a solved ticket | It is not done after all. | is open |
 
+- The same answer as so often? Choose it in **Ready Answer** instead of typing it. The page *Ready Answers* says more.
 - Choose the **Channel**: telephone, chat, mail or in person. The app notes the time.
 - You answered, and there is still something to do for you? Tick **Still ours to do**. The ticket then stays open.
 - You can do this on the ticket of a colleague too. It stays with the colleague.

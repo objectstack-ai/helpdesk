@@ -61,6 +61,15 @@ describe.each([['short transactions', true], ['no transactions', false]])('on a 
     expect((await read(id)).subject).toBe(shortTransactions ? 'No sound' : 'Changed');
   });
 
+  it('an agent answers with a ready answer, and one that is not active is refused', async () => {
+    const [ready, old] = await Promise.all([true, false].map(async (active) => (await app.stack.rows('svc_canned_reply', { active }))[0] as Record<string, any>));
+    const id = await log();
+    expect(await press(agent, 'svc_log_answer', id, { ...ANSWER, ready_answer: old.id })).toMatchObject({ status: 409, code: 'READY_ANSWER_NOT_ACTIVE' });
+    expect([await on('svc_reply', id), (await read(id)).status]).toEqual([[], 'open']);
+    await done(press(agent, 'svc_log_answer', id, { ...ANSWER, ready_answer: ready.id }));
+    expect((await on('svc_reply', id))[0].body).toBe(`${ready.body}\n\n${ANSWER.body}`);
+  });
+
   it('an agent answers, notes, solves, opens again, puts back and closes, and goes on with a new ticket', async () => {
     const id = await log();
     await done(press(agent, 'svc_log_answer', id, ANSWER));

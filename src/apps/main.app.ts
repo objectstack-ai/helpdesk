@@ -15,7 +15,10 @@ export default defineApp({
       type: 'group',
       label: 'Settings',
       icon: 'settings',
-      children: [{ id: 'nav_ticket_types', type: 'object', objectName: 'svc_ticket_type', label: 'Ticket Types', icon: 'tags' }],
+      children: [
+        { id: 'nav_ticket_types', type: 'object', objectName: 'svc_ticket_type', label: 'Ticket Types', icon: 'tags' },
+        { id: 'nav_canned_replies', type: 'object', objectName: 'svc_canned_reply', label: 'Ready Answers', icon: 'message-square-text' },
+      ],
     },
   ],
 });

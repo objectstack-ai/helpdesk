@@ -23,6 +23,7 @@ export const zhHans: TranslationData = {
         nav_contacts: { label: '联系人' },
         nav_settings: { label: '设置' },
         nav_ticket_types: { label: '工单类型' },
+        nav_canned_replies: { label: '常用答复' },
       },
     },
   },
@@ -79,8 +80,18 @@ export const zhHans: TranslationData = {
           label: '登记答复',
           submitText: '登记答复',
           successMessage: '答复已登记。',
-          params: { still_ours: { label: '我们还有事要做', helpText: '工单保持待处理，而不是等客户回复。' } },
-          refusals: { TICKET_CLOSED: { message: TICKET_CLOSED }, TICKET_BUSY: { message: TICKET_BUSY }, NOBODY_HAS_TICKET: { message: NOBODY_HAS_TICKET } },
+          params: {
+            ready_answer: { label: '常用答复', helpText: '答复里先是它的内容，再是你写的内容。' },
+            body: { helpText: '选了常用答复时，这里可以不填。' },
+            still_ours: { label: '我们还有事要做', helpText: '工单保持待处理，而不是等客户回复。' },
+          },
+          refusals: {
+            TICKET_CLOSED: { message: TICKET_CLOSED },
+            TICKET_BUSY: { message: TICKET_BUSY },
+            NOBODY_HAS_TICKET: { message: NOBODY_HAS_TICKET },
+            ANSWER_EMPTY: { message: '请填写内容，或选择一条常用答复。' },
+            READY_ANSWER_NOT_ACTIVE: { message: '这条常用答复已停用。请选择另一条，或自己填写内容。' },
+          },
         },
         svc_log_message: {
           label: '登记客户消息',
@@ -205,11 +216,22 @@ export const zhHans: TranslationData = {
       },
       _views: { default: { label: '全部工单类型' } },
     },
+    svc_canned_reply: {
+      label: '常用答复',
+      pluralLabel: '常用答复',
+      description: '客服团队经常用来答复客户的一段话。',
+      fields: {
+        name: { label: '名称', help: '方便团队查找，不会写进答复。' },
+        body: { label: '内容' },
+        active: { label: '启用', help: '内容不再适用时关闭。关闭后，登记答复时不再列出它。' },
+      },
+      _views: { default: { label: '全部常用答复' } },
+    },
   },
   permissions: {
     svc_everybody: { label: '所有人', description: '不给任何权限。在客服团队工作的人另外获得“客服”或“组长”岗位。' },
-    svc_agent: { label: '客服', description: '登记、认领、答复、解决和关闭工单，维护客户和联系人，查看工单类型。' },
-    svc_team_lead: { label: '组长', description: '能做客服能做的事，还能把工单转给别人或其他队列、以“已解决”关闭工单、重新打开已关闭的工单。' },
+    svc_agent: { label: '客服', description: '登记、认领、答复、解决和关闭工单，维护客户和联系人，查看工单类型和常用答复。' },
+    svc_team_lead: { label: '组长', description: '能做客服能做的事，还能把工单转给别人或其他队列、以“已解决”关闭工单、重新打开已关闭的工单，以及维护常用答复。' },
   },
   positions: {
     svc_agent: { label: '客服', description: '答复客户。' },

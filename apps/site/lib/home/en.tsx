@@ -91,7 +91,7 @@ export const en = {
     todayList: [
       'Log tickets that come by telephone, chat or mail, or in person',
       'Claim, put back and hand over',
-      'Answers, customer messages and internal notes',
+      'Answers, ready ones too, customer messages and internal notes',
       'Solve, close and open again, follow-up tickets',
       'Companies and contacts, each with their tickets',
       'English and Simplified Chinese, on a computer and a phone',

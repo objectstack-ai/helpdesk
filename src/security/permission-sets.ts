@@ -9,7 +9,7 @@ const change = { allowRead: true, allowEdit: true, allowDelete: true };
 const keep = { allowRead: true, allowCreate: true, allowEdit: true };
 
 /** What everybody in the support team may do. A set that may do more with one of these says so after it. */
-const team = { svc_ticket: keep, svc_reply: change, svc_note: change, svc_customer: keep, svc_contact: keep, svc_ticket_type: read };
+const team = { svc_ticket: keep, svc_reply: change, svc_note: change, svc_customer: keep, svc_contact: keep, svc_ticket_type: read, svc_canned_reply: read };
 
 /** Who administers the platform or the organization. The platform gives these names. */
 const ADMINISTRATORS = ['platform_admin', 'org_owner', 'org_admin'];
@@ -44,7 +44,7 @@ export const EverybodyPermissions = definePermissionSet({
 export const AgentPermissions = definePermissionSet({
   name: 'svc_agent',
   label: 'Agent',
-  description: 'Logs, claims, answers, solves and closes tickets, keeps companies and contacts, and reads the ticket types.',
+  description: 'Logs, claims, answers, solves and closes tickets, keeps companies and contacts, and reads the ticket types and the ready answers.',
   objects: team,
   fields: teamFields,
   rowLevelSecurity: ownOnly,
@@ -55,10 +55,10 @@ export const AgentPermissions = definePermissionSet({
 export const TeamLeadPermissions = definePermissionSet({
   name: 'svc_team_lead',
   label: 'Team Lead',
-  description: 'Does what an agent does, and gives a ticket to another person or queue, closes one as solved, and opens a closed one again.',
+  description: 'Does what an agent does, and gives a ticket to another person or queue, closes one as solved, opens a closed one again, and keeps the ready answers.',
   // `allowTransfer` brings the platform's *Change the owner*. ⛔ No `modifyAllRecords` and no sharing rule that lets somebody edit: people outside the
   // queue could then claim a ticket.
-  objects: { ...team, svc_ticket: { ...keep, allowTransfer: true }, sys_queue: read },
+  objects: { ...team, svc_ticket: { ...keep, allowTransfer: true }, svc_canned_reply: keep, sys_queue: read },
   fields: teamFields,
   rowLevelSecurity: ownOnly,
   systemPermissions: [WorkOnTickets.name, LeadTheTeam.name],
