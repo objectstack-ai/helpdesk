@@ -3,7 +3,7 @@ import { HomeLayout } from 'fumadocs-ui/layouts/home';
 import type { HomeText } from '@/lib/home/en';
 import { more } from '@/lib/home/styles';
 import { sizeOf } from '@/lib/image';
-import { baseOptions } from '@/lib/layout';
+import { baseOptions, languageButton } from '@/lib/layout';
 import { site } from '@/lib/site';
 
 function Section({ title, children, id }: { title: string; children: React.ReactNode; id?: string }) {
@@ -46,7 +46,7 @@ export function Home({ text }: { text: HomeText }) {
   return (
     <HomeLayout
       {...baseOptions}
-      nav={{ ...baseOptions.nav, url }}
+      nav={{ ...baseOptions.nav, url, children: languageButton('lg:hidden') }}
       links={[
         { text: text.nav.docs, url: docs },
         { text: text.nav.covers, url: `${url}#covers` },
