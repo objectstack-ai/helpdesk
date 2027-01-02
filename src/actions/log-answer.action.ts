@@ -15,11 +15,12 @@ export const LogAnswer = defineAction({
   visible: P`record.status != 'closed' && record.owner_id != null`,
   type: 'script',
   params: [
+    // First, because the dialog puts the cursor there: whoever opens it can type at once.
+    { field: 'body', objectOverride: 'svc_reply', required: false, helpText: 'It may stay empty with a ready answer.' },
     {
       name: 'ready_answer', type: 'lookup', reference: 'svc_canned_reply', label: 'Ready Answer', helpText: 'Its text comes first in the answer, then yours.',
       lookupFilters: [{ field: 'active', operator: 'eq', value: true }],
     },
-    { field: 'body', objectOverride: 'svc_reply', required: false, helpText: 'It may stay empty with a ready answer.' },
     { field: 'channel', objectOverride: 'svc_reply', required: true },
     { name: 'still_ours', type: 'boolean', label: 'Still ours to do', helpText: 'The ticket stays open instead of waiting for the customer.' },
   ],

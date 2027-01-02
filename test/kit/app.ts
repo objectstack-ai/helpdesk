@@ -98,8 +98,11 @@ export interface RunningApp {
    * config file, as a customer does who upgrades.
    */
   startAnother(configFile?: string): Promise<string>;
-  /** Installs the build into the running server, as an administrator does with a file, or the same under a higher `version`. For `{ installed: true }`. */
-  install(version?: string): Promise<void>;
+  /**
+   * Installs the build into the running server, as an administrator does with a file, or the same under a higher `version`. For `{ installed: true }`.
+   * `change` makes another version of it, such as one from before an object came.
+   */
+  install(version?: string, change?: (built: any) => any): Promise<void>;
   /** Ends one of the servers at once, as a power cut does: nothing it was doing is finished. */
   kill(origin: string): Promise<void>;
   /** What the servers have printed so far, to look into a call that failed. */
@@ -208,12 +211,12 @@ export const startApp = async (configFile: string, { installed = false } = {}): 
         if (configFile) await build(configFile, itsArtifact);
         return serve(directory, itsArtifact);
       },
-      install: async (version) => {
+      install: async (version, change = (built) => built) => {
         let file = artifact;
         if (version) {
           const built = JSON.parse(await readFile(artifact, 'utf8'));
           file = join(home, `${version}.json`);
-          await writeFile(file, JSON.stringify({ ...built, manifest: { ...built.manifest, version } }));
+          await writeFile(file, JSON.stringify(change({ ...built, manifest: { ...built.manifest, version } })));
         }
         const signIn = ['--email', owner.email, '--password', owner.password];
         await promisify(execFile)(CLI, ['package', 'install', file, '--url', origin, ...signIn], { cwd: home, env: ownSettings() }).catch((error) => {

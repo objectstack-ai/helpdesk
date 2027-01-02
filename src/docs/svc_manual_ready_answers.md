@@ -12,8 +12,8 @@ administrator writes them.
 ## Use One
 
 1. Press **Log an Answer** on the ticket.
-2. Choose it in **Ready Answer**. Type a word of its name or of its text to find it.
-3. Under **Text**, write what you told this customer beside it, or leave the field empty.
+2. Under **Text**, write what you told this customer beside the ready answer, or leave the field empty.
+3. Choose the ready answer in **Ready Answer**. Type a word of its name or of its text to find it.
 4. Choose the **Channel** and press **Log the Answer**.
 
 The ready answer comes first in the saved reply, then a blank line, then what you wrote. To change a word of it, open your reply afterwards and edit it.

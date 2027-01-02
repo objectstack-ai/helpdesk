@@ -52,6 +52,7 @@ it('the answer is the chosen text, a blank line, and what was typed; either one 
     [{ ready_answer: id, body: '' }, TEXT],
     [{ ready_answer: id, body: ' \n ' }, TEXT],
     [{ body: 'Typed alone.' }, 'Typed alone.'],
+    [{ body: '  Indented.\n' }, '  Indented.\n'],
     [{ ready_answer: null, body: 'Typed alone.' }, 'Typed alone.'],
   ] as const) {
     const ticket = await log();
@@ -63,7 +64,7 @@ it('the answer is the chosen text, a blank line, and what was typed; either one 
 
 it('without a ready answer and without a text nothing is logged', async () => {
   const ticket = await log();
-  for (const params of [{}, { body: '' }, { body: ' \n ' }, { ready_answer: null }]) {
+  for (const params of [{}, { body: '' }, { body: ' \n ' }, { ready_answer: null }, { body: 5 }, { body: ['a'] }]) {
     expect(await answer(ticket, params), JSON.stringify(params)).toMatchObject({ status: 400, code: 'ANSWER_EMPTY' });
   }
   expect([await saved(ticket), await status(ticket)]).toEqual([[], 'open']);
@@ -99,27 +100,29 @@ it('a lead changes what another lead wrote', async () => {
   expect((await ask(agent, 'GET', `${OBJECT}/${id}`)).data.record.body).toBe('Shorter.');
 });
 
-it('an agent creates, changes and deletes none, whichever way they ask', async () => {
+/** Each way to write one over the API, with what it changes when it is allowed. */
+const values = { name: 'Written in a test', body: 'Hello' };
+const object = 'svc_canned_reply';
+const WAYS: [what: string, (id: string) => [method: string, path: string, body?: unknown]][] = [
+  ['create', () => ['POST', OBJECT, values]],
+  ['update', (id) => ['PATCH', `${OBJECT}/${id}`, values]],
+  ['delete', (id) => ['DELETE', `${OBJECT}/${id}`]],
+  ['clone', (id) => ['POST', `${OBJECT}/${id}/clone`, {}]],
+  ['createMany', () => ['POST', `${OBJECT}/createMany`, [values]]],
+  ['updateMany', (id) => ['POST', `${OBJECT}/updateMany`, { records: [{ id, data: values }] }]],
+  ['deleteMany', (id) => ['POST', `${OBJECT}/deleteMany`, { ids: [id] }]],
+  ['import', () => ['POST', `${OBJECT}/import`, { format: 'json', rows: [values] }]],
+  ['import over one', (id) => ['POST', `${OBJECT}/import`, { format: 'json', writeMode: 'upsert', matchFields: ['id'], rows: [{ id, ...values }] }]],
+  ['batch create', () => ['POST', '/batch', { operations: [{ object, action: 'create', data: values }] }]],
+  ['batch update', (id) => ['POST', '/batch', { operations: [{ object, action: 'update', id, data: values }] }]],
+  ['batch delete', (id) => ['POST', '/batch', { operations: [{ object, action: 'delete', id }] }]],
+];
+it.each(WAYS)('an agent changes nothing by %s, and the administrator does', async (_, way) => {
   const { id } = await ready();
   const all = async () => (await ask(admin, 'GET', `${OBJECT}?limit=200`)).data.records;
   const before = await all();
-  const values = { name: 'By an agent', body: 'Hello' };
-  const object = 'svc_canned_reply';
-  for (const [method, path, body] of [
-    ['POST', OBJECT, values],
-    ['PATCH', `${OBJECT}/${id}`, values],
-    ['DELETE', `${OBJECT}/${id}`, undefined],
-    ['POST', `${OBJECT}/${id}/clone`, {}],
-    ['POST', `${OBJECT}/createMany`, { records: [values] }],
-    ['POST', `${OBJECT}/updateMany`, { records: [{ id, data: values }] }],
-    ['POST', `${OBJECT}/deleteMany`, { ids: [id] }],
-    ['POST', `${OBJECT}/import`, { format: 'json', rows: [values] }],
-    ['POST', `${OBJECT}/import`, { format: 'json', writeMode: 'upsert', matchFields: ['id'], rows: [{ id, ...values }] }],
-    ['POST', '/batch', { operations: [{ object, action: 'create', data: values }] }],
-    ['POST', '/batch', { operations: [{ object, action: 'update', id, data: values }] }],
-    ['POST', '/batch', { operations: [{ object, action: 'delete', id }] }],
-  ] as const) {
-    const { data } = await ask(agent, method, path, body);
-    expect(await all(), `${method} ${path} ${JSON.stringify(data)}`).toEqual(before);
-  }
+  const refused = await ask(agent, ...way(id));
+  expect(await all(), JSON.stringify(refused)).toEqual(before);
+  const done = await ask(admin, ...way(id)); // the call itself works
+  expect(await all(), JSON.stringify(done)).not.toEqual(before);
 });

@@ -56,6 +56,12 @@ for (const { screen, use, locale, ...words } of WALKS) {
       const dialog = theirs.getByRole('dialog', { name: words.answer });
       await expect(dialog.getByText(words.help)).toBeVisible();
 
+      // Whoever opens it types at once.
+      await expect(dialog.getByRole('textbox', { name: words.text })).toBeFocused();
+      await theirs.keyboard.type('Typed at once');
+      await expect(dialog.getByRole('textbox', { name: words.text })).toHaveValue('Typed at once');
+      await dialog.getByRole('textbox', { name: words.text }).fill('');
+
       // Neither of the two: the dialog stays, and says what is missing.
       await dialog.getByRole('button', { name: words.send, exact: true }).click();
       await expect(dialog.getByText(words.empty)).toBeVisible();
