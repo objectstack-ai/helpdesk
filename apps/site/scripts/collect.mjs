@@ -32,14 +32,19 @@ const LANGUAGES = [
 rmSync(out, { recursive: true, force: true });
 
 const { version } = JSON.parse(read('package.json'));
-write('version.json', JSON.stringify({ version, beta: version.includes('-') }));
+// Every version before 1.0 is a beta, whether its number says so or not.
+write('version.json', JSON.stringify({ version, beta: version.startsWith('0.') || version.includes('-') }));
 
+/** The site leaves raw HTML out without a word, while GitHub and the app show it. So it stops here, unless it stands in code. */
+const noHtml = (text, from) => {
+  const tag = /<\/?[a-z][^>]*>/i.exec(text.replace(/^ *(```+|~~~+)[\s\S]*?^ *\1/gm, '').replace(/(`+)[^`](?:(?!\n\n)[\s\S])*?\1/g, ''));
+  if (tag) fail(`${from}: the site does not show ${tag[0]}. Write it in Markdown`);
+  return text;
+};
 /** Links and comments as they work in the repository or in the app → as they work on the site. */
 const adapt = (text, from, docs) =>
-  text
-    // A comment for whoever works on the page. MDX does not read it.
-    .replace(/<!--[\s\S]*?-->\n?/g, '')
-    .replace(/<(https?:\/\/[^>\s]+)>/g, '[$1]($1)')
+  // A comment for whoever works on the page goes first: nobody is to read it.
+  noHtml(text.replace(/<!--[\s\S]*?-->\n?/g, '').replace(/<(https?:\/\/[^>\s]+)>/g, '[$1]($1)'), from)
     .replace(/(?<!!)\[([^\]]+)\]\(([^)\s]+)\)/g, (whole, label, href) => {
       if (/^(https?:|mailto:|#|\/docs|\/zh-Hans\/docs)/.test(href)) return whole;
       const [path, anchor] = href.split('#');

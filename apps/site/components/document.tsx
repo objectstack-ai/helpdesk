@@ -53,7 +53,7 @@ export function Document({ children }: { children: React.ReactNode }) {
           search={{ options: { type: 'static', api: chinese ? '/api/search-zh' : '/api/search' } }}
           i18n={{ locale: chinese ? 'zh-Hans' : 'en', locales, defaultLanguage: 'en', hideLocale: 'default-locale', translations: chinese ? zh : undefined }}
         >
-          {/* On every page, and nobody can close it, as long as the version in package.json is a beta. */}
+          {/* On every page, and nobody can close it, before version 1.0. */}
           {beta && (
             <Banner className="bg-[#0f766e] text-white">
               {chinese ? '测试版，给公司内部的客服团队使用。' : 'Beta, for the support team inside your company.'}
